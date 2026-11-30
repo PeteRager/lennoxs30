@@ -58,6 +58,25 @@ Button.\<systemname\>\_Parameter_Update
 
 After setting parameters, if the system goes through at 4 minute testing cycle, then you may want to use this button to accelerate the process. During system test, we saw that setting the parameter and then pressing the button made the S30 go through its standard 1 minute testing cycle.
 
+### Button Parameter Reset
+
+Button.\<systemname\>\_\<equipmentname\>\_Parameter_Reset
+
+Resets the parameters of one piece of equipment to their defaults. This is the same as the reset on the Lennox Panel in Settings / Advanced Settings / Service Control Center / Comm. Equip, for example **Reset Zoning Control**. The parameter safety switch must be turned off before pressing the button.
+
+The button is currently only created for the zoning controller, where it is attached to the Zoning Controller device. That is the only equipment the reset has been tested on.
+
+**WARNING** the reset changes parameters, write down your values before using it. When tested on an S40 with a zoning controller:
+
+- The zone **Temp Reading Calibration** parameters returned to 0.
+- **Balance Point Control** on the main S30 device changed to Disabled.
+- Other parameters, including the zone CFM parameters, did not change.
+- The system goes through a commissioning cycle that takes about 30 seconds. The S30 does not reboot.
+
+The button does not put these parameters back, set them again after the reset.
+
+A use case for the button: after a power outage a zoning controller may report its zone parameters as disabled, see [Disabled Parameters](#disabled-parameters). A restart of the S30 does not bring them back, the reset does.
+
 ### Number Parameters
 
 Number.\<systemName\>\_par\_\<ParameterName\>
@@ -77,7 +96,7 @@ The S30 reports each parameter as enabled or disabled. A parameter is disabled w
 - Entities are only created for parameters that are enabled when the integration starts. If a parameter becomes enabled later, reload the integration to create its entity.
 - If the S30 reports that a parameter with an entity has become disabled, the entity becomes **unavailable**. It becomes available again when the S30 reports the parameter as enabled.
 
-A parameter entity that is unexpectedly unavailable while the rest of the system is available can be used to detect a problem. For example, after a power outage a zoning controller may report its zone parameters as disabled until **Reset Zoning Control** is run from the panel.
+A parameter entity that is unexpectedly unavailable while the rest of the system is available can be used to detect a problem. For example, after a power outage a zoning controller may report its zone parameters as disabled until **Reset Zoning Control** is run from the panel or with the [Parameter Reset button](#button-parameter-reset).
 
 ## Services
 
