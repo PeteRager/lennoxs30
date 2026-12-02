@@ -366,6 +366,12 @@ When the **create_sensors** configuration parameter is set, a demand sensor is a
 
 sensor.<system_name>\_<zone_name>\_demand
 
+### Zone Humidity Operation
+
+When the **create_sensors** configuration parameter is set, a humidity operation sensor is also created for each zone. It reports the zone's current humidity operation, for example **waiting**, **humidifying**, **drying** or **off**, and is attached to the Thermostat Device. This sensor is disabled by default; enable it in Home Assistant if you want to use it.
+
+sensor.<system_name>\_<zone_name>\_humidity_operation
+
 ### Outdoor Temperature
 
 Lennox systems may have an outdoor temperature sensor. If your system has one a sensor will be automatically created and attached to the Outdoor Unit Device. It's name will be
@@ -650,6 +656,17 @@ Entity is created if your system has auxiliary heat. Indicates if the aux heat i
 
 binary_sensor.<system_name>\_\_auxheat_hi_ambient_lockout
 
+### Zone Runtime
+
+The following binary sensors are created for each active zone and are attached to the Thermostat Device. They report the current operation of the zone and are disabled by default; enable the ones you want to use in Home Assistant.
+
+| Entity                                                            | Description                                                                                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| binary_sensor.<system_name>\_<zone_name>\_allergen_defender_active | On when allergen defender is active for the zone                                                                    |
+| binary_sensor.<system_name>\_<zone_name>\_fan_running              | On when the fan is running. Note: this is on only when the fan is running and there is no active HVAC action (cooling, heating, etc.) |
+| binary_sensor.<system_name>\_<zone_name>\_auxiliary_heat           | On when auxiliary heat is running. Typically this means the heat pump is disabled and the furnace is running instead |
+| binary_sensor.<system_name>\_<zone_name>\_defrost                  | On when the outdoor unit is in defrost                                                                              |
+
 ### home state
 
 The home state binary sensor reports the current away mode of the S30. A value of 'on' indicates the system is in home mode. A value of 'off' indicates the system is in away mode. This sensor used the "presence" device class, so in Lovelace you will see the value of 'Home' or 'Away'.
@@ -779,7 +796,7 @@ This section documents the detailed configuration parameters, that are editable 
 | timeout                  | int     | optional    | 30 seconds local connections; 60 seconds cloud connections. | Number of seconds to wait for network calls to complete before declaring a timeout. Use of defaults is recommended.                                                                                                                                                                                                                                                                                                                                                                                                               |
 | init_wait_time           | int     | optional    | 30                                                          | Amount of time to wait for configuration to arrive from Lennox during integration startup. Increase this value if you see initialization timeouts                                                                                                                                                                                                                                                                                                                                                                                 |
 | app_id                   | string  | optional    | uniquely generated                                          | Specify the unique application id to use. For Cloud connections, Lennox is very particular - please use this string - mapp0793723676444670468270xx - and replace xx with a value from 00 - 99. Note that each instance of your integration (e.g. prod system, test system) must use a different value for xx. For local connections use a string like ha_dev or ha_prod - must be unique for each connection                                                                                                                      |
-| create_sensors           | bool    | optional    | false                                                       | Creates temperature, humidity and demand sensors for each zone                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| create_sensors           | bool    | optional    | false                                                       | Creates temperature, humidity, demand and humidity operation sensors for each zone                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | create_inverter_power    | bool    | optional    | false                                                       | Creates a sensor representing the inverter power usage. This requires configuring the Lennox LCC diagnostic mode to be 2, as opposed to the default value of 0. Use the number.diagnostic_level entity to set this,.                                                                                                                                                                                                                                                                                                              |
 | protocol                 | string  | optional    | https                                                       | Selects the protocol to use. The only reason to use this is when developing using the S30 simulator, in which case this should be set to HTTP                                                                                                                                                                                                                                                                                                                                                                                     |
 | message_debug_logging    | boolean | optional    | True                                                        | When True messages are logged when debug is enabled. Setting to False omits the message from the debug log file.                                                                                                                                                                                                                                                                                                                                                                                                                  |

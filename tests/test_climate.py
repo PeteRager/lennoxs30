@@ -17,6 +17,7 @@ from homeassistant.components.climate.const import (
     HVACMode,
 )
 from homeassistant.const import UnitOfTemperature
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
@@ -981,8 +982,8 @@ async def test_climate_current_temperature_c(hass, manager_mz: Manager, caplog):
             assert bad_status in msg
 
 
-@pytest.mark.asyncio()
-async def test_climate_native_temperature_properties_f(hass, manager_mz: Manager):
+@pytest.mark.asyncio
+async def test_climate_native_temperature_properties_f(hass: HomeAssistant, manager_mz: Manager) -> None:
     manager = manager_mz
     manager.is_metric = False
     system: lennox_system = manager.api.system_list[0]
@@ -998,8 +999,8 @@ async def test_climate_native_temperature_properties_f(hass, manager_mz: Manager
     assert c.native_target_temperature_low == zone.hsp
 
 
-@pytest.mark.asyncio()
-async def test_climate_native_temperature_properties_c(hass, manager_mz: Manager):
+@pytest.mark.asyncio
+async def test_climate_native_temperature_properties_c(hass: HomeAssistant, manager_mz: Manager) -> None:
     manager = manager_mz
     manager.is_metric = True
     system: lennox_system = manager.api.system_list[0]

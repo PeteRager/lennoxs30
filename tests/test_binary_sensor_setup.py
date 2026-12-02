@@ -18,14 +18,14 @@ from custom_components.lennoxs30 import (
 from custom_components.lennoxs30.binary_sensor import (
     S30AuxheatHighAmbientLockout,
     S30CloudConnectedStatus,
-    S30ZoneAllergenDefenderActiveBinarySensor,
-    S30ZoneAuxiliaryHeatBinarySensor,
-    S30ZoneDefrostBinarySensor,
-    S30ZoneFanRunningBinarySensor,
     S30HeatpumpLowAmbientLockout,
     S30HomeStateBinarySensor,
     S30InternetStatus,
     S30RelayServerStatus,
+    S30ZoneAllergenDefenderActiveBinarySensor,
+    S30ZoneAuxiliaryHeatBinarySensor,
+    S30ZoneDefrostBinarySensor,
+    S30ZoneFanRunningBinarySensor,
     async_setup_entry,
 )
 from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor, BleCommStatusBinarySensor
@@ -35,7 +35,7 @@ from custom_components.lennoxs30.const import MANAGER
 from tests.conftest import loadfile
 
 
-def assert_type_counts(sensor_list, expected_counts) -> Counter[type]:
+def assert_type_counts(sensor_list: list, expected_counts: dict[type, int]) -> Counter[type]:
     """Assert entity counts by type."""
     type_counts = Counter(type(entity) for entity in sensor_list)
     for entity_type, expected_count in expected_counts.items():

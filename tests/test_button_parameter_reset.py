@@ -1,4 +1,4 @@
-"""Tests the equipment parameter reset button"""
+"""Tests the equipment parameter reset button."""
 # pylint: disable=line-too-long
 # pylint: disable=missing-function-docstring
 # pylint: disable=protected-access
@@ -7,6 +7,7 @@
 from unittest.mock import patch
 
 import pytest
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from lennoxs30api.s30api_async import (
     LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER,
@@ -33,8 +34,8 @@ def zoning_controller(system: lennox_system) -> lennox_equipment:
     return equipment
 
 
-@pytest.mark.asyncio()
-async def test_button_parameter_reset_unique_id(hass, manager_system_04_furn_ac_zoning: Manager):
+@pytest.mark.asyncio
+async def test_button_parameter_reset_unique_id(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
     equipment = zoning_controller(system)
@@ -42,8 +43,8 @@ async def test_button_parameter_reset_unique_id(hass, manager_system_04_furn_ac_
     assert button.unique_id == (f"{system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON}_3").replace("-", "")
 
 
-@pytest.mark.asyncio()
-async def test_button_parameter_reset_name(hass, manager_system_04_furn_ac_zoning: Manager):
+@pytest.mark.asyncio
+async def test_button_parameter_reset_name(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
     equipment = zoning_controller(system)
@@ -51,8 +52,8 @@ async def test_button_parameter_reset_name(hass, manager_system_04_furn_ac_zonin
     assert button.name == f"{system.name}_Zoning_Controller_(zone_1_to_4)_parameter_reset"
 
 
-@pytest.mark.asyncio()
-async def test_button_parameter_reset_subscription(hass, manager_system_04_furn_ac_zoning: Manager):
+@pytest.mark.asyncio
+async def test_button_parameter_reset_subscription(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
     equipment = zoning_controller(system)
@@ -61,8 +62,10 @@ async def test_button_parameter_reset_subscription(hass, manager_system_04_furn_
     conftest_base_entity_availability(manager, system, button)
 
 
-@pytest.mark.asyncio()
-async def test_button_parameter_reset_async_press(hass, manager_system_04_furn_ac_zoning: Manager, caplog):
+@pytest.mark.asyncio
+async def test_button_parameter_reset_async_press(
+    hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager, caplog: pytest.LogCaptureFixture
+) -> None:
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
     equipment = zoning_controller(system)
@@ -87,7 +90,7 @@ async def test_button_parameter_reset_async_press(hass, manager_system_04_furn_a
         assert reset_equipment_parameters.call_count == 0
         s = str(ex)
         assert "Unable to parameter reset" in s
-        assert button._myname in s
+        assert button.name in s
         assert "safety switch is on" in s
 
     manager.parameter_safety_turn_off(system.sysId)
@@ -95,8 +98,8 @@ async def test_button_parameter_reset_async_press(hass, manager_system_04_furn_a
     await conf_test_button_info_async_press(system, "reset_equipment_parameters", button, caplog)
 
 
-@pytest.mark.asyncio()
-async def test_button_parameter_reset_device_info(hass, manager_system_04_furn_ac_zoning: Manager):
+@pytest.mark.asyncio
+async def test_button_parameter_reset_device_info(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
     equipment = zoning_controller(system)
@@ -112,7 +115,7 @@ async def test_button_parameter_reset_device_info(hass, manager_system_04_furn_a
         assert ids[1] == device.unique_name
 
 
-def test_button_parameter_reset_entity_category(hass, manager_system_04_furn_ac_zoning: Manager):
+def test_button_parameter_reset_entity_category(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
     equipment = zoning_controller(system)

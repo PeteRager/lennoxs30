@@ -10,24 +10,25 @@ from unittest.mock import patch
 import pytest
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import PERCENTAGE
+from homeassistant.core import HomeAssistant
 from lennoxs30api.s30api_async import (
     lennox_system,
     lennox_zone,
 )
 
 from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_ZONE_DEMAND
 from custom_components.lennoxs30.sensor import S30ZoneDemandSensor
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
-async def test_demand_sensor(hass, manager: Manager):
+@pytest.mark.asyncio
+async def test_demand_sensor(hass: HomeAssistant, manager: Manager) -> None:
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.getZone(0)
     s = S30ZoneDemandSensor(hass, manager, system, zone)
 
-    assert s.unique_id == (system.unique_id + "_" + str(zone.id) + "_D").replace("-", "")
+    assert s.unique_id == (zone.unique_id + UNIQUE_ID_SUFFIX_ZONE_DEMAND).replace("-", "")
     assert s.name == system.name + "_" + zone.name + "_demand"
     assert s.available is True
     assert s.should_poll is False
@@ -48,8 +49,8 @@ async def test_demand_sensor(hass, manager: Manager):
         assert x[1] == zone.unique_id
 
 
-@pytest.mark.asyncio()
-async def test_demand_sensor_subscription(hass, manager: Manager):
+@pytest.mark.asyncio
+async def test_demand_sensor_subscription(hass: HomeAssistant, manager: Manager) -> None:
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.getZone(0)
     s = S30ZoneDemandSensor(hass, manager, system, zone)
