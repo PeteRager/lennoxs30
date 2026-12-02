@@ -48,6 +48,7 @@ from .const import (
     UNIQUE_ID_SUFFIX_ACTIVE_ALERTS_SENSOR,
     UNIQUE_ID_SUFFIX_ALERT_SENSOR,
     UNIQUE_ID_SUFFIX_DIAG_SENSOR,
+    UNIQUE_ID_SUFFIX_ZONE_DEMAND,
     UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION,
 )
 from .helpers import helper_ble_device_ready, helper_create_system_unique_id, helper_get_equipment_device_info, lennox_uom_to_ha_uom
@@ -672,60 +673,19 @@ class S30ZoneHumidityOperationSensor(S30ZoneRuntimeSensor):
         return value if isinstance(value, str) else None
 
 
-class S30ZoneDemandSensor(S30BaseEntityMixin, SensorEntity):
-    """Class for Lennox S30 zone demand - the CFM demand from the zone as a percentage."""
+class S30ZoneDemandSensor(S30ZoneRuntimeSensor):
+    """Zone demand sensor - the CFM demand from the zone as a percentage."""
 
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_entity_registry_enabled_default = False
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        manager: Manager,
-        system: lennox_system,
-        zone: lennox_zone,
-    ):
-        super().__init__(manager, system)
-        self._hass = hass
-        self._zone = zone
-        self._myname = self._zone.system.name + "_" + self._zone.name + "_demand"
-
-    async def async_added_to_hass(self) -> None:
-        """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30ZoneDemandSensor myname [%s]", self._myname)
-        self._zone.registerOnUpdateCallback(self.update_callback, ["demand"])
-        await super().async_added_to_hass()
-
-    def update_callback(self):
-        """Callback to execute on data change"""
-        _LOGGER.debug("update_callback S30ZoneDemandSensor myname [%s]", self._myname)
-        self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        # HA fails with dashes in IDs
-        return (self._zone.system.unique_id + "_" + str(self._zone.id)).replace("-", "") + "_D"
-
-    @property
-    def name(self):
-        return self._myname
+    _zone_update_fields = ["demand"]
+    _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_DEMAND
+    _name_suffix = "demand"
 
     @property
     def native_value(self):
+        """Return native value of the sensor."""
         return self._zone.demand
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._zone.unique_id)},
-        }
-
-    @property
-    def native_unit_of_measurement(self):
-        """Return native unit of measurement."""
-        return PERCENTAGE
 
 
 class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):

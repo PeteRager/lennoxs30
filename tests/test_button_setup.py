@@ -3,6 +3,7 @@
 from unittest.mock import Mock
 
 import pytest
+from homeassistant.core import HomeAssistant
 from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER
 
 from custom_components.lennoxs30 import Manager
@@ -38,9 +39,9 @@ async def test_async_button_setup_entry(hass, manager: Manager):
     assert isinstance(button_list[1], ResetSmartHubButton)
 
 
-@pytest.mark.asyncio()
-async def test_async_button_setup_entry_zoning_controller(hass, manager_system_04_furn_ac_zoning: Manager):
-    """Test a parameter reset button is created for the zoning controller"""
+@pytest.mark.asyncio
+async def test_async_button_setup_entry_zoning_controller(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
+    """Test a parameter reset button is created for the zoning controller."""
     manager = manager_system_04_furn_ac_zoning
     system = manager.api.system_list[0]
     entry = manager.config_entry

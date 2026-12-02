@@ -10,6 +10,7 @@ import logging
 from unittest.mock import patch
 
 import pytest
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from lennoxs30api.s30api_async import lennox_system
 
@@ -86,8 +87,8 @@ async def test_equipment_parameter_select_subscription(hass, manager: Manager):
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
-async def test_equipment_parameter_select_available_parameter_enabled(hass, manager: Manager):
+@pytest.mark.asyncio
+async def test_equipment_parameter_select_available_parameter_enabled(hass: HomeAssistant, manager: Manager) -> None:
     system: lennox_system = manager.api.system_list[0]
     equipment = system.equipment[0]
     parameter = equipment.parameters[130]

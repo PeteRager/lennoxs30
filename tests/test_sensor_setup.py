@@ -6,6 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 from homeassistant.const import UnitOfTemperature
+from homeassistant.core import HomeAssistant
 from lennoxs30api.s30api_async import (
     LENNOX_PRODUCT_TYPE_S40,
     LENNOX_STATUS_GOOD,
@@ -19,12 +20,12 @@ from custom_components.lennoxs30.sensor import (
     S30ActiveAlertsList,
     S30AlertSensor,
     S30DiagSensor,
-    S30ZoneHumidityOperationSensor,
     S30HumiditySensor,
     S30InverterPowerSensor,
     S30OutdoorTempSensor,
     S30TempSensor,
     S30ZoneDemandSensor,
+    S30ZoneHumidityOperationSensor,
     async_setup_entry,
 )
 from custom_components.lennoxs30.sensor_ble import S40BleSensor
@@ -344,8 +345,8 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     assert sensor.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
 
 
-@pytest.mark.asyncio()
-async def test_zone_demand_sensor_created_when_no_demand(hass, manager: Manager):
+@pytest.mark.asyncio
+async def test_zone_demand_sensor_created_when_no_demand(hass: HomeAssistant, manager: Manager) -> None:
     """A demand sensor is created for every active zone, whatever the zone reports."""
     system: lennox_system = manager.api.system_list[0]
     entry = manager.config_entry
