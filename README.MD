@@ -733,6 +733,12 @@ When equipment parameters are enabled in configuration, this entity will be crea
 
 number.<system_name>\_reset_smarthub
 
+### Parameter Reset
+
+When equipment parameters are enabled in configuration, this entity will be created for a zoning controller. Pressing this button resets the parameters of the zoning controller to their defaults, the same as **Reset Zoning Control** on the panel. The button execution requires that the parameter_safety switch is turned off. Please read [docs/parameters.md](./docs/parameters.md#button-parameter-reset) before using it.
+
+button.<system_name>\_<equipment_name>\_parameter_reset
+
 # Reporting Bugs
 
 Please create issues to track bugs. Please include the following information
