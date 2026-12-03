@@ -26,6 +26,7 @@ from custom_components.lennoxs30.sensor import (
     S30TempSensor,
     S30ZoneDemandSensor,
     S30ZoneHumidityOperationSensor,
+    S30ZoneRuntimeSensor,
     async_setup_entry,
 )
 from custom_components.lennoxs30.sensor_ble import S40BleSensor
@@ -33,6 +34,13 @@ from custom_components.lennoxs30.sensor_iaq import S40IAQSensor
 from custom_components.lennoxs30.sensor_wifi import WifiRSSISensor
 from custom_components.lennoxs30.sensor_wt_env import WTEnvSensor
 from tests.conftest import loadfile
+
+
+def without_zone_runtime_sensors(async_add_entities: Mock) -> list:
+    """Return the added sensors, excluding the zone runtime sensors that are always created."""
+    if not async_add_entities.called:
+        return []
+    return [sensor for sensor in async_add_entities.call_args[0][0] if not isinstance(sensor, S30ZoneRuntimeSensor)]
 
 
 @pytest.mark.asyncio()
@@ -52,13 +60,13 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     manager.api.isLANConnection = False
     async_add_entities = Mock()
     await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 0
+    assert without_zone_runtime_sensors(async_add_entities) == []
 
     manager.api.isLANConnection = True
     async_add_entities = Mock()
     await async_setup_entry(hass, entry, async_add_entities)
     assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
+    sensor_list = without_zone_runtime_sensors(async_add_entities)
     assert len(sensor_list) == 1
     assert isinstance(sensor_list[0], WifiRSSISensor)
     manager.api.isLANConnection = False
@@ -72,7 +80,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     async_add_entities = Mock()
     await async_setup_entry(hass, entry, async_add_entities)
     assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
+    sensor_list = without_zone_runtime_sensors(async_add_entities)
     assert len(sensor_list) == 1
     assert isinstance(sensor_list[0], S30OutdoorTempSensor)
 
@@ -91,7 +99,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 1
         assert isinstance(sensor_list[0], S30InverterPowerSensor)
         assert len(caplog.records) == 1
@@ -113,7 +121,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 1
         assert isinstance(sensor_list[0], S30InverterPowerSensor)
         assert len(caplog.records) == 1
@@ -134,7 +142,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 1
         assert isinstance(sensor_list[0], S30InverterPowerSensor)
         assert len(caplog.records) == 1
@@ -153,7 +161,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
         system.diagLevel = 2
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 1
         assert isinstance(sensor_list[0], S30InverterPowerSensor)
         assert len(caplog.records) == 0
@@ -168,13 +176,11 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
         async_add_entities = Mock()
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
-        assert len(sensor_list) == 4 * system.numberOfZones
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
+        assert len(sensor_list) == 2 * system.numberOfZones
         for i in range(system.numberOfZones):
-            assert isinstance(sensor_list[i * 4], S30TempSensor)
-            assert isinstance(sensor_list[(i * 4) + 1], S30HumiditySensor)
-            assert isinstance(sensor_list[(i * 4) + 2], S30ZoneHumidityOperationSensor)
-            assert isinstance(sensor_list[(i * 4) + 3], S30ZoneDemandSensor)
+            assert isinstance(sensor_list[i * 2], S30TempSensor)
+            assert isinstance(sensor_list[(i * 2) + 1], S30HumiditySensor)
         assert len(caplog.records) == 0
 
     # Diagnostic Sensors
@@ -188,7 +194,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
         async_add_entities = Mock()
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 47
         for i in range(len(sensor_list)):
             assert isinstance(sensor_list[i], S30DiagSensor)
@@ -209,7 +215,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 47
         for i in range(len(sensor_list)):
             assert isinstance(sensor_list[i], S30DiagSensor)
@@ -231,7 +237,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 47
         for i in range(len(sensor_list)):
             assert isinstance(sensor_list[i], S30DiagSensor)
@@ -247,7 +253,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     async_add_entities = Mock()
     await async_setup_entry(hass, entry, async_add_entities)
     assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
+    sensor_list = without_zone_runtime_sensors(async_add_entities)
     assert len(sensor_list) == 2
     assert isinstance(sensor_list[0], S30AlertSensor)
     assert isinstance(sensor_list[1], S30ActiveAlertsList)
@@ -263,7 +269,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     async_add_entities = Mock()
     await async_setup_entry(hass, entry, async_add_entities)
     assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
+    sensor_list = without_zone_runtime_sensors(async_add_entities)
     assert len(sensor_list) == 34
     for index in range(34):
         assert isinstance(sensor_list[index], S40BleSensor | S40IAQSensor)
@@ -275,7 +281,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
         async_add_entities = Mock()
         await async_setup_entry(hass, entry, async_add_entities)
         assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
+        sensor_list = without_zone_runtime_sensors(async_add_entities)
         assert len(sensor_list) == 32
         assert len(caplog.records) == 2
 
@@ -296,7 +302,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
         system.ble_devices.pop(576)
         async_add_entities = Mock()
         await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 0
+        assert without_zone_runtime_sensors(async_add_entities) == []
         assert len(caplog.records) == 1
 
         assert system.ble_devices[513].deviceName in caplog.messages[0]
@@ -315,14 +321,14 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     # Weather only supported on S40
     assert not system.is_s40
     await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 0
+    assert without_zone_runtime_sensors(async_add_entities) == []
 
     system.productType = LENNOX_PRODUCT_TYPE_S40
     assert system.is_s40
     await async_setup_entry(hass, entry, async_add_entities)
     assert async_add_entities.called == 1
 
-    sensor_list = async_add_entities.call_args[0][0]
+    sensor_list = without_zone_runtime_sensors(async_add_entities)
     assert len(sensor_list) == 10
     for index in range(10):
         sensor = sensor_list[index]
@@ -336,7 +342,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
     manager.is_metric = False
     await async_setup_entry(hass, entry, async_add_entities)
-    sensor_list = async_add_entities.call_args[0][0]
+    sensor_list = without_zone_runtime_sensors(async_add_entities)
     assert len(sensor_list) == 10
     for index in range(10):
         assert isinstance(sensor_list[index], WTEnvSensor)
@@ -346,8 +352,9 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
 
 
 @pytest.mark.asyncio
-async def test_zone_demand_sensor_created_when_no_demand(hass: HomeAssistant, manager: Manager) -> None:
-    """A demand sensor is created for every active zone, whatever the zone reports."""
+@pytest.mark.parametrize("create_sensors", [False, True])
+async def test_zone_runtime_sensors_created_for_each_zone(hass: HomeAssistant, manager: Manager, create_sensors: bool) -> None:
+    """Zone runtime sensors are created for every active zone, regardless of create_sensors or what the zone reports."""
     system: lennox_system = manager.api.system_list[0]
     entry = manager.config_entry
     hass.data["lennoxs30"] = {}
@@ -355,7 +362,7 @@ async def test_zone_demand_sensor_created_when_no_demand(hass: HomeAssistant, ma
 
     system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
     manager.create_inverter_power = False
-    manager.create_sensors = True
+    manager.create_sensors = create_sensors
     manager.create_diagnostic_sensors = False
     manager.create_alert_sensors = False
     manager.api.isLANConnection = False
@@ -367,9 +374,45 @@ async def test_zone_demand_sensor_created_when_no_demand(hass: HomeAssistant, ma
     await async_setup_entry(hass, entry, async_add_entities)
     sensor_list = async_add_entities.call_args[0][0]
 
-    assert len(sensor_list) == 4 * system.numberOfZones
+    expected_types = [S30ZoneHumidityOperationSensor, S30ZoneDemandSensor]
+    if create_sensors:
+        expected_types = [S30TempSensor, S30HumiditySensor, *expected_types]
+    per_zone = len(expected_types)
+    assert len(sensor_list) == per_zone * system.numberOfZones
     for i in range(system.numberOfZones):
-        assert isinstance(sensor_list[i * 4], S30TempSensor)
-        assert isinstance(sensor_list[(i * 4) + 1], S30HumiditySensor)
-        assert isinstance(sensor_list[(i * 4) + 2], S30ZoneHumidityOperationSensor)
-        assert isinstance(sensor_list[(i * 4) + 3], S30ZoneDemandSensor)
+        for offset, expected_type in enumerate(expected_types):
+            assert isinstance(sensor_list[(i * per_zone) + offset], expected_type)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("humidification_option", "dehumidification_option", "expected"),
+    [(False, False, False), (True, False, True), (False, True, True), (True, True, True)],
+)
+async def test_zone_humidity_operation_sensor_requires_humidity_option(
+    hass: HomeAssistant, manager: Manager, humidification_option: bool, dehumidification_option: bool, expected: bool
+) -> None:
+    """The humidity operation sensor is only created for zones that can humidify or dehumidify."""
+    system: lennox_system = manager.api.system_list[0]
+    entry = manager.config_entry
+    hass.data["lennoxs30"] = {}
+    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
+
+    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
+    manager.create_inverter_power = False
+    manager.create_sensors = False
+    manager.create_diagnostic_sensors = False
+    manager.create_alert_sensors = False
+    manager.api.isLANConnection = False
+
+    for zone in system.zone_list:
+        zone.humidificationOption = humidification_option
+        zone.dehumidificationOption = dehumidification_option
+
+    async_add_entities = Mock()
+    await async_setup_entry(hass, entry, async_add_entities)
+    sensor_list = async_add_entities.call_args[0][0]
+
+    humidity_operation_sensors = [s for s in sensor_list if isinstance(s, S30ZoneHumidityOperationSensor)]
+    assert len(humidity_operation_sensors) == (system.numberOfZones if expected else 0)
+    assert len([s for s in sensor_list if isinstance(s, S30ZoneDemandSensor)]) == system.numberOfZones

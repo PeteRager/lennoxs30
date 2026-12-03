@@ -126,16 +126,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                     wt_sensor = WTEnvSensor(hass, manager, system, env)
                     sensor_list.append(wt_sensor)
 
-        if manager.create_sensors:
-            for zone in system.zone_list:
-                if zone.is_zone_active():
-                    _LOGGER.debug("Create S30TempSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-                    sensor_list.append(S30TempSensor(hass, manager, system, zone))
-                    _LOGGER.debug("Create S30HumSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-                    sensor_list.append(S30HumiditySensor(hass, manager, system, zone))
-                    sensor_list.append(S30ZoneHumidityOperationSensor(hass, manager, system, zone))
-                    _LOGGER.debug("Create S30ZoneDemandSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-                    sensor_list.append(S30ZoneDemandSensor(hass, manager, system, zone))
+        for zone in system.zone_list:
+            if not zone.is_zone_active():
+                continue
+            if manager.create_sensors:
+                _LOGGER.debug("Create S30TempSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
+                sensor_list.append(S30TempSensor(hass, manager, system, zone))
+                _LOGGER.debug("Create S30HumSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
+                sensor_list.append(S30HumiditySensor(hass, manager, system, zone))
+            if zone.humidificationOption or zone.dehumidificationOption:
+                sensor_list.append(S30ZoneHumidityOperationSensor(hass, manager, system, zone))
+            sensor_list.append(S30ZoneDemandSensor(hass, manager, system, zone))
 
         if manager.create_alert_sensors:
             sensor_list.append(S30AlertSensor(hass, manager, system))
