@@ -368,7 +368,7 @@ sensor.<system_name>\_<zone_name>\_demand
 
 ### Zone Humidity Operation
 
-A humidity operation sensor is created for each active zone. It reports the zone's current humidity operation, for example **waiting**, **humidifying**, **drying** or **off**, and is attached to the Thermostat Device. This sensor is disabled by default; enable it in Home Assistant if you want to use it.
+A humidity operation sensor is created for each active zone that supports humidification or dehumidification. It reports the zone's current humidity operation, for example **waiting**, **humidifying**, **drying** or **off**, and is attached to the Thermostat Device. This sensor is disabled by default; enable it in Home Assistant if you want to use it.
 
 sensor.<system_name>\_<zone_name>\_humidity_operation
 

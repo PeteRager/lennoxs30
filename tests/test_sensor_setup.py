@@ -382,3 +382,37 @@ async def test_zone_runtime_sensors_created_for_each_zone(hass: HomeAssistant, m
     for i in range(system.numberOfZones):
         for offset, expected_type in enumerate(expected_types):
             assert isinstance(sensor_list[(i * per_zone) + offset], expected_type)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("humidification_option", "dehumidification_option", "expected"),
+    [(False, False, False), (True, False, True), (False, True, True), (True, True, True)],
+)
+async def test_zone_humidity_operation_sensor_requires_humidity_option(
+    hass: HomeAssistant, manager: Manager, humidification_option: bool, dehumidification_option: bool, expected: bool
+) -> None:
+    """The humidity operation sensor is only created for zones that can humidify or dehumidify."""
+    system: lennox_system = manager.api.system_list[0]
+    entry = manager.config_entry
+    hass.data["lennoxs30"] = {}
+    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
+
+    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
+    manager.create_inverter_power = False
+    manager.create_sensors = False
+    manager.create_diagnostic_sensors = False
+    manager.create_alert_sensors = False
+    manager.api.isLANConnection = False
+
+    for zone in system.zone_list:
+        zone.humidificationOption = humidification_option
+        zone.dehumidificationOption = dehumidification_option
+
+    async_add_entities = Mock()
+    await async_setup_entry(hass, entry, async_add_entities)
+    sensor_list = async_add_entities.call_args[0][0]
+
+    humidity_operation_sensors = [s for s in sensor_list if isinstance(s, S30ZoneHumidityOperationSensor)]
+    assert len(humidity_operation_sensors) == (system.numberOfZones if expected else 0)
+    assert len([s for s in sensor_list if isinstance(s, S30ZoneDemandSensor)]) == system.numberOfZones
