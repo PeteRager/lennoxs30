@@ -22,7 +22,6 @@ from custom_components.lennoxs30.binary_sensor import (
     S30HomeStateBinarySensor,
     S30InternetStatus,
     S30RelayServerStatus,
-    S30ZoneAllergenDefenderActiveBinarySensor,
     S30ZoneAuxiliaryHeatBinarySensor,
     S30ZoneDefrostBinarySensor,
     S30ZoneFanRunningBinarySensor,
@@ -62,7 +61,6 @@ async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
         sensor_list,
         {
             S30HomeStateBinarySensor: 1,
-            S30ZoneAllergenDefenderActiveBinarySensor: active_zones,
             S30ZoneFanRunningBinarySensor: active_zones,
             S30ZoneAuxiliaryHeatBinarySensor: active_zones,
             S30ZoneDefrostBinarySensor: active_zones,
@@ -80,7 +78,6 @@ async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
         sensor_list,
         {
             S30HomeStateBinarySensor: 1,
-            S30ZoneAllergenDefenderActiveBinarySensor: active_zones,
             S30ZoneFanRunningBinarySensor: active_zones,
             S30ZoneAuxiliaryHeatBinarySensor: active_zones,
             S30ZoneDefrostBinarySensor: active_zones,
@@ -97,7 +94,6 @@ async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
         sensor_list,
         {
             S30HomeStateBinarySensor: 1,
-            S30ZoneAllergenDefenderActiveBinarySensor: active_zones,
             S30ZoneFanRunningBinarySensor: active_zones,
             S30ZoneAuxiliaryHeatBinarySensor: active_zones,
             S30ZoneDefrostBinarySensor: active_zones,
@@ -120,7 +116,6 @@ async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
         sensor_list,
         {
             S30HomeStateBinarySensor: 1,
-            S30ZoneAllergenDefenderActiveBinarySensor: active_zones,
             S30ZoneFanRunningBinarySensor: active_zones,
             S30ZoneAuxiliaryHeatBinarySensor: active_zones,
             S30ZoneDefrostBinarySensor: active_zones,
@@ -168,7 +163,6 @@ async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
         sensor_list = async_add_entities.call_args[0][0]
         unknown_model_counts = Counter(type(entity) for entity in sensor_list)
         assert unknown_model_counts[S30HomeStateBinarySensor] == 1
-        assert unknown_model_counts[S30ZoneAllergenDefenderActiveBinarySensor] == active_zones
         assert unknown_model_counts[S30ZoneFanRunningBinarySensor] == active_zones
         assert unknown_model_counts[S30ZoneAuxiliaryHeatBinarySensor] == active_zones
         assert unknown_model_counts[S30ZoneDefrostBinarySensor] == active_zones
