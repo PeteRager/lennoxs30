@@ -37,7 +37,6 @@ from .const import (
     UNIQUE_ID_SUFFIX_HP_LOW_AMBIENT_LOCKOUT,
     UNIQUE_ID_SUFFIX_INTENET_STATUS_SENSOR,
     UNIQUE_ID_SUFFIX_RELAY_STATUS_SENSOR,
-    UNIQUE_ID_SUFFIX_ZONE_ALLERGEN_DEFENDER_ACTIVE,
     UNIQUE_ID_SUFFIX_ZONE_AUXILIARY_HEAT,
     UNIQUE_ID_SUFFIX_ZONE_DEFROST,
     UNIQUE_ID_SUFFIX_ZONE_FAN_RUNNING,
@@ -63,7 +62,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         for zone in system.zone_list:
             if not zone.is_zone_active():
                 continue
-            sensor_list.append(S30ZoneAllergenDefenderActiveBinarySensor(hass, manager, system, zone))
             sensor_list.append(S30ZoneFanRunningBinarySensor(hass, manager, system, zone))
             sensor_list.append(S30ZoneAuxiliaryHeatBinarySensor(hass, manager, system, zone))
             sensor_list.append(S30ZoneDefrostBinarySensor(hass, manager, system, zone))
@@ -267,20 +265,6 @@ class S30ZoneRuntimeBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     def device_info(self) -> DeviceInfo:
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._zone.unique_id)}}
-
-
-class S30ZoneAllergenDefenderActiveBinarySensor(S30ZoneRuntimeBinarySensor):
-    """Zone allergen defender active runtime sensor."""
-
-    _zone_update_fields = ["allergenDefender"]
-    _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_ALLERGEN_DEFENDER_ACTIVE
-    _name_suffix = "allergen_defender_active"
-
-    @property
-    def is_on(self) -> bool | None:
-        """Return entity state."""
-        value = self._zone.allergenDefender
-        return value if isinstance(value, bool) else None
 
 
 class S30ZoneFanRunningBinarySensor(S30ZoneRuntimeBinarySensor):

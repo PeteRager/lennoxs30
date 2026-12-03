@@ -662,7 +662,6 @@ The following binary sensors are created for each active zone and are attached t
 
 | Entity                                                            | Description                                                                                                         |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| binary_sensor.<system_name>\_<zone_name>\_allergen_defender_active | On when allergen defender is active for the zone                                                                    |
 | binary_sensor.<system_name>\_<zone_name>\_fan_running              | On when the fan is running. Note: this is on only when the fan is running and there is no active HVAC action (cooling, heating, etc.) |
 | binary_sensor.<system_name>\_<zone_name>\_auxiliary_heat           | On when auxiliary heat is running. Typically this means the heat pump is disabled and the furnace is running instead |
 | binary_sensor.<system_name>\_<zone_name>\_defrost                  | On when the outdoor unit is in defrost                                                                              |
