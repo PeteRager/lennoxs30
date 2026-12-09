@@ -943,7 +943,7 @@ class Manager:
 
     async def messagePump_task(self) -> None:
         """Read and process incoming messages"""
-        await asyncio.sleep(self._poll_interval)
+        await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False
         self._err_cnt = 0
         fast_polling: bool = False

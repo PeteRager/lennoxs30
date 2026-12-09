@@ -2,11 +2,12 @@
 
 # pylint: disable=consider-using-enumerate
 import logging
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from lennoxs30api.s30api_async import (
     LENNOX_PRODUCT_TYPE_S40,
     LENNOX_STATUS_GOOD,
@@ -14,7 +15,10 @@ from lennoxs30api.s30api_async import (
     lennox_system,
 )
 
-from custom_components.lennoxs30 import Manager
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
+
+from custom_components.lennoxs30 import DOMAIN, Manager
 from custom_components.lennoxs30.const import MANAGER
 from custom_components.lennoxs30.sensor import (
     S30ActiveAlertsList,
@@ -33,7 +37,7 @@ from custom_components.lennoxs30.sensor_ble import S40BleSensor
 from custom_components.lennoxs30.sensor_iaq import S40IAQSensor
 from custom_components.lennoxs30.sensor_wifi import WifiRSSISensor
 from custom_components.lennoxs30.sensor_wt_env import WTEnvSensor
-from tests.conftest import loadfile
+from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, loadfile
 
 
 def without_zone_runtime_sensors(async_add_entities: Mock) -> list:
@@ -416,3 +420,52 @@ async def test_zone_humidity_operation_sensor_requires_humidity_option(
     humidity_operation_sensors = [s for s in sensor_list if isinstance(s, S30ZoneHumidityOperationSensor)]
     assert len(humidity_operation_sensors) == (system.numberOfZones if expected else 0)
     assert len([s for s in sensor_list if isinstance(s, S30ZoneDemandSensor)]) == system.numberOfZones
+
+
+def _messages_with_zone_humidity_options(humidification_option: bool, dehumidification_option: bool) -> list[dict]:
+    """Return the default system messages with the humidity options set on every zone."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    for message in messages:
+        for zone in message["Data"].get("zones", []):
+            zone["config"]["humidificationOption"] = humidification_option
+            zone["config"]["dehumidificationOption"] = dehumidification_option
+    return messages
+
+
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (_messages_with_zone_humidity_options(False, False), False),
+        (_messages_with_zone_humidity_options(True, False), True),
+        (_messages_with_zone_humidity_options(False, True), True),
+        (_messages_with_zone_humidity_options(True, True), True),
+    ],
+    ids=["none", "humidification", "dehumidification", "both"],
+)
+@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+async def test_zone_humidity_operation_sensor_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The humidity operation sensor is only registered for active zones that can humidify or dehumidify."""
+    for zone_id in range(3):
+        entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_HUM_OP")
+        assert (entity_id is not None) is expected
+        assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_DEMAND") is not None
+    # Zone 4 is not active so never gets the sensor.
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_3_T_ZONE_HUM_OP") is None
+
+
+@pytest.fixture(name="platform_sensor")
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "platform_sensor", "load_lennox_config_entry")
+async def test_sensors_snapshot(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    snapshot: SnapshotAssertion,
+    lennox_config_entry: MockConfigEntry,
+) -> None:
+    """Test the sensor entities created for a local connection."""
+    await snapshot_platform(hass, entity_registry, snapshot, lennox_config_entry.entry_id)

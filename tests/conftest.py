@@ -13,7 +13,9 @@ import asyncio
 import json
 import logging
 import os
-from unittest.mock import DEFAULT, patch
+from collections import deque
+from collections.abc import AsyncGenerator, Generator
+from unittest.mock import DEFAULT, AsyncMock, patch
 
 import pytest
 from homeassistant import config_entries
@@ -39,9 +41,11 @@ from lennoxs30api.lennox_equipment import (
 )
 from lennoxs30api.s30api_async import (
     lennox_system,
+    s30api_async,
 )
 from lennoxs30api.s30exception import S30Exception
 from pytest_homeassistant.common import (
+    MockConfigEntry,
     assert_setup_component,
     async_mock_service,
 )
@@ -83,7 +87,11 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 
 @pytest.fixture(autouse=True)
-def disable_device_registry(hass):
+def disable_device_registry(hass, request):
+    # Tests that load the integration through a config entry need the real device registry.
+    if "load_lennox_config_entry" in request.fixturenames:
+        yield
+        return
     device_registry = dr.async_get(hass)
     with patch.object(device_registry, "async_get_or_create"):
         yield
@@ -124,6 +132,100 @@ def loadfile(name: str, sysId: str = None) -> json:
     if sysId is not None:
         data["SenderID"] = sysId
     return data
+
+
+LOCAL_SYSTEM_ID = "LCC"
+
+# Messages the mocked S30 returns from the message pump, in order, for a local connection.
+LOCAL_SYSTEM_MESSAGE_FILES = [
+    "system_04_furn_ac_zoning_config.json",
+    "system_04_furn_ac_zoning_zones.json",
+    "system_04_furn_ac_zoning_equipment.json",
+    "device_response_lcc.json",
+    "system_04_furn_ac_zoning_indoorAirQuality.json",
+    "system_04_furn_ac_zoning_ble.json",
+]
+
+
+@pytest.fixture(name="lennox_config_entry")
+def lennox_config_entry_fixture() -> MockConfigEntry:
+    """Config entry for a local connection with all optional entities enabled."""
+    return MockConfigEntry(
+        domain=DOMAIN,
+        version=5,
+        title="10.0.0.1",
+        unique_id="10.0.0.1",
+        data={
+            CONF_CLOUD_CONNECTION: False,
+            CONF_HOST: "10.0.0.1",
+            CONF_APP_ID: "ha_prod",
+            CONF_CREATE_SENSORS: True,
+            CONF_ALLERGEN_DEFENDER_SWITCH: True,
+            CONF_CREATE_INVERTER_POWER: True,
+            CONF_CREATE_DIAGNOSTICS_SENSORS: True,
+            CONF_CREATE_PARAMETERS: True,
+            CONF_PROTOCOL: "https",
+            CONF_SCAN_INTERVAL: 1,
+            CONF_INIT_WAIT_TIME: 30,
+            CONF_FAST_POLL_INTERVAL: 1.0,
+            CONF_FAST_POLL_COUNT: 5,
+            CONF_TIMEOUT: 30,
+            CONF_PII_IN_MESSAGE_LOGS: False,
+            CONF_MESSAGE_DEBUG_LOGGING: False,
+            CONF_LOG_MESSAGES_TO_FILE: False,
+            CONF_MESSAGE_DEBUG_FILE: "",
+        },
+    )
+
+
+@pytest.fixture(name="lennox_messages")
+def lennox_messages_fixture() -> list[dict]:
+    """Messages returned by the mocked S30 message pump, override to change the system configuration."""
+    return [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+
+
+@pytest.fixture(name="mock_lennox_api")
+def mock_lennox_api_fixture(lennox_messages: list[dict]) -> Generator[deque[dict]]:
+    """Mock the network layer of the lennoxs30api.
+
+    Yields the queue of pending messages; messages appended to it are processed by the next message pump.
+    """
+    pending: deque[dict] = deque(lennox_messages)
+
+    async def _server_connect(api: s30api_async) -> None:
+        api.setup_local_homes()
+
+    async def _message_pump(api: s30api_async) -> bool:
+        if not pending:
+            return False
+        while pending:
+            api.processMessage(pending.popleft())
+        return True
+
+    with (
+        patch.object(s30api_async, "serverConnect", new=_server_connect),
+        patch.object(s30api_async, "subscribe", new=AsyncMock()),
+        patch.object(s30api_async, "messagePump", new=_message_pump),
+        patch.object(s30api_async, "shutdown", new=AsyncMock()),
+    ):
+        yield pending
+
+
+@pytest.fixture(name="load_lennox_config_entry")
+async def load_lennox_config_entry_fixture(
+    hass: HomeAssistant,
+    mock_lennox_api: deque[dict],
+    lennox_config_entry: MockConfigEntry,
+) -> AsyncGenerator[None]:
+    """Set up the integration from the config entry, unloading it before the API mock is removed."""
+    lennox_config_entry.add_to_hass(hass)
+    with patch("custom_components.lennoxs30._FIRST_ENTRY_TITLE", None):
+        assert await hass.config_entries.async_setup(lennox_config_entry.entry_id)
+        await hass.async_block_till_done()
+    assert lennox_config_entry.state is config_entries.ConfigEntryState.LOADED
+    yield
+    assert await hass.config_entries.async_unload(lennox_config_entry.entry_id)
+    await hass.async_block_till_done()
 
 
 @pytest.fixture()
