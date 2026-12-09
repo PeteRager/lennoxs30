@@ -147,9 +147,8 @@ LOCAL_SYSTEM_MESSAGE_FILES = [
 ]
 
 
-@pytest.fixture(name="lennox_config_entry")
-def lennox_config_entry_fixture() -> MockConfigEntry:
-    """Config entry for a local connection with all optional entities enabled."""
+def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
+    """Create a config entry for a local connection with all optional entities enabled, overriding any data."""
     return MockConfigEntry(
         domain=DOMAIN,
         version=5,
@@ -174,8 +173,15 @@ def lennox_config_entry_fixture() -> MockConfigEntry:
             CONF_MESSAGE_DEBUG_LOGGING: False,
             CONF_LOG_MESSAGES_TO_FILE: False,
             CONF_MESSAGE_DEBUG_FILE: "",
-        },
+        }
+        | data_overrides,
     )
+
+
+@pytest.fixture(name="lennox_config_entry")
+def lennox_config_entry_fixture() -> MockConfigEntry:
+    """Config entry for a local connection, parametrize with create_lennox_config_entry to change its data."""
+    return create_lennox_config_entry()
 
 
 @pytest.fixture(name="lennox_messages")
