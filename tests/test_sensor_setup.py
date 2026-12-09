@@ -79,6 +79,18 @@ async def test_optional_sensor_registered(entity_registry: er.EntityRegistry, un
 
 
 @pytest.mark.parametrize(
+    "lennox_messages",
+    [_messages_with({"equipments": [{"id": 1, "equipment": {"diagnostics": [{"id": 1, "diagnostic": {"valid": False}}]}}]})],
+    ids=["cooling_rate_invalid"],
+)
+@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+async def test_invalid_diagnostic_not_registered(entity_registry: er.EntityRegistry) -> None:
+    """Diagnostics the S30 reports as invalid do not get a sensor."""
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_DS_1_Cooling Rate") is None
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, DIAGNOSTIC_UNIQUE_ID) is not None
+
+
+@pytest.mark.parametrize(
     ("lennox_messages", "expected"),
     [
         (_messages_with({"system": {"status": {"outdoorTemperatureStatus": LENNOX_STATUS_GOOD}}}), True),

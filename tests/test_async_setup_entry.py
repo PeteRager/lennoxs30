@@ -93,7 +93,6 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
         assert manager._message_logging_file == "messages.log"
         assert manager.allergen_defender_switch is False
         assert manager.create_sensors is True
-        assert manager.create_alert_sensors is True
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -222,7 +221,6 @@ async def test_async_setup_entry_cloud(hass, caplog):
         assert manager._message_logging_file is None
         assert manager.allergen_defender_switch is False
         assert manager.create_sensors is True
-        assert manager.create_alert_sensors is True
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -287,7 +285,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager._message_logging_file == "messages.log"
         assert manager.allergen_defender_switch is False
         assert manager.create_sensors is True
-        assert manager.create_alert_sensors is True
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -348,7 +345,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager._message_logging_file == "messages.log"
         assert manager.allergen_defender_switch is False
         assert manager.create_sensors is True
-        assert manager.create_alert_sensors is True
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -410,7 +406,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager._message_logging_file is None
         assert manager.allergen_defender_switch is False
         assert manager.create_sensors is True
-        assert manager.create_alert_sensors is True
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False

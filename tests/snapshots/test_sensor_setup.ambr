@@ -2059,6 +2059,390 @@
     'state': 'none',
   })
 # ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_filter1-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_filter1',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_filter1',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_filter1',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_REMINDER_0',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_filter1-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': True,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemRunTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_filter1',
+      'kind': 'filter1',
+      'remaining_runtime': 4368,
+      'reminder_time': 15724800,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_filter1',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '100',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_filter2-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_filter2',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_filter2',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_filter2',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_REMINDER_1',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_filter2-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_filter2',
+      'kind': 'filter2',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_filter2',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_humidifiedpad-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_humidifiedpad',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_humidifiedPad',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_humidifiedPad',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_REMINDER_3',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_humidifiedpad-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_humidifiedPad',
+      'kind': 'humidifiedPad',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_humidifiedpad',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_maintenance',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_maintenance',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_maintenance',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_REMINDER_5',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_maintenance',
+      'kind': 'maintenance',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_pureair-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_pureair',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_pureAir',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_pureAir',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_REMINDER_4',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_pureair-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_pureAir',
+      'kind': 'pureAir',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_pureair',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_uvbulb-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_uvbulb',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_uvBulb',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_uvBulb',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_REMINDER_2',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s30][sensor.basement_system_system_reminder_uvbulb-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_uvBulb',
+      'kind': 'uvBulb',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_uvbulb',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_sensors_snapshot[s30][sensor.basement_system_system_wifi_rssi-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -8604,6 +8988,390 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'none',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_filter1-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'KL20H56000')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_filter1',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_filter1',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_filter1',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'KL20H56000_REMINDER_0',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_filter1-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': True,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemRunTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_filter1',
+      'kind': 'filter1',
+      'remaining_runtime': 4368,
+      'reminder_time': 15724800,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_filter1',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '100',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_filter2-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'KL20H56000')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_filter2',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_filter2',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_filter2',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'KL20H56000_REMINDER_1',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_filter2-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_filter2',
+      'kind': 'filter2',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_filter2',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_humidifiedpad-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'KL20H56000')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_humidifiedpad',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_humidifiedPad',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_humidifiedPad',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'KL20H56000_REMINDER_3',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_humidifiedpad-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_humidifiedPad',
+      'kind': 'humidifiedPad',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_humidifiedpad',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_maintenance-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'KL20H56000')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_maintenance',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_maintenance',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_maintenance',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'KL20H56000_REMINDER_5',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_maintenance-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_maintenance',
+      'kind': 'maintenance',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_maintenance',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_pureair-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'KL20H56000')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_pureair',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_pureAir',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_pureAir',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'KL20H56000_REMINDER_4',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_pureair-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_pureAir',
+      'kind': 'pureAir',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_pureair',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_uvbulb-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'KL20H56000')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.basement_system_system_reminder_uvbulb',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_reminder_uvBulb',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_reminder_uvBulb',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'KL20H56000_REMINDER_2',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_reminder_uvbulb-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'enabled': False,
+      'expired': False,
+      'expired_time': None,
+      'expiry_time': None,
+      'expiry_type': 'systemCalendarTime',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_uvBulb',
+      'kind': 'uvBulb',
+      'remaining_runtime': None,
+      'reminder_time': None,
+      'set_time': None,
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+      'viewed': False,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.basement_system_system_reminder_uvbulb',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
   })
 # ---
 # name: test_sensors_snapshot[s40_weather][sensor.basement_system_system_wifi_rssi-entry]

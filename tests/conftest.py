@@ -144,6 +144,7 @@ LOCAL_SYSTEM_MESSAGE_FILES = [
     "device_response_lcc.json",
     "system_04_furn_ac_zoning_indoorAirQuality.json",
     "system_04_furn_ac_zoning_ble.json",
+    "reminders.json",
 ]
 
 

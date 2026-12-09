@@ -124,7 +124,6 @@ async def test_reminder_sensor_setup(hass, manager: Manager):
     manager.create_inverter_power = False
     manager.create_sensors = False
     manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
     manager.api.isLANConnection = False
     system.processMessage(loadfile("reminders.json", system.sysId))
 

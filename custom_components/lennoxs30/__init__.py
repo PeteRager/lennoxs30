@@ -473,7 +473,6 @@ class Manager:
         self._retrieve_task = None
         self.allergen_defender_switch = allergen_defender_switch
         self.create_sensors: bool = create_sensors
-        self.create_alert_sensors: bool = True
         self.create_inverter_power: bool = create_inverter_power
         self.create_diagnostic_sensors: bool = create_diagnostic_sensors
         self.create_equipment_parameters: bool = create_equipment_parameters
