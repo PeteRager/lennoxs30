@@ -243,13 +243,9 @@ def _messages_s40_with_weather() -> list[dict]:
 S40_UNIQUE_ID = "KL20H56000"
 
 
-@pytest.fixture(name="us_customary_units")
-def us_customary_units_fixture(hass: HomeAssistant) -> None:
-    hass.config.units = US_CUSTOMARY_SYSTEM
-
-
+@pytest.mark.parametrize("unit_system", [US_CUSTOMARY_SYSTEM], ids=["us_customary"])
 @pytest.mark.parametrize("lennox_messages", [_messages_s40_with_weather()], ids=["s40_weather"])
-@pytest.mark.usefixtures("us_customary_units", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_weather_sensors_us_customary_units(entity_registry: er.EntityRegistry) -> None:
     """With US customary units the weather sensors use the imperial inputs instead of the metric ones."""
     for us_input, metric_input in (("wt_env_windSpeed", "wt_env_windSpeedK"), ("wt_env_dewpoint", "wt_env_dewpointC")):
