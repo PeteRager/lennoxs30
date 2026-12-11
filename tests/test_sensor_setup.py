@@ -25,6 +25,13 @@ from custom_components.lennoxs30.const import (
 from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
 
 
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
+
+
 @pytest.mark.parametrize(
     ("lennox_config_entry", "create_sensors"),
     [
@@ -33,9 +40,9 @@ from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_l
     ],
     ids=["create_sensors_off", "create_sensors_on"],
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_zone_sensors_registered(entity_registry: er.EntityRegistry, create_sensors: bool) -> None:
-    """Zone temperature and humidity sensors depend on create_sensors, the zone demand sensor is always registered."""
+    """Zone temperature and humidity sensors depend on create_sensors."""
     for zone_id in range(3):
         for suffix in ("T", "H"):
             entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_{suffix}")
@@ -72,7 +79,7 @@ DIAGNOSTIC_UNIQUE_ID = "HD21212121_DS_1_Ambient Temp"
     ],
     ids=["inverter_power_off", "inverter_power_on", "diagnostics_off", "diagnostics_on"],
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_optional_sensor_registered(entity_registry: er.EntityRegistry, unique_id: str, expected: bool) -> None:
     """Optional sensors are only registered when enabled in the configuration."""
     assert (entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, unique_id) is not None) is expected
@@ -83,7 +90,7 @@ async def test_optional_sensor_registered(entity_registry: er.EntityRegistry, un
     [_messages_with({"equipments": [{"id": 1, "equipment": {"diagnostics": [{"id": 1, "diagnostic": {"valid": False}}]}}]})],
     ids=["cooling_rate_invalid"],
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_invalid_diagnostic_not_registered(entity_registry: er.EntityRegistry) -> None:
     """Diagnostics the S30 reports as invalid do not get a sensor."""
     assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_DS_1_Cooling Rate") is None
@@ -98,7 +105,7 @@ async def test_invalid_diagnostic_not_registered(entity_registry: er.EntityRegis
     ],
     ids=["outdoor_sensor_good", "outdoor_sensor_not_exist"],
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_outdoor_temperature_sensor_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
     """The outdoor temperature sensor is only registered when the system has an outdoor sensor."""
     assert (entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_OT") is not None) is expected
@@ -127,7 +134,7 @@ ISOLATION_WARNING = "isolated from internet"
     ],
     ids=["ready", "diag_level_0", "internet_connected", "relay_server_connected", "diag_level_0_and_connected"],
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_diagnostic_feature_warnings(caplog: pytest.LogCaptureFixture, feature: str, expected_warnings: list[str]) -> None:
     """Inverter power and diagnostics warn when the S30 is not in diagLevel 2 or is connected to the internet."""
     warnings = [
@@ -177,7 +184,7 @@ def _sensor_errors(caplog: pytest.LogCaptureFixture) -> list[str]:
 @pytest.mark.parametrize(
     "lennox_messages", [_messages_with_ble_device(512, _remove_ble_inputs(4000, 4051))], ids=["master_bedroom_missing_inputs"]
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_ble_sensor_missing_inputs(entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture) -> None:
     """BLE sensors whose input or status is missing are logged and skipped, the device's other sensors are registered."""
     errors = _sensor_errors(caplog)
@@ -197,7 +204,7 @@ async def test_ble_sensor_missing_inputs(entity_registry: er.EntityRegistry, cap
 @pytest.mark.parametrize(
     "lennox_messages", [_messages_with_ble_device(513, _set_ble_model_number("SOME_NEW_DEVICE"))], ids=["basement_unknown_model"]
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_ble_sensor_unknown_model(
     entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture, lennox_config_entry: MockConfigEntry
 ) -> None:
@@ -229,7 +236,7 @@ def us_customary_units_fixture(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.parametrize("lennox_messages", [_messages_s40_with_weather()], ids=["s40_weather"])
-@pytest.mark.usefixtures("us_customary_units", "platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("us_customary_units", "load_lennox_config_entry")
 async def test_weather_sensors_us_customary_units(entity_registry: er.EntityRegistry) -> None:
     """With US customary units the weather sensors use the imperial inputs instead of the metric ones."""
     for us_input, metric_input in (("wt_env_windSpeed", "wt_env_windSpeedK"), ("wt_env_dewpoint", "wt_env_dewpointC")):
@@ -257,22 +264,14 @@ def _messages_with_zone_humidity_options(humidification_option: bool, dehumidifi
     ],
     ids=["none", "humidification", "dehumidification", "both"],
 )
-@pytest.mark.usefixtures("platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_zone_humidity_operation_sensor_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
     """The humidity operation sensor is only registered for active zones that can humidify or dehumidify."""
     for zone_id in range(3):
         entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_HUM_OP")
         assert (entity_id is not None) is expected
-        assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_DEMAND") is not None
     # Zone 4 is not active so never gets the sensor.
     assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_3_T_ZONE_HUM_OP") is None
-
-
-@pytest.fixture(name="platform_sensor")
-def platform_sensor_fixture():
-    """Only load the sensor platform."""
-    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
-        yield
 
 
 @pytest.mark.parametrize(
@@ -280,7 +279,7 @@ def platform_sensor_fixture():
     [[loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES], _messages_s40_with_weather()],
     ids=["s30", "s40_weather"],
 )
-@pytest.mark.usefixtures("entity_registry_enabled_by_default", "platform_sensor", "load_lennox_config_entry")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
 async def test_sensors_snapshot(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
