@@ -4,7 +4,7 @@ import logging
 from unittest.mock import patch
 
 import pytest
-from homeassistant.const import Platform
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
@@ -18,6 +18,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import (
+    CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_SENSORS,
@@ -30,6 +31,18 @@ def platform_sensor_fixture():
     """Only load the sensor platform."""
     with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
         yield
+
+
+@pytest.mark.parametrize(
+    "lennox_config_entry",
+    [create_lennox_config_entry(**{CONF_CLOUD_CONNECTION: True, CONF_EMAIL: "cloud@example.com", CONF_PASSWORD: "test-password"})],
+    ids=["cloud"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_wifi_rssi_sensor_not_registered_for_cloud(entity_registry: er.EntityRegistry) -> None:
+    """Cloud entries register zone sensors but not the local-only Wi-Fi RSSI sensor."""
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_0_T_ZONE_DEMAND") is not None
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_WIFI_RSSI") is None
 
 
 @pytest.mark.parametrize(
