@@ -1,418 +1,303 @@
 """Tests the setup of sensors"""
 
-# pylint: disable=consider-using-enumerate
 import logging
-from unittest.mock import Mock
+from unittest.mock import patch
 
 import pytest
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from lennoxs30api.s30api_async import (
     LENNOX_PRODUCT_TYPE_S40,
     LENNOX_STATUS_GOOD,
     LENNOX_STATUS_NOT_EXIST,
-    lennox_system,
 )
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import MANAGER
-from custom_components.lennoxs30.sensor import (
-    S30ActiveAlertsList,
-    S30AlertSensor,
-    S30DiagSensor,
-    S30HumiditySensor,
-    S30InverterPowerSensor,
-    S30OutdoorTempSensor,
-    S30TempSensor,
-    S30ZoneDemandSensor,
-    S30ZoneHumidityOperationSensor,
-    S30ZoneRuntimeSensor,
-    async_setup_entry,
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import (
+    CONF_CLOUD_CONNECTION,
+    CONF_CREATE_DIAGNOSTICS_SENSORS,
+    CONF_CREATE_INVERTER_POWER,
+    CONF_CREATE_SENSORS,
 )
-from custom_components.lennoxs30.sensor_ble import S40BleSensor
-from custom_components.lennoxs30.sensor_iaq import S40IAQSensor
-from custom_components.lennoxs30.sensor_wifi import WifiRSSISensor
-from custom_components.lennoxs30.sensor_wt_env import WTEnvSensor
-from tests.conftest import loadfile
+from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
 
 
-def without_zone_runtime_sensors(async_add_entities: Mock) -> list:
-    """Return the added sensors, excluding the zone runtime sensors that are always created."""
-    if not async_add_entities.called:
-        return []
-    return [sensor for sensor in async_add_entities.call_args[0][0] if not isinstance(sensor, S30ZoneRuntimeSensor)]
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio()
-async def test_async_setup_entry(hass, manager: Manager, caplog):
-    """Tests the sensor setup"""
-    system: lennox_system = manager.api.system_list[0]
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
-
-    # No sensors should be created
-    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-    manager.create_inverter_power = False
-    manager.create_sensors = False
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
-    manager.api.isLANConnection = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert without_zone_runtime_sensors(async_add_entities) == []
-
-    manager.api.isLANConnection = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = without_zone_runtime_sensors(async_add_entities)
-    assert len(sensor_list) == 1
-    assert isinstance(sensor_list[0], WifiRSSISensor)
-    manager.api.isLANConnection = False
-
-    # Outdoor Temperature Sensor
-    system.outdoorTemperatureStatus = LENNOX_STATUS_GOOD
-    manager.create_inverter_power = False
-    manager.create_sensors = False
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = without_zone_runtime_sensors(async_add_entities)
-    assert len(sensor_list) == 1
-    assert isinstance(sensor_list[0], S30OutdoorTempSensor)
-
-    # Inverter Power Sensor
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = True
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = False
-        async_add_entities = Mock()
-
-        system.relayServerConnected = False
-        system.internetStatus = False
-        system.diagLevel = 0
-
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 1
-        assert isinstance(sensor_list[0], S30InverterPowerSensor)
-        assert len(caplog.records) == 1
-        assert "diagLevel" in caplog.messages[0]
-        assert "2" in caplog.messages[0]
-
-    # Inverter Power Sensor
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = True
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = False
-        async_add_entities = Mock()
-
-        system.relayServerConnected = True
-        system.internetStatus = False
-        system.diagLevel = 2
-
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 1
-        assert isinstance(sensor_list[0], S30InverterPowerSensor)
-        assert len(caplog.records) == 1
-        assert "relayServerConnected" in caplog.messages[0]
-
-    # Inverter Power Sensor
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = True
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = False
-        async_add_entities = Mock()
-
-        system.relayServerConnected = False
-        system.internetStatus = True
-        system.diagLevel = 2
-
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 1
-        assert isinstance(sensor_list[0], S30InverterPowerSensor)
-        assert len(caplog.records) == 1
-        assert "internetStatus" in caplog.messages[0]
-
-    # Inverter Power Sensor
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = True
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = False
-        async_add_entities = Mock()
-        system.relayServerConnected = False
-        system.internetStatus = False
-        system.diagLevel = 2
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 1
-        assert isinstance(sensor_list[0], S30InverterPowerSensor)
-        assert len(caplog.records) == 0
-
-    # Tempereature and Humidity Sensors
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = False
-        manager.create_sensors = True
-        manager.create_diagnostic_sensors = False
-        async_add_entities = Mock()
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 2 * system.numberOfZones
-        for i in range(system.numberOfZones):
-            assert isinstance(sensor_list[i * 2], S30TempSensor)
-            assert isinstance(sensor_list[(i * 2) + 1], S30HumiditySensor)
-        assert len(caplog.records) == 0
-
-    # Diagnostic Sensors
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = False
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = True
-        system.diagLevel = 2
-        async_add_entities = Mock()
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 47
-        for i in range(len(sensor_list)):
-            assert isinstance(sensor_list[i], S30DiagSensor)
-        assert len(caplog.records) == 0
-
-    # Inverter Power Sensor Internet Connected
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = False
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = True
-        async_add_entities = Mock()
-
-        system.relayServerConnected = False
-        system.internetStatus = True
-        system.diagLevel = 2
-
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 47
-        for i in range(len(sensor_list)):
-            assert isinstance(sensor_list[i], S30DiagSensor)
-        assert len(caplog.records) == 1
-        assert "internetStatus" in caplog.messages[0]
-
-    # Inverter Power Sensor Diag Level Not 2
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-        manager.create_inverter_power = False
-        manager.create_sensors = False
-        manager.create_diagnostic_sensors = True
-        async_add_entities = Mock()
-
-        system.relayServerConnected = False
-        system.internetStatus = False
-        system.diagLevel = 0
-
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 47
-        for i in range(len(sensor_list)):
-            assert isinstance(sensor_list[i], S30DiagSensor)
-        assert len(caplog.records) == 1
-        assert "diagLevel 2" in caplog.messages[0]
-
-    # Alert Sensors
-    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-    manager.create_inverter_power = False
-    manager.create_sensors = False
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = without_zone_runtime_sensors(async_add_entities)
-    assert len(sensor_list) == 2
-    assert isinstance(sensor_list[0], S30AlertSensor)
-    assert isinstance(sensor_list[1], S30ActiveAlertsList)
-
-    # BLE Sensors
-    message = loadfile("system_04_furn_ac_zoning_ble.json", system.sysId)
-    system.processMessage(message)
-    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-    manager.create_inverter_power = False
-    manager.create_sensors = False
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = without_zone_runtime_sensors(async_add_entities)
-    assert len(sensor_list) == 34
-    for index in range(34):
-        assert isinstance(sensor_list[index], S40BleSensor | S40IAQSensor)
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        system.ble_devices[512].inputs.pop(4000)
-        system.ble_devices[512].inputs.pop(4051)
-        async_add_entities = Mock()
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = without_zone_runtime_sensors(async_add_entities)
-        assert len(sensor_list) == 32
-        assert len(caplog.records) == 2
-
-        assert system.ble_devices[512].deviceName in caplog.messages[0]
-        assert "4000" in caplog.messages[0]
-        assert "input_id" in caplog.messages[0]
-        assert "rssi" in caplog.messages[0]
-
-        assert system.ble_devices[512].deviceName in caplog.messages[1]
-        assert "4051" in caplog.messages[1]
-        assert "status_id" in caplog.messages[1]
-        assert "temperature" in caplog.messages[1]
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        system.ble_devices[513].controlModelNumber = "SOME_NEW_DEVICE"
-        system.ble_devices.pop(512)
-        system.ble_devices.pop(576)
-        async_add_entities = Mock()
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert without_zone_runtime_sensors(async_add_entities) == []
-        assert len(caplog.records) == 1
-
-        assert system.ble_devices[513].deviceName in caplog.messages[0]
-        assert "SOME_NEW_DEVICE" in caplog.messages[0]
-
-    # Weather Sensors
-    message = loadfile("weather.json", system.sysId)
-    system.processMessage(message)
-    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-    manager.create_inverter_power = False
-    manager.create_sensors = False
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
-    async_add_entities = Mock()
-
-    # Weather only supported on S40
-    assert not system.is_s40
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert without_zone_runtime_sensors(async_add_entities) == []
-
-    system.productType = LENNOX_PRODUCT_TYPE_S40
-    assert system.is_s40
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-
-    sensor_list = without_zone_runtime_sensors(async_add_entities)
-    assert len(sensor_list) == 10
-    for index in range(10):
-        sensor = sensor_list[index]
-        assert isinstance(sensor, WTEnvSensor)
-        assert sensor.native_value is not None
-        assert sensor.available
-
-    sensor: WTEnvSensor = sensor_list[9]
-    assert manager.is_metric
-    assert sensor.native_unit_of_measurement == UnitOfTemperature.CELSIUS
-
-    manager.is_metric = False
-    await async_setup_entry(hass, entry, async_add_entities)
-    sensor_list = without_zone_runtime_sensors(async_add_entities)
-    assert len(sensor_list) == 10
-    for index in range(10):
-        assert isinstance(sensor_list[index], WTEnvSensor)
-
-    sensor: WTEnvSensor = sensor_list[9]
-    assert sensor.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("create_sensors", [False, True])
-async def test_zone_runtime_sensors_created_for_each_zone(hass: HomeAssistant, manager: Manager, create_sensors: bool) -> None:
-    """Zone runtime sensors are created for every active zone, regardless of create_sensors or what the zone reports."""
-    system: lennox_system = manager.api.system_list[0]
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
-
-    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-    manager.create_inverter_power = False
-    manager.create_sensors = create_sensors
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
-    manager.api.isLANConnection = False
-
-    for zone in system.zone_list:
-        zone.demand = None
-
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    sensor_list = async_add_entities.call_args[0][0]
-
-    expected_types = [S30ZoneHumidityOperationSensor, S30ZoneDemandSensor]
-    if create_sensors:
-        expected_types = [S30TempSensor, S30HumiditySensor, *expected_types]
-    per_zone = len(expected_types)
-    assert len(sensor_list) == per_zone * system.numberOfZones
-    for i in range(system.numberOfZones):
-        for offset, expected_type in enumerate(expected_types):
-            assert isinstance(sensor_list[(i * per_zone) + offset], expected_type)
-
-
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("humidification_option", "dehumidification_option", "expected"),
-    [(False, False, False), (True, False, True), (False, True, True), (True, True, True)],
+    "lennox_config_entry",
+    [create_lennox_config_entry(**{CONF_CLOUD_CONNECTION: True, CONF_EMAIL: "cloud@example.com", CONF_PASSWORD: "test-password"})],
+    ids=["cloud"],
 )
-async def test_zone_humidity_operation_sensor_requires_humidity_option(
-    hass: HomeAssistant, manager: Manager, humidification_option: bool, dehumidification_option: bool, expected: bool
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_wifi_rssi_sensor_not_registered_for_cloud(entity_registry: er.EntityRegistry) -> None:
+    """Cloud entries register zone sensors but not the local-only Wi-Fi RSSI sensor."""
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_0_T_ZONE_DEMAND") is not None
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_WIFI_RSSI") is None
+
+
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "create_sensors"),
+    [
+        (create_lennox_config_entry(**{CONF_CREATE_SENSORS: False}), False),
+        (create_lennox_config_entry(**{CONF_CREATE_SENSORS: True}), True),
+    ],
+    ids=["create_sensors_off", "create_sensors_on"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_sensors_registered(entity_registry: er.EntityRegistry, create_sensors: bool) -> None:
+    """Zone temperature and humidity sensors depend on create_sensors."""
+    for zone_id in range(3):
+        for suffix in ("T", "H"):
+            entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_{suffix}")
+            assert (entity_id is not None) is create_sensors
+        assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_DEMAND") is not None
+
+
+def _messages_with(*data: dict) -> list[dict]:
+    """Return the default system messages followed by messages carrying the given data."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    messages.extend({"SenderID": LOCAL_SYSTEM_ID, "MessageType": "PropertyChange", "Data": d} for d in data)
+    return messages
+
+
+def _messages_with_diag_status(diag_level: int, internet_status: bool, relay_server_connected: bool) -> list[dict]:
+    """Return the default system messages with the S30 diagnostic level and internet connectivity set."""
+    return _messages_with(
+        {"systemControl": {"diagControl": {"level": diag_level}}},
+        {"rgw": {"status": {"internetStatus": internet_status, "relayServerConnected": relay_server_connected}}},
+    )
+
+
+INVERTER_POWER_UNIQUE_ID = "HD21212121_IE"
+DIAGNOSTIC_UNIQUE_ID = "HD21212121_DS_1_Ambient Temp"
+
+
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "unique_id", "expected"),
+    [
+        (create_lennox_config_entry(**{CONF_CREATE_INVERTER_POWER: False}), INVERTER_POWER_UNIQUE_ID, False),
+        (create_lennox_config_entry(**{CONF_CREATE_INVERTER_POWER: True}), INVERTER_POWER_UNIQUE_ID, True),
+        (create_lennox_config_entry(**{CONF_CREATE_DIAGNOSTICS_SENSORS: False}), DIAGNOSTIC_UNIQUE_ID, False),
+        (create_lennox_config_entry(**{CONF_CREATE_DIAGNOSTICS_SENSORS: True}), DIAGNOSTIC_UNIQUE_ID, True),
+    ],
+    ids=["inverter_power_off", "inverter_power_on", "diagnostics_off", "diagnostics_on"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_optional_sensor_registered(entity_registry: er.EntityRegistry, unique_id: str, expected: bool) -> None:
+    """Optional sensors are only registered when enabled in the configuration."""
+    assert (entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, unique_id) is not None) is expected
+
+
+@pytest.mark.parametrize(
+    "lennox_messages",
+    [_messages_with({"equipments": [{"id": 1, "equipment": {"diagnostics": [{"id": 1, "diagnostic": {"valid": False}}]}}]})],
+    ids=["cooling_rate_invalid"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_invalid_diagnostic_not_registered(entity_registry: er.EntityRegistry) -> None:
+    """Diagnostics the S30 reports as invalid do not get a sensor."""
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_DS_1_Cooling Rate") is None
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, DIAGNOSTIC_UNIQUE_ID) is not None
+
+
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (_messages_with({"system": {"status": {"outdoorTemperatureStatus": LENNOX_STATUS_GOOD}}}), True),
+        (_messages_with({"system": {"status": {"outdoorTemperatureStatus": LENNOX_STATUS_NOT_EXIST}}}), False),
+    ],
+    ids=["outdoor_sensor_good", "outdoor_sensor_not_exist"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_outdoor_temperature_sensor_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The outdoor temperature sensor is only registered when the system has an outdoor sensor."""
+    assert (entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_OT") is not None) is expected
+
+
+DIAG_LEVEL_WARNING = "diagLevel 2"
+ISOLATION_WARNING = "isolated from internet"
+
+
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "feature"),
+    [
+        (create_lennox_config_entry(**{CONF_CREATE_INVERTER_POWER: True, CONF_CREATE_DIAGNOSTICS_SENSORS: False}), "Power Inverter Sensor"),
+        (create_lennox_config_entry(**{CONF_CREATE_INVERTER_POWER: False, CONF_CREATE_DIAGNOSTICS_SENSORS: True}), "Diagnostics"),
+    ],
+    ids=["inverter_power", "diagnostics"],
+)
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected_warnings"),
+    [
+        (_messages_with_diag_status(2, False, False), []),
+        (_messages_with_diag_status(0, False, False), [DIAG_LEVEL_WARNING]),
+        (_messages_with_diag_status(2, True, False), [ISOLATION_WARNING]),
+        (_messages_with_diag_status(2, False, True), [ISOLATION_WARNING]),
+        (_messages_with_diag_status(0, True, True), [DIAG_LEVEL_WARNING, ISOLATION_WARNING]),
+    ],
+    ids=["ready", "diag_level_0", "internet_connected", "relay_server_connected", "diag_level_0_and_connected"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diagnostic_feature_warnings(caplog: pytest.LogCaptureFixture, feature: str, expected_warnings: list[str]) -> None:
+    """Inverter power and diagnostics warn when the S30 is not in diagLevel 2 or is connected to the internet."""
+    warnings = [
+        record.getMessage()
+        for record in caplog.get_records("setup")
+        if record.name == "custom_components.lennoxs30.sensor" and record.levelno == logging.WARNING
+    ]
+    assert len(warnings) == len(expected_warnings)
+    for message, expected in zip(warnings, expected_warnings, strict=True):
+        assert feature.lower() in message.lower()
+        assert expected in message
+
+
+def _messages_with_ble_device(wdn: int, update) -> list[dict]:
+    """Return the default system messages with update applied to the BLE device with the given wdn."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    ble_message = next(message for message in messages if "ble" in message["Data"])
+    update(next(d["device"] for d in ble_message["Data"]["ble"]["devices"] if d["device"]["wdn"] == wdn))
+    return messages
+
+
+def _remove_ble_inputs(*input_ids: int):
+    def _update(device: dict) -> None:
+        inputs_status = device["devStatus"]["inputsStatus"]
+        device["devStatus"]["inputsStatus"] = [s for s in inputs_status if s.get("status", {}).get("vid") not in input_ids]
+
+    return _update
+
+
+def _set_ble_model_number(model_number: str):
+    def _update(device: dict) -> None:
+        for feature in device["config"]["features"]:
+            if feature["feature"]["fid"] == 3000:
+                feature["feature"]["values"][0]["value"] = model_number
+
+    return _update
+
+
+def _sensor_errors(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [
+        record.getMessage()
+        for record in caplog.get_records("setup")
+        if record.name == "custom_components.lennoxs30.sensor" and record.levelno == logging.ERROR
+    ]
+
+
+@pytest.mark.parametrize(
+    "lennox_messages", [_messages_with_ble_device(512, _remove_ble_inputs(4000, 4051))], ids=["master_bedroom_missing_inputs"]
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_sensor_missing_inputs(entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture) -> None:
+    """BLE sensors whose input or status is missing are logged and skipped, the device's other sensors are registered."""
+    errors = _sensor_errors(caplog)
+    assert len(errors) == 2
+    assert "Master Bedroom" in errors[0]
+    assert "rssi" in errors[0]
+    assert "input_id [4000]" in errors[0]
+    assert "Master Bedroom" in errors[1]
+    assert "temperature" in errors[1]
+    assert "status_id [4051]" in errors[1]
+
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_BLE_512_4000") is None
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_BLE_512_4050") is None
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_BLE_512_4003") is not None
+
+
+@pytest.mark.parametrize(
+    "lennox_messages", [_messages_with_ble_device(513, _set_ble_model_number("SOME_NEW_DEVICE"))], ids=["basement_unknown_model"]
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_sensor_unknown_model(
+    entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture, lennox_config_entry: MockConfigEntry
 ) -> None:
-    """The humidity operation sensor is only created for zones that can humidify or dehumidify."""
-    system: lennox_system = manager.api.system_list[0]
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
+    """A BLE device with an unknown model number is logged and gets no sensors."""
+    errors = _sensor_errors(caplog)
+    assert len(errors) == 1
+    assert "Basement" in errors[0]
+    assert "SOME_NEW_DEVICE" in errors[0]
 
-    system.outdoorTemperatureStatus = LENNOX_STATUS_NOT_EXIST
-    manager.create_inverter_power = False
-    manager.create_sensors = False
-    manager.create_diagnostic_sensors = False
-    manager.create_alert_sensors = False
-    manager.api.isLANConnection = False
+    unique_ids = {entry.unique_id for entry in er.async_entries_for_config_entry(entity_registry, lennox_config_entry.entry_id)}
+    assert not [unique_id for unique_id in unique_ids if unique_id.startswith("HD21212121_BLE_513_")]
+    assert "HD21212121_BLE_512_4000" in unique_ids
 
-    for zone in system.zone_list:
-        zone.humidificationOption = humidification_option
-        zone.dehumidificationOption = dehumidification_option
 
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    sensor_list = async_add_entities.call_args[0][0]
+def _messages_s40_with_weather() -> list[dict]:
+    """Return the default system messages as an S40 that reports weather."""
+    return [
+        *_messages_with({"system": {"config": {"options": {"productType": LENNOX_PRODUCT_TYPE_S40}}}}),
+        loadfile("weather.json", LOCAL_SYSTEM_ID),
+    ]
 
-    humidity_operation_sensors = [s for s in sensor_list if isinstance(s, S30ZoneHumidityOperationSensor)]
-    assert len(humidity_operation_sensors) == (system.numberOfZones if expected else 0)
-    assert len([s for s in sensor_list if isinstance(s, S30ZoneDemandSensor)]) == system.numberOfZones
+
+S40_UNIQUE_ID = "KL20H56000"
+
+
+@pytest.fixture(name="us_customary_units")
+def us_customary_units_fixture(hass: HomeAssistant) -> None:
+    hass.config.units = US_CUSTOMARY_SYSTEM
+
+
+@pytest.mark.parametrize("lennox_messages", [_messages_s40_with_weather()], ids=["s40_weather"])
+@pytest.mark.usefixtures("us_customary_units", "load_lennox_config_entry")
+async def test_weather_sensors_us_customary_units(entity_registry: er.EntityRegistry) -> None:
+    """With US customary units the weather sensors use the imperial inputs instead of the metric ones."""
+    for us_input, metric_input in (("wt_env_windSpeed", "wt_env_windSpeedK"), ("wt_env_dewpoint", "wt_env_dewpointC")):
+        assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{S40_UNIQUE_ID}{us_input}") is not None
+        assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{S40_UNIQUE_ID}{metric_input}") is None
+
+
+def _messages_with_zone_humidity_options(humidification_option: bool, dehumidification_option: bool) -> list[dict]:
+    """Return the default system messages with the humidity options set on every zone."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    for message in messages:
+        for zone in message["Data"].get("zones", []):
+            zone["config"]["humidificationOption"] = humidification_option
+            zone["config"]["dehumidificationOption"] = dehumidification_option
+    return messages
+
+
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (_messages_with_zone_humidity_options(False, False), False),
+        (_messages_with_zone_humidity_options(True, False), True),
+        (_messages_with_zone_humidity_options(False, True), True),
+        (_messages_with_zone_humidity_options(True, True), True),
+    ],
+    ids=["none", "humidification", "dehumidification", "both"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_humidity_operation_sensor_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The humidity operation sensor is only registered for active zones that can humidify or dehumidify."""
+    for zone_id in range(3):
+        entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_HUM_OP")
+        assert (entity_id is not None) is expected
+    # Zone 4 is not active so never gets the sensor.
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_3_T_ZONE_HUM_OP") is None
+
+
+@pytest.mark.parametrize(
+    "lennox_messages",
+    [[loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES], _messages_s40_with_weather()],
+    ids=["s30", "s40_weather"],
+)
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+async def test_sensors_snapshot(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    snapshot: SnapshotAssertion,
+    lennox_config_entry: MockConfigEntry,
+) -> None:
+    """Test the sensor entities created for a local S30, and an S40 that also reports weather."""
+    await snapshot_platform(hass, entity_registry, snapshot, lennox_config_entry.entry_id)

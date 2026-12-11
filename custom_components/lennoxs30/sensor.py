@@ -138,9 +138,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                 sensor_list.append(S30ZoneHumidityOperationSensor(hass, manager, system, zone))
             sensor_list.append(S30ZoneDemandSensor(hass, manager, system, zone))
 
-        if manager.create_alert_sensors:
-            sensor_list.append(S30AlertSensor(hass, manager, system))
-            sensor_list.append(S30ActiveAlertsList(hass, manager, system))
+        sensor_list.append(S30AlertSensor(hass, manager, system))
+        sensor_list.append(S30ActiveAlertsList(hass, manager, system))
 
         sensor_list.extend(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
 

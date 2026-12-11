@@ -473,7 +473,6 @@ class Manager:
         self._retrieve_task = None
         self.allergen_defender_switch = allergen_defender_switch
         self.create_sensors: bool = create_sensors
-        self.create_alert_sensors: bool = True
         self.create_inverter_power: bool = create_inverter_power
         self.create_diagnostic_sensors: bool = create_diagnostic_sensors
         self.create_equipment_parameters: bool = create_equipment_parameters
@@ -943,13 +942,16 @@ class Manager:
 
     async def messagePump_task(self) -> None:
         """Read and process incoming messages"""
-        await asyncio.sleep(self._poll_interval)
+        await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False
         self._err_cnt = 0
         fast_polling: bool = False
         fast_polling_cd: int = 0
         received = False
         while self.get_reinitialize() is False:
+            # Shutdown can wake the waits above; exit before starting a poll that may block on an unreachable S30.
+            if self._shutdown:
+                break
             try:
                 received = await self.messagePump()
             except Exception as _:

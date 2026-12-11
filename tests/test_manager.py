@@ -511,13 +511,13 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 1
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 0
 
                                         assert messagePump.call_count == 1
                                         assert len(messagePump.mock_calls[0].args) == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 0
+                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 0
 
@@ -547,13 +547,13 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 1
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 0
 
                                         assert messagePump.call_count == 1
                                         assert len(messagePump.mock_calls[0].args) == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 0
+                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 1
                                         assert len(update_cloud_presence.mock_calls[0].args) == 0
@@ -584,14 +584,14 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 1
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 0
 
                                         assert messagePump.call_count == 1
                                         assert len(messagePump.mock_calls[0].args) == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.call_count == 2
                                         assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+                                        assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 0
 
@@ -620,16 +620,16 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 2
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
-                                        assert sleep.mock_calls[1].args[0] == manager._fast_poll_interval
+                                        assert sleep.call_count == 1
+                                        assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
 
                                         assert messagePump.call_count == 2
                                         assert len(messagePump.mock_calls[0].args) == 0
                                         assert len(messagePump.mock_calls[1].args) == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.call_count == 2
                                         assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+                                        assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 0
 
@@ -659,14 +659,14 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 1
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 0
 
                                         assert messagePump.call_count == 1
                                         assert len(messagePump.mock_calls[0].args) == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.call_count == 2
                                         assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+                                        assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 0
 
@@ -700,13 +700,12 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 1
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 0
 
-                                        assert messagePump.call_count == 1
-                                        assert len(messagePump.mock_calls[0].args) == 0
+                                        assert messagePump.call_count == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 0
+                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 0
 
@@ -737,18 +736,18 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 5
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 4
+                                        assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
                                         assert sleep.mock_calls[1].args[0] == manager._fast_poll_interval
                                         assert sleep.mock_calls[2].args[0] == manager._fast_poll_interval
                                         assert sleep.mock_calls[3].args[0] == manager._fast_poll_interval
-                                        assert sleep.mock_calls[4].args[0] == manager._fast_poll_interval
 
                                         assert messagePump.call_count == 6
 
-                                        assert event_wait_mp_wakeup.call_count == 2
+                                        assert event_wait_mp_wakeup.call_count == 3
                                         assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
                                         assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
+                                        assert event_wait_mp_wakeup.mock_calls[2].args[0] == manager._poll_interval
 
                                         assert update_cloud_presence.call_count == 0
 
@@ -778,13 +777,13 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                     with patch.object(manager, "updateState") as update_state:
                                         await manager.messagePump_task()
-                                        assert sleep.call_count == 1
-                                        assert sleep.mock_calls[0].args[0] == manager._poll_interval
+                                        assert sleep.call_count == 0
 
                                         assert messagePump.call_count == 1
                                         assert len(messagePump.mock_calls[0].args) == 0
 
-                                        assert event_wait_mp_wakeup.call_count == 0
+                                        assert event_wait_mp_wakeup.call_count == 1
+                                        assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
                                         assert update_cloud_presence.call_count == 0
                                         assert update_state.call_count == 0
                                         assert create_task.call_count == 0
