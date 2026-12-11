@@ -949,6 +949,9 @@ class Manager:
         fast_polling_cd: int = 0
         received = False
         while self.get_reinitialize() is False:
+            # Shutdown can wake the waits above; exit before starting a poll that may block on an unreachable S30.
+            if self._shutdown:
+                break
             try:
                 received = await self.messagePump()
             except Exception as _:

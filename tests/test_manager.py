@@ -702,8 +702,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                         await manager.messagePump_task()
                                         assert sleep.call_count == 0
 
-                                        assert messagePump.call_count == 1
-                                        assert len(messagePump.mock_calls[0].args) == 0
+                                        assert messagePump.call_count == 0
 
                                         assert event_wait_mp_wakeup.call_count == 1
                                         assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
