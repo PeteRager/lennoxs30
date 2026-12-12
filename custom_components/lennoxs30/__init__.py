@@ -417,8 +417,9 @@ class Manager:
 
     _retry_task: asyncio.Task | None = None
 
-    def __init__(  # noqa: PLR0913, PLR0917
+    def __init__(  # noqa: PLR0913
         self,
+        *,
         hass: HomeAssistant,
         config: ConfigEntry,
         email: str,
