@@ -381,11 +381,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  #
         if err.error_code == EC_CONFIG_TIMEOUT:
             _LOGGER.warning("async_setup: %s", err.message)
             _LOGGER.info("connection will be retried in 1 minute")
-            asyncio.create_task(manager.initialize_retry_task())
+            manager.start_initialize_retry_task()
         else:
             _LOGGER.exception("async_setup unexpected error %s", err.message)
             _LOGGER.info("connection will be retried in 1 minute")
-            asyncio.create_task(manager.initialize_retry_task())
+            manager.start_initialize_retry_task()
     _LOGGER.debug("async_setup complete host [%s]", host_name)
     return True
 
@@ -414,6 +414,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 class Manager:
     """Manages the connection to cloud or local via API."""
+
+    _retry_task: asyncio.Task | None = None
 
     def __init__(  # noqa: PLR0913, PLR0917
         self,
@@ -742,6 +744,10 @@ class Manager:
                 self._register_ble_device(system, ble_device)
         async_dispatcher_send(self._hass, SIGNAL_BLE_DEVICES_UPDATED.format(self.config_entry.entry_id), system)
 
+    def start_initialize_retry_task(self) -> None:
+        """Start the background task that retries the initial connection."""
+        self._retry_task = asyncio.create_task(self.initialize_retry_task())
+
     async def initialize_retry_task(self) -> None:
         """Retries the connection on failure."""
         while True:
@@ -975,7 +981,7 @@ class Manager:
             return
         if self.get_reinitialize():
             self.updateState(DS_DISCONNECTED)
-            asyncio.create_task(self.reinitialize_task())
+            self._retry_task = asyncio.create_task(self.reinitialize_task())
             _LOGGER.debug(
                 "messagePump_task host [%s] is exiting - to enter retries",
                 self._ip_address,
