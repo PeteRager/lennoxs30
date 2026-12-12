@@ -10,11 +10,12 @@
 # pylint: disable=missing-function-docstring
 # pylint: disable=protected-access
 import asyncio
+import contextlib
 import json
 import logging
 import os
 from collections import deque
-from collections.abc import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 from unittest.mock import DEFAULT, AsyncMock, patch
 
 import pytest
@@ -34,7 +35,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
-from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 from lennoxs30api.lennox_equipment import (
     lennox_equipment,
     lennox_equipment_parameter,
@@ -43,7 +44,7 @@ from lennoxs30api.s30api_async import (
     lennox_system,
     s30api_async,
 )
-from lennoxs30api.s30exception import S30Exception
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
 from pytest_homeassistant.common import (
     MockConfigEntry,
     assert_setup_component,
@@ -165,7 +166,8 @@ def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
             CONF_CREATE_DIAGNOSTICS_SENSORS: True,
             CONF_CREATE_PARAMETERS: True,
             CONF_PROTOCOL: "https",
-            CONF_SCAN_INTERVAL: 1,
+            # The mocked message pump long-polls, so no wait between polls is needed.
+            CONF_SCAN_INTERVAL: 0,
             CONF_INIT_WAIT_TIME: 30,
             CONF_FAST_POLL_INTERVAL: 1.0,
             CONF_FAST_POLL_COUNT: 5,
@@ -191,48 +193,170 @@ def lennox_messages_fixture() -> list[dict]:
     return [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
 
 
-@pytest.fixture(name="mock_lennox_api")
-def mock_lennox_api_fixture(lennox_messages: list[dict]) -> Generator[deque[dict]]:
-    """Mock the network layer of the lennoxs30api.
+class MockLennoxApi:
+    """Mocked network layer of the lennoxs30api; queued messages are returned by the integration's next message pump.
 
-    Yields the queue of pending messages; messages appended to it are processed by the next message pump.
+    Like a LAN S30, the message pump long-polls: when nothing is queued it waits for a message instead of returning at once.
     """
-    pending: deque[dict] = deque(lennox_messages)
 
-    async def _server_connect(api: s30api_async) -> None:
+    LONG_POLL_TIMEOUT = 5.0
+
+    def __init__(self, messages: list[dict]) -> None:
+        self.pending: deque[dict] = deque(messages)
+        self._queued = asyncio.Event()
+        self._processed = asyncio.Event()
+        self._closed = False
+        self._fail_next_pump = False
+        self._connected = True
+        self._connect_failed = asyncio.Event()
+        self._subscribed = asyncio.Event()
+        self._cloud_status = "online"
+        self._cloud_status_polled = asyncio.Event()
+
+    async def server_connect(self, api: s30api_async) -> None:
+        if not self._connected:
+            self._connect_failed.set()
+            raise S30Exception("Connection refused", EC_COMMS_ERROR, 0)
         api.setup_local_homes()
 
-    async def _message_pump(api: s30api_async) -> bool:
-        if not pending:
+    async def subscribe(self, _api: s30api_async, _system: lennox_system) -> None:
+        self._subscribed.set()
+
+    async def request_data(self, _api: s30api_async, _target_id: str, additional_parameters: str) -> dict:
+        request = json.loads("{" + additional_parameters + "}")
+        if request.get("AdditionalParameters", {}).get("publisherpresence") != "true":
+            raise NotImplementedError(f"MockLennoxApi does not handle request [{additional_parameters}]")
+        self._cloud_status_polled.set()
+        presence = [
+            {"id": 0, "endpointId": endpoint["endpointId"], "status": self._cloud_status} for endpoint in request["Data"]["presence"]
+        ]
+        return {"message": json.dumps({"presence": presence})}
+
+    async def message_pump(self, api: s30api_async) -> bool:
+        if not self.pending and not self._closed and not self._fail_next_pump:
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._queued.wait(), self.LONG_POLL_TIMEOUT)
+        self._queued.clear()
+        if self._fail_next_pump:
+            self._fail_next_pump = False
+            raise S30Exception("Unauthorized", EC_UNAUTHORIZED, 0)
+        if not self.pending:
             return False
-        while pending:
-            api.processMessage(pending.popleft())
+        while self.pending:
+            api.processMessage(self.pending.popleft())
+        self._processed.set()
         return True
+
+    async def async_receive(self, message: dict, timeout: float = 5) -> None:
+        """Queue a message and wait until the integration's message pump has processed it."""
+        self._processed.clear()
+        self.pending.append(message)
+        self._queued.set()
+        await asyncio.wait_for(self._processed.wait(), timeout)
+
+    async def async_disconnect(self, timeout: float = 5) -> None:
+        """Drop the connection and wait until a reconnect attempt has failed; reconnect before the test ends."""
+        self._connected = False
+        self._connect_failed.clear()
+        self._fail_next_pump = True
+        self._queued.set()
+        await asyncio.wait_for(self._connect_failed.wait(), timeout)
+
+    async def async_reconnect(self, timeout: float = 5) -> None:
+        """Let the integration reconnect and wait until it has resubscribed."""
+        self._subscribed.clear()
+        self._connected = True
+        await asyncio.wait_for(self._subscribed.wait(), timeout)
+
+    async def async_set_cloud_status(self, status: str, timeout: float = 5) -> None:
+        """Change the system's Lennox cloud presence and wait until the integration polls it.
+
+        The integration polls presence at most every 300 s, so move time forward before calling this.
+        """
+        self._cloud_status = status
+        self._cloud_status_polled.clear()
+        self._queued.set()
+        await asyncio.wait_for(self._cloud_status_polled.wait(), timeout)
+
+    def close(self) -> None:
+        """Release a pending long poll and stop long polling so the integration can shut down."""
+        self._closed = True
+        self._queued.set()
+
+
+@pytest.fixture(name="mock_lennox_api")
+def mock_lennox_api_fixture(lennox_messages: list[dict]) -> Generator[MockLennoxApi]:
+    """Mock the network layer of the lennoxs30api, initially returning lennox_messages."""
+    mock_api = MockLennoxApi(lennox_messages)
+
+    async def _server_connect(api: s30api_async) -> None:
+        await mock_api.server_connect(api)
+
+    async def _subscribe(api: s30api_async, system: lennox_system) -> None:
+        await mock_api.subscribe(api, system)
+
+    async def _message_pump(api: s30api_async) -> bool:
+        return await mock_api.message_pump(api)
+
+    async def _request_data_helper(api: s30api_async, sys_id: str, additional_parameters: str) -> dict:
+        return await mock_api.request_data(api, sys_id, additional_parameters)
 
     with (
         patch.object(s30api_async, "serverConnect", new=_server_connect),
-        patch.object(s30api_async, "subscribe", new=AsyncMock()),
+        patch.object(s30api_async, "subscribe", new=_subscribe),
         patch.object(s30api_async, "messagePump", new=_message_pump),
+        patch.object(s30api_async, "requestDataHelper", new=_request_data_helper),
         patch.object(s30api_async, "shutdown", new=AsyncMock()),
     ):
-        yield pending
+        yield mock_api
+
+
+@pytest.fixture(name="unit_system")
+def unit_system_fixture() -> UnitSystem:
+    """Unit system HA is configured with before the integration loads, parametrize to use US customary units."""
+    return METRIC_SYSTEM
 
 
 @pytest.fixture(name="load_lennox_config_entry")
 async def load_lennox_config_entry_fixture(
     hass: HomeAssistant,
-    mock_lennox_api: deque[dict],
+    mock_lennox_api: MockLennoxApi,
     lennox_config_entry: MockConfigEntry,
+    unit_system: UnitSystem,
 ) -> AsyncGenerator[None]:
     """Set up the integration from the config entry, unloading it before the API mock is removed."""
+    hass.config.units = unit_system
     lennox_config_entry.add_to_hass(hass)
     with patch("custom_components.lennoxs30._FIRST_ENTRY_TITLE", None):
         assert await hass.config_entries.async_setup(lennox_config_entry.entry_id)
         await hass.async_block_till_done()
     assert lennox_config_entry.state is config_entries.ConfigEntryState.LOADED
     yield
+    mock_lennox_api.close()
     assert await hass.config_entries.async_unload(lennox_config_entry.entry_id)
     await hass.async_block_till_done()
+
+
+LennoxMessageSender = Callable[[dict], Awaitable[None]]
+
+
+@pytest.fixture(name="send_lennox_message")
+def send_lennox_message_fixture(hass: HomeAssistant, mock_lennox_api: MockLennoxApi) -> LennoxMessageSender:
+    """Send a PropertyChange message with the given Data to the loaded integration and wait for HA to process it."""
+
+    async def _send(data: dict) -> None:
+        await mock_lennox_api.async_receive(
+            {
+                "MessageId": 0,
+                "SenderID": LOCAL_SYSTEM_ID,
+                "TargetID": "homeassistant",
+                "MessageType": "PropertyChange",
+                "Data": data,
+            }
+        )
+        await hass.async_block_till_done()
+
+    return _send
 
 
 @pytest.fixture()
