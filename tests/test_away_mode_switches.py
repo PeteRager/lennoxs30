@@ -21,7 +21,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_manual_away_mode_switch_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = False
@@ -37,7 +37,7 @@ async def test_manual_away_mode_switch_subscription(hass, manager: Manager):
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_manual_away_mode_switch(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = False
@@ -80,7 +80,7 @@ async def test_manual_away_mode_switch(hass, manager: Manager, caplog):
     await conf_test_switch_info_async_turn_on(system, "set_manual_away_mode", c, caplog)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_smart_away_enabled_switch_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = False
@@ -96,7 +96,7 @@ async def test_smart_away_enabled_switch_subscription(hass, manager: Manager):
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_smart_away_enabled_switch(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = False

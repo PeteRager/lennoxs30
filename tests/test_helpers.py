@@ -39,7 +39,7 @@ def test_helpers_lennox_uom_to_ha_uom():
     assert lennox_uom_to_ha_uom("my_custom_unit") == "my_custom_unit"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_helpers_helper_get_equipment_device_info(manager: Manager):
     """Test the helper to create device info"""
     await manager.create_devices()
@@ -52,7 +52,7 @@ async def test_helpers_helper_get_equipment_device_info(manager: Manager):
         assert x[1] == system.unique_id + "_ou"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_helpers_helper_get_equipment_device_info_no_system(manager: Manager, caplog):
     """Test the helper to create device info"""
     system = manager.api.system_list[0]
@@ -69,7 +69,7 @@ async def test_helpers_helper_get_equipment_device_info_no_system(manager: Manag
         assert "helper_get_equipment_device_info No equipment device map" in caplog.messages[0]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_helpers_helper_get_equipment_device_info_no_device(manager: Manager, caplog):
     """Test the helper to create device info"""
     await manager.create_devices()
@@ -88,7 +88,7 @@ async def test_helpers_helper_get_equipment_device_info_no_device(manager: Manag
         assert "helper_get_equipment_device_info Unable to find equipment_id" in caplog.messages[0]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_helpers_create_equipment_entity_name(manager: Manager):
     """Test the helper to create device info"""
     await manager.create_devices()
@@ -108,7 +108,7 @@ async def test_helpers_create_equipment_entity_name(manager: Manager):
     assert helper_create_equipment_entity_name(system, equipment, "test - h") == f"{system.name}_iu_test_h".replace(" ", "_")
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_helpers_create_zone_entity_name(manager: Manager):
     """Test the helper to create zone names with and without fallbacks."""
     system = manager.api.system_list[0]

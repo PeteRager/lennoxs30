@@ -380,7 +380,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             raise HomeAssistantError(
                 f"Lennox30 unable to login host [{host_name}] - please check credentials and restart Home Assistant"
             ) from err
-        elif err.error_code == EC_CONFIG_TIMEOUT:
+        if err.error_code == EC_CONFIG_TIMEOUT:
             _LOGGER.warning("async_setup: %s", err.message)
             _LOGGER.info("connection will be retried in 1 minute")
             asyncio.create_task(manager.initialize_retry_task())
@@ -410,9 +410,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         except Exception:
             _LOGGER.exception("async_unload_entry entry - unexpected exception [%s]", entry.unique_id)
         return True
-    else:
-        _LOGGER.error("async_unload_entry call to hass.config_entries.async_unload_platforms returned False")
-        return False
+    _LOGGER.error("async_unload_entry call to hass.config_entries.async_unload_platforms returned False")
+    return False
 
 
 class Manager:
@@ -764,7 +763,7 @@ class Manager:
                         e.as_string(),
                     )
                     return
-                elif e.error_code == EC_CONFIG_TIMEOUT:
+                if e.error_code == EC_CONFIG_TIMEOUT:
                     _LOGGER.warning("async_setup: host [%s] %s", self._ip_address, e.as_string())
                     _LOGGER.info(
                         "connection host [%s] will be retried in 1 minute",
@@ -873,7 +872,7 @@ class Manager:
         # suppress TimeoutError because we'll return False in case of timeout
         try:
             await asyncio.wait_for(self.mp_wakeup_event.wait(), timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return False
         return self.mp_wakeup_event.is_set()
 
@@ -981,7 +980,7 @@ class Manager:
         if self._shutdown:
             _LOGGER.debug("messagePump_task host [%s] is exiting to shutdown", self._ip_address)
             return
-        elif self.get_reinitialize():
+        if self.get_reinitialize():
             self.updateState(DS_DISCONNECTED)
             asyncio.create_task(self.reinitialize_task())
             _LOGGER.debug(

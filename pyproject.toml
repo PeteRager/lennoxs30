@@ -13,6 +13,22 @@ ignore = [
     "D203",
     "D213",
     "ISC001",
+    "CPY001", # Copyright notice not required
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "ANN",     # Type annotations
+    "D",       # Docstrings
+    "SLF001",  # Tests access private members
+    "ARG",     # Unused arguments (fixtures)
+    "PLR0913", # Too many arguments (fixtures)
+    "PLR0915", # Too many statements
+    "FBT003",  # Boolean positional values
+    "N802",    # Function names
+    "N806",    # Variable names
+    "S105",    # Hardcoded passwords
+    "S106",    # Hardcoded passwords
 ]
 
 [tool.ruff]

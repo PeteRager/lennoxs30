@@ -9,15 +9,15 @@ import logging
 from unittest.mock import patch
 
 import pytest
-from homeassistant.const import STATE_UNAVAILABLE, EntityStateAttribute, UnitOfTemperature, Platform
+from homeassistant.const import STATE_UNAVAILABLE, EntityStateAttribute, Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
-    LENNOX_STATUS_NOT_EXIST,
-    LENNOX_STATUS_NOT_AVAILABLE,
     LENNOX_STATUS_ERROR,
+    LENNOX_STATUS_NOT_AVAILABLE,
+    LENNOX_STATUS_NOT_EXIST,
 )
 
 from custom_components.lennoxs30 import DOMAIN

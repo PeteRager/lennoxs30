@@ -58,7 +58,7 @@ def lennox_uom_to_ha_uom(unit: str) -> str:
     return unit
 
 
-def helper_get_equipment_device_info(manager: "Manager", system: lennox_system, equipment_id: int) -> dict:
+def helper_get_equipment_device_info(manager: Manager, system: lennox_system, equipment_id: int) -> dict:
     """Construct the HASS device info for an entity."""
     equip_device_map = manager.system_equip_device_map.get(system.sysId)
     if equip_device_map is not None:

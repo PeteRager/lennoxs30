@@ -92,7 +92,7 @@ class TestEntity(S30BaseEntityMixin, Entity):
         super().__init__(manager, system)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_s30_base_entity_init(hass, manager: Manager, caplog):
     system = manager.api.system_list[0]
     c = TestEntity(manager, system)
@@ -103,7 +103,7 @@ async def test_s30_base_entity_init(hass, manager: Manager, caplog):
     assert c.update() == True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_s30_base_entity_subscription(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     assert manager.connected == True

@@ -57,7 +57,7 @@ from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from tests.conftest import conf_test_exception_handling, conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_unique_id(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -67,7 +67,7 @@ async def test_climate_unique_id(hass, manager_mz: Manager):
     assert c.name == system.name + "_" + zone.name
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_min_max_c(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -117,7 +117,7 @@ async def test_climate_min_max_c(hass, manager_mz: Manager):
     assert c1.max_temp == zone1.maxCspC
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_min_max_f(hass, manager_mz: Manager, caplog):
     manager: Manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -176,7 +176,7 @@ async def test_climate_min_max_f(hass, manager_mz: Manager, caplog):
         assert len(caplog.records) == 2
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_f(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     manager.is_metric = False
@@ -195,7 +195,7 @@ async def test_climate_target_temperature_f(hass, manager_mz: Manager):
     assert c1.target_temperature is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_c(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     manager.is_metric = True
@@ -214,7 +214,7 @@ async def test_climate_target_temperature_c(hass, manager_mz: Manager):
     assert c1.target_temperature is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_high_f(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     manager.is_metric = False
@@ -249,7 +249,7 @@ async def test_climate_target_temperature_high_f(hass, manager_mz: Manager):
     assert c1.target_temperature_high is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_high_c(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     manager.is_metric = True
@@ -284,7 +284,7 @@ async def test_climate_target_temperature_high_c(hass, manager_mz: Manager):
     assert c1.target_temperature_high is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_low_f(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     manager.is_metric = False
@@ -319,7 +319,7 @@ async def test_climate_target_temperature_low_f(hass, manager_mz: Manager):
     assert c1.target_temperature_low is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_low_c(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     manager.is_metric = True
@@ -354,7 +354,7 @@ async def test_climate_target_temperature_low_c(hass, manager_mz: Manager):
     assert c1.target_temperature_low is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_system_subscription(hass, manager_mz: Manager):
     manager: Manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -399,7 +399,7 @@ async def test_climate_system_subscription(hass, manager_mz: Manager):
         assert update_callback.call_count == 1
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_preset_mode(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -443,7 +443,7 @@ async def test_climate_preset_mode(hass, manager_mz: Manager):
     assert c.preset_mode == PRESET_NONE
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_set_preset_mode(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -489,16 +489,15 @@ async def test_climate_set_preset_mode(hass, manager_mz: Manager, caplog):
     system.sa_enabled = False
     assert system.get_manual_away_mode() is False
     assert system.get_smart_away_mode() is False
-    with caplog.at_level(logging.WARNING):
-        with patch.object(system, "set_manual_away_mode") as set_manual_away:
-            with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-                caplog.clear()
-                await c.async_set_preset_mode(PRESET_CANCEL_AWAY_MODE)
-                assert set_manual_away.call_count == 0
-                assert cancel_smart_away.call_count == 0
-                assert len(caplog.records) == 1
-                msg = caplog.messages[0]
-                assert "Ignoring request to cancel away mode because system is not in away mode" in msg
+    with caplog.at_level(logging.WARNING), patch.object(system, "set_manual_away_mode") as set_manual_away:
+        with patch.object(system, "cancel_smart_away") as cancel_smart_away:
+            caplog.clear()
+            await c.async_set_preset_mode(PRESET_CANCEL_AWAY_MODE)
+            assert set_manual_away.call_count == 0
+            assert cancel_smart_away.call_count == 0
+            assert len(caplog.records) == 1
+            msg = caplog.messages[0]
+            assert "Ignoring request to cancel away mode because system is not in away mode" in msg
 
     system.manualAwayMode = False
     system.sa_enabled = False
@@ -518,28 +517,26 @@ async def test_climate_set_preset_mode(hass, manager_mz: Manager, caplog):
     system.sa_state = LENNOX_SA_STATE_DISABLED
     assert system.get_manual_away_mode() is True
     assert system.get_smart_away_mode() is False
-    with patch.object(system, "set_manual_away_mode") as set_manual_away:
-        with patch.object(zone, "setSchedule") as zone_set_schedule:
-            await c.async_set_preset_mode("winter")
-            assert set_manual_away.call_count == 1
-            arg0 = set_manual_away.await_args[0][0]
-            assert arg0 is False
-            assert zone_set_schedule.call_count == 1
-            arg0 = zone_set_schedule.await_args[0][0]
-            assert arg0 == "winter"
+    with patch.object(system, "set_manual_away_mode") as set_manual_away, patch.object(zone, "setSchedule") as zone_set_schedule:
+        await c.async_set_preset_mode("winter")
+        assert set_manual_away.call_count == 1
+        arg0 = set_manual_away.await_args[0][0]
+        assert arg0 is False
+        assert zone_set_schedule.call_count == 1
+        arg0 = zone_set_schedule.await_args[0][0]
+        assert arg0 == "winter"
 
     system.manualAwayMode = False
     system.sa_enabled = True
     system.sa_state = LENNOX_SA_STATE_DISABLED
     assert system.get_manual_away_mode() is False
     assert system.get_smart_away_mode() is True
-    with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-        with patch.object(zone, "setSchedule") as zone_set_schedule:
-            await c.async_set_preset_mode("winter")
-            assert cancel_smart_away.call_count == 1
-            assert zone_set_schedule.call_count == 1
-            arg0 = zone_set_schedule.await_args[0][0]
-            assert arg0 == "winter"
+    with patch.object(system, "cancel_smart_away") as cancel_smart_away, patch.object(zone, "setSchedule") as zone_set_schedule:
+        await c.async_set_preset_mode("winter")
+        assert cancel_smart_away.call_count == 1
+        assert zone_set_schedule.call_count == 1
+        arg0 = zone_set_schedule.await_args[0][0]
+        assert arg0 == "winter"
 
     system.manualAwayMode = False
     system.sa_enabled = False
@@ -573,31 +570,29 @@ async def test_climate_set_preset_mode(hass, manager_mz: Manager, caplog):
     await conf_test_exception_handling(zone, "setManualMode", c, c.async_set_preset_mode, preset_mode=PRESET_NONE)
 
     # Should not be able to set preset when zone is disabled.
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone1, "setSchedule") as zone_set_scheduele:
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c1.async_set_preset_mode("winter")
-            except HomeAssistantError as err:
-                ex = err
-            assert zone_set_scheduele.call_count == 0
-            assert ex is not None
-            assert "disabled" in str(ex)
+    with caplog.at_level(logging.ERROR), patch.object(zone1, "setSchedule") as zone_set_scheduele:
+        caplog.clear()
+        ex: HomeAssistantError = None
+        try:
+            await c1.async_set_preset_mode("winter")
+        except HomeAssistantError as err:
+            ex = err
+        assert zone_set_scheduele.call_count == 0
+        assert ex is not None
+        assert "disabled" in str(ex)
 
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone1, "setSchedule") as zone_set_scheduele:
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_preset_mode("invalid_preset")
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "invalid_preset" in str(ex)
+    with caplog.at_level(logging.ERROR), patch.object(zone1, "setSchedule") as zone_set_scheduele:
+        caplog.clear()
+        ex: HomeAssistantError = None
+        try:
+            await c.async_set_preset_mode("invalid_preset")
+        except HomeAssistantError as err:
+            ex = err
+        assert ex is not None
+        assert "invalid_preset" in str(ex)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_extra_state_attributes(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -699,7 +694,7 @@ async def test_climate_extra_state_attributes(hass, manager_mz: Manager):
     assert attrs["zoningMode"] == system.zoningMode
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_supported_features(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -757,7 +752,7 @@ async def test_climate_supported_features(hass, manager_mz: Manager):
     assert feat != 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_target_max_min_humidity(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -795,7 +790,7 @@ async def test_target_max_min_humidity(hass, manager_mz: Manager):
     assert c.min_humidity == zone.minHumSp
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_set_humidity(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -804,78 +799,73 @@ async def test_climate_set_humidity(hass, manager_mz: Manager, caplog):
     c = S30Climate(hass, manager, system, zone)
 
     assert zone.humidityMode == LENNOX_HUMIDITY_MODE_OFF
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_humidity(60)
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "off" in str(ex)
-            assert "Unable to set humidity" in str(ex)
-            assert perform_humidify_setpoint.call_count == 0
+    with caplog.at_level(logging.ERROR), patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
+        caplog.clear()
+        ex: HomeAssistantError = None
+        try:
+            await c.async_set_humidity(60)
+        except HomeAssistantError as err:
+            ex = err
+        assert ex is not None
+        assert "off" in str(ex)
+        assert "Unable to set humidity" in str(ex)
+        assert perform_humidify_setpoint.call_count == 0
 
     zone.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
     caplog.clear()
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-            caplog.clear()
-            await c.async_set_humidity(60)
-            assert len(caplog.records) == 0
-            assert perform_humidify_setpoint.call_count == 1
-            call = perform_humidify_setpoint.mock_calls[0]
-            desp = call.kwargs["r_desp"]
-            assert desp == 60
-            assert "r_husp" not in call.kwargs
+    with caplog.at_level(logging.ERROR), patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
+        caplog.clear()
+        await c.async_set_humidity(60)
+        assert len(caplog.records) == 0
+        assert perform_humidify_setpoint.call_count == 1
+        call = perform_humidify_setpoint.mock_calls[0]
+        desp = call.kwargs["r_desp"]
+        assert desp == 60
+        assert "r_husp" not in call.kwargs
 
     zone.humidityMode = LENNOX_HUMIDITY_MODE_HUMIDIFY
     caplog.clear()
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-            caplog.clear()
-            await c.async_set_humidity(60)
-            assert len(caplog.records) == 0
-            assert perform_humidify_setpoint.call_count == 1
-            call = perform_humidify_setpoint.mock_calls[0]
-            husp = call.kwargs["r_husp"]
-            assert husp == 60
-            assert "r_desp" not in call.kwargs
+    with caplog.at_level(logging.ERROR), patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
+        caplog.clear()
+        await c.async_set_humidity(60)
+        assert len(caplog.records) == 0
+        assert perform_humidify_setpoint.call_count == 1
+        call = perform_humidify_setpoint.mock_calls[0]
+        husp = call.kwargs["r_husp"]
+        assert husp == 60
+        assert "r_desp" not in call.kwargs
 
     zone1: lennox_zone = system.zone_list[1]
     zone1.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
     c1 = S30Climate(hass, manager, system, zone1)
     caplog.clear()
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone1, "perform_humidify_setpoint") as perform_humidify_setpoint:
-            caplog.clear()
-            await c1.async_set_humidity(60)
-            assert len(caplog.records) == 0
-            assert perform_humidify_setpoint.call_count == 1
-            call = perform_humidify_setpoint.mock_calls[0]
-            desp = call.kwargs["r_desp"]
-            assert desp == 60
-            assert "r_husp" not in call.kwargs
+    with caplog.at_level(logging.ERROR), patch.object(zone1, "perform_humidify_setpoint") as perform_humidify_setpoint:
+        caplog.clear()
+        await c1.async_set_humidity(60)
+        assert len(caplog.records) == 0
+        assert perform_humidify_setpoint.call_count == 1
+        call = perform_humidify_setpoint.mock_calls[0]
+        desp = call.kwargs["r_desp"]
+        assert desp == 60
+        assert "r_husp" not in call.kwargs
     system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
     caplog.clear()
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone1, "perform_humidify_setpoint") as perform_humidify_setpoint:
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c1.async_set_humidity(60)
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "Unable to set" in str(ex)
-            assert "is disabled" in str(ex)
-            assert perform_humidify_setpoint.call_count == 0
+    with caplog.at_level(logging.ERROR), patch.object(zone1, "perform_humidify_setpoint") as perform_humidify_setpoint:
+        caplog.clear()
+        ex: HomeAssistantError = None
+        try:
+            await c1.async_set_humidity(60)
+        except HomeAssistantError as err:
+            ex = err
+        assert ex is not None
+        assert "Unable to set" in str(ex)
+        assert "is disabled" in str(ex)
+        assert perform_humidify_setpoint.call_count == 0
 
     await conf_test_exception_handling(zone, "perform_humidify_setpoint", c, c.async_set_humidity, humidity=60)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_current_humidity(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -911,7 +901,7 @@ async def test_climate_current_humidity(hass, manager_mz: Manager, caplog):
             assert bad_status in msg
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_current_temperature_f(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -946,7 +936,7 @@ async def test_climate_current_temperature_f(hass, manager_mz: Manager, caplog):
             assert bad_status in msg
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_current_temperature_c(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1016,7 +1006,7 @@ async def test_climate_native_temperature_properties_c(hass: HomeAssistant, mana
     assert c.native_target_temperature_low == zone.hspC
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_hvac_mode(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1039,7 +1029,7 @@ async def test_climate_hvac_mode(hass, manager_mz: Manager):
     assert c1.hvac_mode == HVACMode.COOL
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_target_temperature_step(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1052,7 +1042,7 @@ async def test_climate_target_temperature_step(hass, manager_mz: Manager):
     assert c.target_temperature_step == 1.0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_hvac_modes(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1083,7 +1073,7 @@ async def test_climate_hvac_modes(hass, manager_mz: Manager):
     assert len(modes) == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_set_hvac_mode(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1091,51 +1081,46 @@ async def test_climate_set_hvac_mode(hass, manager_mz: Manager, caplog):
     zone: lennox_zone = system.zone_list[1]
     c = S30Climate(hass, manager, system, zone)
 
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setHVACMode") as setHVACMode:
-            caplog.clear()
-            await c.async_set_hvac_mode(HVACMode.HEAT)
-            assert setHVACMode.call_count == 1
-            assert setHVACMode.await_args[0][0] == LENNOX_HVAC_HEAT
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
+        caplog.clear()
+        await c.async_set_hvac_mode(HVACMode.HEAT)
+        assert setHVACMode.call_count == 1
+        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_HEAT
 
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setHVACMode") as setHVACMode:
-            caplog.clear()
-            await c.async_set_hvac_mode(HVACMode.COOL)
-            assert setHVACMode.call_count == 1
-            assert setHVACMode.await_args[0][0] == LENNOX_HVAC_COOL
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
+        caplog.clear()
+        await c.async_set_hvac_mode(HVACMode.COOL)
+        assert setHVACMode.call_count == 1
+        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_COOL
 
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setHVACMode") as setHVACMode:
-            caplog.clear()
-            await c.async_set_hvac_mode(HVACMode.HEAT_COOL)
-            assert setHVACMode.call_count == 1
-            assert setHVACMode.await_args[0][0] == LENNOX_HVAC_HEAT_COOL
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
+        caplog.clear()
+        await c.async_set_hvac_mode(HVACMode.HEAT_COOL)
+        assert setHVACMode.call_count == 1
+        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_HEAT_COOL
 
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setHVACMode") as setHVACMode:
-            caplog.clear()
-            await c.async_set_hvac_mode(HVACMode.OFF)
-            assert setHVACMode.call_count == 1
-            assert setHVACMode.await_args[0][0] == LENNOX_HVAC_OFF
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
+        caplog.clear()
+        await c.async_set_hvac_mode(HVACMode.OFF)
+        assert setHVACMode.call_count == 1
+        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_OFF
 
     await conf_test_exception_handling(zone, "setHVACMode", c, c.async_set_hvac_mode, hvac_mode=HVACMode.HEAT_COOL)
 
     system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setHVACMode") as setHVACMode:
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_hvac_mode(HVACMode.OFF)
-            except HomeAssistantError as err:
-                ex = err
-            assert setHVACMode.call_count == 0
-            assert ex is not None
-            assert "disabled" in str(ex)
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
+        caplog.clear()
+        ex: HomeAssistantError = None
+        try:
+            await c.async_set_hvac_mode(HVACMode.OFF)
+        except HomeAssistantError as err:
+            ex = err
+        assert setHVACMode.call_count == 0
+        assert ex is not None
+        assert "disabled" in str(ex)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_hvac_action(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1184,7 +1169,7 @@ async def test_climate_hvac_action(hass, manager_mz: Manager):
     assert c.extra_state_attributes["tempOperation"] == LENNOX_HUMID_OPERATION_WAITING
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_preset_modes(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1210,7 +1195,7 @@ async def test_climate_preset_modes(hass, manager_mz: Manager):
     assert len(presets) == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_fan_mode(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1222,7 +1207,7 @@ async def test_climate_fan_mode(hass, manager_mz: Manager):
     assert c.fan_mode is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_fan_modes(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1240,7 +1225,7 @@ async def test_climate_fan_modes(hass, manager_mz: Manager):
     assert len(modes) == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_set_fan_mode(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1249,29 +1234,27 @@ async def test_climate_set_fan_mode(hass, manager_mz: Manager, caplog):
     c = S30Climate(hass, manager, system, zone)
     zone.systemMode = LENNOX_HVAC_HEAT
 
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setFanMode") as setFanMode:
-            caplog.clear()
-            await c.async_set_fan_mode("circulate")
-            assert setFanMode.call_count == 1
-            assert setFanMode.await_args[0][0] == "circulate"
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setFanMode") as setFanMode:
+        caplog.clear()
+        await c.async_set_fan_mode("circulate")
+        assert setFanMode.call_count == 1
+        assert setFanMode.await_args[0][0] == "circulate"
 
     await conf_test_exception_handling(zone, "setFanMode", c, c.async_set_fan_mode, fan_mode="auto")
 
     system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    with caplog.at_level(logging.ERROR):
-        with patch.object(zone, "setFanMode") as setFanMode:
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_fan_mode("circulate")
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "disabled" in str(ex)
+    with caplog.at_level(logging.ERROR), patch.object(zone, "setFanMode") as setFanMode:
+        caplog.clear()
+        ex: HomeAssistantError = None
+        try:
+            await c.async_set_fan_mode("circulate")
+        except HomeAssistantError as err:
+            ex = err
+        assert ex is not None
+        assert "disabled" in str(ex)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_device_info(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1284,7 +1267,7 @@ async def test_climate_device_info(hass, manager_mz: Manager):
         assert x[1] == zone.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_set_temperature(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -1292,17 +1275,16 @@ async def test_climate_set_temperature(hass, manager_mz: Manager, caplog):
     zone: lennox_zone = system.zone_list[1]
     c = S30Climate(hass, manager, system, zone)
 
-    with patch.object(lennox_zone, "is_zone_disabled") as is_zone_disabled:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            is_zone_disabled.return_value = True
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_temperature()
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "is disabled" in str(ex)
+    with patch.object(lennox_zone, "is_zone_disabled") as is_zone_disabled, caplog.at_level(logging.ERROR):
+        caplog.clear()
+        is_zone_disabled.return_value = True
+        ex: HomeAssistantError = None
+        try:
+            await c.async_set_temperature()
+        except HomeAssistantError as err:
+            ex = err
+        assert ex is not None
+        assert "is disabled" in str(ex)
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
@@ -1374,157 +1356,144 @@ async def test_climate_set_temperature(hass, manager_mz: Manager, caplog):
     assert manager.is_metric is False
     assert zone.systemMode == "cool"
     assert system.single_setpoint_mode is True
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(hvac_mode="heat", temperature=72)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 1
-                assert async_set_hvac_mode.call_args[0][0] == "heat"
-                assert perform_setpoint.call_count == 1
-                assert perform_setpoint.call_args_list[0].kwargs["r_sp"] == 72
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(hvac_mode="heat", temperature=72)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 1
+            assert async_set_hvac_mode.call_args[0][0] == "heat"
+            assert perform_setpoint.call_count == 1
+            assert perform_setpoint.call_args_list[0].kwargs["r_sp"] == 72
 
     zone.systemMode = "cool"
     system.single_setpoint_mode = False
     assert manager.is_metric is False
     assert zone.systemMode == "cool"
     assert system.single_setpoint_mode is False
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(hvac_mode="heat", temperature=72)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 1
-                assert async_set_hvac_mode.call_args[0][0] == "heat"
-                assert perform_setpoint.call_count == 1
-                assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 72
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(hvac_mode="heat", temperature=72)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 1
+            assert async_set_hvac_mode.call_args[0][0] == "heat"
+            assert perform_setpoint.call_count == 1
+            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 72
     zone.systemMode = "heat"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(hvac_mode="heat", temperature=73)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 73
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(temperature=74)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 74
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(hvac_mode="heat", temperature=73)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 73
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(temperature=74)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 74
 
     zone.systemMode = None
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                ex: HomeAssistantError = None
-                try:
-                    await c.async_set_temperature(temperature=73)
-                except HomeAssistantError as err:
-                    ex = err
-                assert ex is not None
-                assert "System Mode is [None]" in str(ex)
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            ex: HomeAssistantError = None
+            try:
+                await c.async_set_temperature(temperature=73)
+            except HomeAssistantError as err:
+                ex = err
+            assert ex is not None
+            assert "System Mode is [None]" in str(ex)
 
     zone.systemMode = "cool"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(temperature=74)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_csp"] == 74
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(temperature=74)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_csp"] == 74
 
     zone.systemMode = "off"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                ex: HomeAssistantError = None
-                try:
-                    await c.async_set_temperature(temperature=73)
-                except HomeAssistantError as err:
-                    ex = err
-                assert ex is not None
-                assert "System Mode is [off]" in str(ex)
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            ex: HomeAssistantError = None
+            try:
+                await c.async_set_temperature(temperature=73)
+            except HomeAssistantError as err:
+                ex = err
+            assert ex is not None
+            assert "System Mode is [off]" in str(ex)
 
     system.single_setpoint_mode = False
     zone.systemMode = "off"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                ex: HomeAssistantError = None
-                try:
-                    await c.async_set_temperature(temperature=73)
-                except HomeAssistantError as err:
-                    ex = err
-                assert ex is not None
-                assert "System Mode is [off]" in str(ex)
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            ex: HomeAssistantError = None
+            try:
+                await c.async_set_temperature(temperature=73)
+            except HomeAssistantError as err:
+                ex = err
+            assert ex is not None
+            assert "System Mode is [off]" in str(ex)
     system.single_setpoint_mode = False
 
     zone.systemMode = "cool"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(target_temp_high=74, target_temp_low=65)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 65
-                assert perform_setpoint.call_args_list[0].kwargs["r_csp"] == 74
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(target_temp_high=74, target_temp_low=65)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 65
+            assert perform_setpoint.call_args_list[0].kwargs["r_csp"] == 74
 
     manager.is_metric = True
     zone.systemMode = "cool"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(target_temp_high=30, target_temp_low=20)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_hspC"] == 20
-                assert perform_setpoint.call_args_list[0].kwargs["r_cspC"] == 30
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(target_temp_high=30, target_temp_low=20)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_hspC"] == 20
+            assert perform_setpoint.call_args_list[0].kwargs["r_cspC"] == 30
 
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(temperature=30)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_cspC"] == 30
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(temperature=30)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_cspC"] == 30
 
     zone.systemMode = "heat"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(temperature=20)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_hspC"] == 20
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(temperature=20)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_hspC"] == 20
 
     system.single_setpoint_mode = True
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode:
-        with patch.object(zone, "perform_setpoint") as perform_setpoint:
-            with caplog.at_level(logging.ERROR):
-                caplog.clear()
-                await c.async_set_temperature(temperature=20)
-                assert len(caplog.records) == 0
-                assert async_set_hvac_mode.call_count == 0
-                assert perform_setpoint.call_args_list[0].kwargs["r_spC"] == 20
+    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
+        with caplog.at_level(logging.ERROR):
+            caplog.clear()
+            await c.async_set_temperature(temperature=20)
+            assert len(caplog.records) == 0
+            assert async_set_hvac_mode.call_count == 0
+            assert perform_setpoint.call_args_list[0].kwargs["r_spC"] == 20
 
     await conf_test_exception_handling(zone, "perform_setpoint", c, c.async_set_temperature, temperature=20)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_climate_turn_off(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]

@@ -20,7 +20,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ventilation_switch(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     system.ventilationUnitType = LENNOX_VENTILATION_DAMPER
@@ -86,22 +86,20 @@ async def test_ventilation_switch(hass, manager: Manager, caplog):
 
     await conf_test_exception_handling(system, "ventilation_on", c, c.async_turn_on)
 
-    with patch.object(system, "ventilation_off") as ventilation_off:
-        with patch.object(system, "ventilation_timed") as ventilation_timed:
-            await c.async_turn_off()
-            assert ventilation_off.call_count == 1
-            assert ventilation_timed.call_count == 0
+    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
+        await c.async_turn_off()
+        assert ventilation_off.call_count == 1
+        assert ventilation_timed.call_count == 0
 
     await conf_test_exception_handling(system, "ventilation_off", c, c.async_turn_off)
     await conf_test_switch_info_async_turn_off(system, "ventilation_off", c, caplog)
     await conf_test_switch_info_async_turn_on(system, "ventilation_on", c, caplog)
 
     system.ventilationMode = "off"
-    with patch.object(system, "ventilation_off") as ventilation_off:
-        with patch.object(system, "ventilation_timed") as ventilation_timed:
-            await c.async_turn_off()
-            assert ventilation_off.call_count == 0
-            assert ventilation_timed.call_count == 0
+    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
+        await c.async_turn_off()
+        assert ventilation_off.call_count == 0
+        assert ventilation_timed.call_count == 0
 
     system.ventilationRemainingTime = 100
     assert c.is_on is True
@@ -117,23 +115,21 @@ async def test_ventilation_switch(hass, manager: Manager, caplog):
         await c.async_turn_on()
         assert ventilation_on.call_count == 1
 
-    with patch.object(system, "ventilation_off") as ventilation_off:
-        with patch.object(system, "ventilation_timed") as ventilation_timed:
-            await c.async_turn_off()
-            assert ventilation_off.call_count == 0
-            assert ventilation_timed.call_count == 1
-            assert ventilation_timed.call_args[0][0] == 0
+    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
+        await c.async_turn_off()
+        assert ventilation_off.call_count == 0
+        assert ventilation_timed.call_count == 1
+        assert ventilation_timed.call_args[0][0] == 0
 
     system.ventilationMode = "on"
-    with patch.object(system, "ventilation_off") as ventilation_off:
-        with patch.object(system, "ventilation_timed") as ventilation_timed:
-            await c.async_turn_off()
-            assert ventilation_off.call_count == 1
-            assert ventilation_timed.call_count == 1
-            assert ventilation_timed.call_args[0][0] == 0
+    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
+        await c.async_turn_off()
+        assert ventilation_off.call_count == 1
+        assert ventilation_timed.call_count == 1
+        assert ventilation_timed.call_args[0][0] == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ventilation_switch_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = S30VentilationSwitch(hass, manager, system)

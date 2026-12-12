@@ -42,7 +42,7 @@ def assert_type_counts(sensor_list: list, expected_counts: dict[type, int]) -> C
     return type_counts
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
     """Test the binary sensor setup"""
     system: lennox_system = manager.api.system_list[0]

@@ -143,7 +143,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
 
-    async def async_step_user(self, user_input: None | dict[str, Any] = None) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
         errors = {}
         self.config_input = {}
@@ -162,7 +162,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(step_id="user", data_schema=STEP_ONE, errors=errors)
 
-    async def async_step_cloud(self, user_input: None | dict[str, Any] = None) -> ConfigFlowResult:
+    async def async_step_cloud(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
         errors = {}
         _LOGGER.debug("async_step_cloud user_input [%s]", dict_redact_fields(user_input))
@@ -181,7 +181,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors["base"] = "unable_to_connect_cloud"
         return self.async_show_form(step_id="cloud", data_schema=STEP_CLOUD, errors=errors)
 
-    async def async_step_local(self, user_input: None | dict[str, Any] = None) -> ConfigFlowResult:
+    async def async_step_local(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
         errors = {}
         _LOGGER.debug("async_step_local user_input [%s]", dict_redact_fields(user_input))
@@ -204,7 +204,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors[CONF_HOST] = "unable_to_connect_local"
         return self.async_show_form(step_id="local", data_schema=STEP_LOCAL, errors=errors)
 
-    async def async_step_advanced(self, user_input: None | dict[str, Any] = None) -> ConfigFlowResult:
+    async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle advanced configuration."""
         errors = {}
         _LOGGER.debug("async_step_advanced user_input [%s]", dict_redact_fields(user_input))
@@ -286,7 +286,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class OptionsFlowHandler(config_entries.OptionsFlow):
     """Class to handle options flow."""
 
-    async def async_step_init(self, user_input: None | dict[str, Any] = None) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage the options."""
         _LOGGER.debug(
             "OptionsFlowHandler:async_step_init user_input [%s] data [%s]",

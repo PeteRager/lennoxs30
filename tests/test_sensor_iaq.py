@@ -15,7 +15,7 @@ from custom_components.lennoxs30.sensor import S40IAQSensor, lennox_21p02_sensor
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_iaq_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -75,7 +75,7 @@ def test_air_quality_sensor_units():
         assert iaq_sensors[name]["uom"] == UnitOfRatio.PARTS_PER_MILLION
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_iaq_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
     """Test the alert sensor subscription"""
     manager = manager_system_04_furn_ac_zoning_ble

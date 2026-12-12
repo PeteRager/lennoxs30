@@ -18,7 +18,7 @@ from custom_components.lennoxs30.sensor_wifi import WifiRSSISensor
 from tests.conftest import conftest_base_entity_availability, loadfile
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_wifi_rssi_sensor(hass, manager: Manager, caplog):
     manager.is_metric = False
     system: lennox_system = manager.api.system_list[0]
@@ -54,7 +54,7 @@ async def test_wifi_rssi_sensor(hass, manager: Manager, caplog):
         assert x[1] == system.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_wifi_rssi_sensor_subscription(hass, manager: Manager):
     manager.is_metric = False
     system: lennox_system = manager.api.system_list[0]

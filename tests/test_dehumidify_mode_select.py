@@ -27,21 +27,21 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_unique_id(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DehumidificationModeSelect(hass, manager, system)
     assert c.unique_id == system.unique_id + "_DHMS"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_name(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DehumidificationModeSelect(hass, manager, system)
     assert c.name == system.name + "_dehumidification_mode"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_current_option(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -64,7 +64,7 @@ async def test_dehumidifier_mode_mode_select_current_option(hass, manager_mz: Ma
     assert c.available is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_subscription(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -99,7 +99,7 @@ async def test_dehumidifier_mode_mode_select_subscription(hass, manager_mz: Mana
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_options(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -112,7 +112,7 @@ async def test_dehumidifier_mode_mode_select_options(hass, manager_mz: Manager):
     assert "climate IQ" in opt
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_async_select_options(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -156,7 +156,7 @@ async def test_dehumidifier_mode_mode_select_async_select_options(hass, manager_
     await conf_test_select_info_async_select_option(system, "set_dehumidificationMode", c, caplog)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_device_info(hass, manager_mz: Manager):
     manager = manager_mz
     await manager.create_devices()

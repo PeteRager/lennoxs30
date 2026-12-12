@@ -20,7 +20,7 @@ from custom_components.lennoxs30.sensor import S40BleSensor, lennox_22v25_sensor
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -69,7 +69,7 @@ async def test_ble_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, c
         assert "could not convert" in caplog.messages[0]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
     """Test the alert sensor subscription"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -134,7 +134,7 @@ async def test_ble_subscription(hass, manager_system_04_furn_ac_zoning_ble: Mana
     conftest_base_entity_availability(manager, system, sensor)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_sensor_diag_category(hass, manager_system_04_furn_ac_zoning_ble: Manager):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
