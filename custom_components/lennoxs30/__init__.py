@@ -515,7 +515,7 @@ class Manager:
         """Update the connection state."""
         if state == DS_CONNECTED and self.connected is False:
             self.connected = True
-            self.executeConnectionStateCallbacks()
+            self.execute_connection_state_callbacks()
         elif (
             state
             in (
@@ -525,16 +525,16 @@ class Manager:
             and self.connected
         ):
             self.connected = False
-            self.executeConnectionStateCallbacks()
+            self.execute_connection_state_callbacks()
         self._hass.states.async_set(
-            self.connection_state, state, self.getMetricsList(), force_update=True, state_info=UNTRACKED_STATE_ATTRIBUTES
+            self.connection_state, state, self.get_metrics_list(), force_update=True, state_info=UNTRACKED_STATE_ATTRIBUTES
         )
 
-    def registerConnectionStateCallback(self, callbackfunc: Callable[[bool], None]) -> None:  # noqa: N802
+    def register_connection_state_callback(self, callbackfunc: Callable[[bool], None]) -> None:
         """Register a callback when the connection state changes."""
         self._cs_callbacks.append({"func": callbackfunc})
 
-    def executeConnectionStateCallbacks(self) -> None:  # noqa: N802
+    def execute_connection_state_callbacks(self) -> None:  # noqa: N802
         """Execute callbacks when connection state has changed."""
         for callback in self._cs_callbacks:
             callbackfunc = callback["func"]
@@ -542,9 +542,9 @@ class Manager:
                 callbackfunc(self.connected)
             except Exception:
                 # Log and eat this exception so we can process other callbacks
-                _LOGGER.exception("executeConnectionStateCallbacks - failed ")
+                _LOGGER.exception("execute_connection_state_callbacks - failed ")
 
-    def getMetricsList(self) -> dict[str, Any]:  # noqa: N802
+    def get_metrics_list(self) -> dict[str, Any]:
         """Get the list of connection state metrics."""
         metrics = self.api.metrics.getMetricList()
         systems = self.api.system_list
@@ -567,7 +567,7 @@ class Manager:
         if len(g_unique_id_update) != 0:
             await self.unique_id_updates()
         # Launch the message pump loop
-        self._retrieve_task = asyncio.create_task(self.messagePump_task())
+        self._retrieve_task = asyncio.create_task(self.message_pump_task())
         # Since there is no change detection implemented to update device attributes like SW version - alwayas reinit
         await self.create_devices()
         # Only add entities the first time, on reconnect we do not need to add them again
@@ -858,7 +858,7 @@ class Manager:
             await asyncio.sleep(RETRY_INTERVAL_SECONDS)
 
         _LOGGER.debug("reinitialize_task host [%s] - reconnect successful", self._ip_address)
-        self._retrieve_task = asyncio.create_task(self.messagePump_task())
+        self._retrieve_task = asyncio.create_task(self.message_pump_task())
 
     async def event_wait_mp_wakeup(self, timeout: float) -> bool:  # noqa: ASYNC109
         """Wakes up the message pump."""
@@ -929,7 +929,7 @@ class Manager:
         """Determine if object is reinitializing."""
         return self._reinitialize
 
-    async def messagePump_task(self) -> None:  # noqa: C901, N802, PLR0912
+    async def message_pump_task(self) -> None:  # noqa: C901, N802, PLR0912
         """Read and process incoming messages."""
         await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False
@@ -944,7 +944,7 @@ class Manager:
             try:
                 received = await self.messagePump()
             except Exception as _:
-                _LOGGER.exception("messagePump_task host [%s] unexpected exception", self._ip_address)
+                _LOGGER.exception("message_pump_task host [%s] unexpected exception", self._ip_address)
 
             if self.api.isLANConnection is False:
                 await self.update_cloud_presence()
@@ -968,18 +968,18 @@ class Manager:
                         fast_polling_cd = self._fast_poll_count
 
         if self._shutdown:
-            _LOGGER.debug("messagePump_task host [%s] is exiting to shutdown", self._ip_address)
+            _LOGGER.debug("message_pump_task host [%s] is exiting to shutdown", self._ip_address)
             return
         if self.get_reinitialize():
             self.update_state(DS_DISCONNECTED)
             self._retry_task = asyncio.create_task(self.reinitialize_task())
             _LOGGER.debug(
-                "messagePump_task host [%s] is exiting - to enter retries",
+                "message_pump_task host [%s] is exiting - to enter retries",
                 self._ip_address,
             )
         else:
             _LOGGER.error(
-                "messagePump_task host [%s] is exiting - and this should not happen",
+                "message_pump_task host [%s] is exiting - and this should not happen",
                 self._ip_address,
             )
 

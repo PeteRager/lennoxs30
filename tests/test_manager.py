@@ -322,7 +322,7 @@ async def test_manager_s30_initialize(hass: HomeAssistant, manager_us_customary_
                         assert len(configuration_initialization.mock_calls[0].args) == 0
 
                         assert create_task.call_count == 1
-                        assert create_task.mock_calls[0].args[0].__name__ == "messagePump_task"
+                        assert create_task.mock_calls[0].args[0].__name__ == "message_pump_task"
                         assert manager._retrieve_task == "AWAITABLE_TASK"
                         assert create_devices.call_count == 1
                         assert len(create_devices.mock_calls[0].args) == 0
@@ -411,7 +411,7 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
         with patch.object(manager, "update_state") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
-            with patch.object(manager, "messagePump_task") as messagePump_task:
+            with patch.object(manager, "message_pump_task") as message_pump_task:
                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                     create_task.return_value = "AWAITABLE_TASK"
                     await manager.reinitialize_task()
@@ -422,11 +422,11 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
                     assert update_state.mock_calls[1].args[0] == DS_CONNECTED
 
                     assert create_task.call_count == 1
-                    assert messagePump_task.call_count == 1
+                    assert message_pump_task.call_count == 1
                     assert manager._retrieve_task == "AWAITABLE_TASK"
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch.object(manager, "update_state") as update_state, patch.object(manager, "messagePump_task") as messagePump_task:
+        with patch.object(manager, "update_state") as update_state, patch.object(manager, "message_pump_task") as message_pump_task:
             with patch.object(manager, "connect_subscribe") as connect_subscribe:
                 connect_subscribe.side_effect = [S30Exception("Network Error", EC_COMMS_ERROR, 0), mock.DEFAULT]
                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
@@ -444,7 +444,7 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
                         assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
 
                         assert create_task.call_count == 1
-                        assert messagePump_task.call_count == 1
+                        assert message_pump_task.call_count == 1
 
                         assert len(caplog.records) == 1
                         assert "reinitialize_task host" in caplog.records[0].message
@@ -472,7 +472,7 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
 
 
 @pytest.mark.asyncio
-async def test_manager_messagePump_task(manager_us_customary_units: Manager, caplog):
+async def test_manager_message_pump_task(manager_us_customary_units: Manager, caplog):
     manager = manager_us_customary_units
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
@@ -486,7 +486,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
                                     assert messagePump.call_count == 1
@@ -504,7 +504,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                     assert reinitialize_task.call_count == 1
 
                                     assert len(caplog.records) == 1
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting - to enter retries" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
@@ -521,7 +521,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
                                     assert messagePump.call_count == 1
@@ -540,7 +540,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                     assert reinitialize_task.call_count == 1
 
                                     assert len(caplog.records) == 1
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting - to enter retries" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
@@ -557,7 +557,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
                                     assert messagePump.call_count == 1
@@ -576,7 +576,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                     assert reinitialize_task.call_count == 1
 
                                     assert len(caplog.records) == 1
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting - to enter retries" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
@@ -592,7 +592,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 1
                                     assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
 
@@ -614,7 +614,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
 
                                     assert len(caplog.records) == 1
 
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting - to enter retries" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
@@ -630,7 +630,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
                                     assert messagePump.call_count == 1
@@ -649,11 +649,11 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                     assert reinitialize_task.call_count == 1
 
                                     assert len(caplog.records) == 2
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "unexpected exception" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
-                                    assert "messagePump_task host" in caplog.records[1].message
+                                    assert "message_pump_task host" in caplog.records[1].message
                                     assert "is exiting - to enter retries" in caplog.records[1].message
                                     assert manager._ip_address in caplog.records[1].message
 
@@ -670,7 +670,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
                                     assert messagePump.call_count == 0
@@ -686,7 +686,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                     assert reinitialize_task.call_count == 0
 
                                     assert len(caplog.records) == 1
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting to shutdown" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
@@ -705,7 +705,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 4
                                     assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
                                     assert sleep.mock_calls[1].args[0] == manager._fast_poll_interval
@@ -729,7 +729,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
 
                                     assert len(caplog.records) == 1
 
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting - to enter retries" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
@@ -745,7 +745,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                                 with patch.object(manager, "update_state") as update_state:
-                                    await manager.messagePump_task()
+                                    await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
                                     assert messagePump.call_count == 1
@@ -759,7 +759,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                                     assert reinitialize_task.call_count == 0
 
                                     assert len(caplog.records) == 1
-                                    assert "messagePump_task host" in caplog.records[0].message
+                                    assert "message_pump_task host" in caplog.records[0].message
                                     assert "is exiting - and this should not happen" in caplog.records[0].message
                                     assert manager._ip_address in caplog.records[0].message
 
