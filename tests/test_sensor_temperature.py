@@ -9,7 +9,6 @@ import logging
 from unittest.mock import patch
 
 import pytest
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntityCapabilityAttribute, SensorStateClass
 from homeassistant.const import STATE_UNAVAILABLE, EntityStateAttribute, UnitOfTemperature, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
