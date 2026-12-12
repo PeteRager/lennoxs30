@@ -757,9 +757,6 @@ class Manager:
             self.updateState(DS_CONNECTING)
             try:
                 await self.s30_initialize()
-                self.updateState(DS_CONNECTED)
-                return
-
             except S30Exception as e:
                 if e.error_code == EC_LOGIN:
                     self.updateState(DS_LOGIN_FAILED)
@@ -783,6 +780,9 @@ class Manager:
                         "async setup host [%s] will be retried in 1 minute",
                         self._ip_address,
                     )
+            else:
+                self.updateState(DS_CONNECTED)
+                return
 
     async def configuration_initialization(self) -> None:
         """Wait for the configuration to arrive."""
