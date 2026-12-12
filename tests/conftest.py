@@ -166,7 +166,8 @@ def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
             CONF_CREATE_DIAGNOSTICS_SENSORS: True,
             CONF_CREATE_PARAMETERS: True,
             CONF_PROTOCOL: "https",
-            CONF_SCAN_INTERVAL: 1,
+            # The mocked message pump long-polls, so no wait between polls is needed.
+            CONF_SCAN_INTERVAL: 0,
             CONF_INIT_WAIT_TIME: 30,
             CONF_FAST_POLL_INTERVAL: 1.0,
             CONF_FAST_POLL_COUNT: 5,

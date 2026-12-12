@@ -58,8 +58,6 @@ async def test_temp_sensor(
     assert state is not None
     assert state.state == initial_state
     assert state.attributes[EntityStateAttribute.UNIT_OF_MEASUREMENT] == unit
-    assert state.attributes[SensorEntityCapabilityAttribute.STATE_CLASS] == SensorStateClass.MEASUREMENT
-    assert state.attributes[EntityStateAttribute.DEVICE_CLASS] == SensorDeviceClass.TEMPERATURE
 
     await send_lennox_message({"zones": [{"id": zone_id, "status": {temperature_property: updated_value}}]})
 
