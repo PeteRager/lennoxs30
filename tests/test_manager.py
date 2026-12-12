@@ -938,9 +938,12 @@ async def test_manager_get_reinitialize(manager_us_customary_units: Manager):
 async def test_manager_async_shutdown_s30_initialize(manager_us_customary_units: Manager):
     manager = manager_us_customary_units
     manager._climate_entities_initialized = True
-    with patch.object(manager, "messagePump") as messagePump, patch.object(manager, "connect_subscribe"), patch.object(
-        manager, "configuration_initialization"
-    ), patch.object(manager.api, "shutdown"):
+    with (
+        patch.object(manager, "messagePump") as messagePump,
+        patch.object(manager, "connect_subscribe"),
+        patch.object(manager, "configuration_initialization"),
+        patch.object(manager.api, "shutdown"),
+    ):
         messagePump.return_value = False
 
         await manager.s30_initialize()
@@ -962,8 +965,10 @@ async def test_manager_async_shutdown_s30_initialize(manager_us_customary_units:
 async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: Manager):
     manager = manager_us_customary_units
     manager._climate_entities_initialized = True
-    with patch.object(manager, "messagePump") as messagePump, patch.object(manager, "connect_subscribe"), patch.object(
-        manager.api, "shutdown"
+    with (
+        patch.object(manager, "messagePump") as messagePump,
+        patch.object(manager, "connect_subscribe"),
+        patch.object(manager.api, "shutdown"),
     ):
         messagePump.return_value = False
 
@@ -986,9 +991,10 @@ async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: M
 async def test_manager_unique_id_update_nop(manager_us_customary_units: Manager):
     manager = manager_us_customary_units
 
-    with patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids, patch.object(
-        manager, "_update_entity_unique_ids"
-    ) as patch__update_entity_unique_ids:
+    with (
+        patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids,
+        patch.object(manager, "_update_entity_unique_ids") as patch__update_entity_unique_ids,
+    ):
         await manager.unique_id_updates()
         assert patch_update_device_unique_ids.call_count == 0
         assert patch__update_entity_unique_ids.call_count == 0
@@ -996,9 +1002,10 @@ async def test_manager_unique_id_update_nop(manager_us_customary_units: Manager)
     system = manager.api.system_list[0]
     system.productType = "S40"
     manager.api.isLANConnection = False
-    with patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids, patch.object(
-        manager, "_update_entity_unique_ids"
-    ) as patch__update_entity_unique_ids:
+    with (
+        patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids,
+        patch.object(manager, "_update_entity_unique_ids") as patch__update_entity_unique_ids,
+    ):
         await manager.unique_id_updates()
         assert patch_update_device_unique_ids.call_count == 0
         assert patch__update_entity_unique_ids.call_count == 0
@@ -1009,9 +1016,11 @@ async def test_manager_unique_id_update_errors(manager_us_customary_units: Manag
     manager = manager_us_customary_units
     system = manager.api.system_list[0]
     system.productType = "S40"
-    with caplog.at_level(logging.ERROR), patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids, patch.object(
-        manager, "_update_entity_unique_ids"
-    ) as patch__update_entity_unique_ids:
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids,
+        patch.object(manager, "_update_entity_unique_ids") as patch__update_entity_unique_ids,
+    ):
         caplog.clear()
         patch__update_entity_unique_ids.side_effect = KeyError("this is the error")
         await manager.unique_id_updates()
@@ -1022,9 +1031,11 @@ async def test_manager_unique_id_update_errors(manager_us_customary_units: Manag
         assert "this is the error" in caplog.messages[0]
         assert "Failed to update entity unique_ids" in caplog.messages[0]
 
-    with caplog.at_level(logging.ERROR), patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids, patch.object(
-        manager, "_update_entity_unique_ids"
-    ) as patch_update_entity_unique_ids:
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(manager, "_update_device_unique_ids") as patch_update_device_unique_ids,
+        patch.object(manager, "_update_entity_unique_ids") as patch_update_entity_unique_ids,
+    ):
         caplog.clear()
         patch_update_device_unique_ids.side_effect = KeyError("this is the error")
         await manager.unique_id_updates()
