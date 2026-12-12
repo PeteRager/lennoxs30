@@ -477,19 +477,12 @@ class Manager:
         self._conf_init_wait_time = conf_init_wait_time
         self._reinitialize = False
 
-        self.is_metric: bool = None
-        if self._hass.config.units is US_CUSTOMARY_SYSTEM:
-            _LOGGER.info(
-                "Manager::init setting units to english - HASS Units [%s]",
-                self._hass.config.units._name,  # noqa: SLF001
-            )
-            self.is_metric = False
-        else:
-            _LOGGER.info(
-                "Manager::init setting units to metric - HASS Units [%s]",
-                self._hass.config.units._name,  # noqa: SLF001
-            )
-            self.is_metric = True
+        self.is_metric: bool = self._hass.config.units is not US_CUSTOMARY_SYSTEM
+        _LOGGER.info(
+            "Manager::init is_metric [%s] - HASS temperature unit [%s]",
+            self.is_metric,
+            self._hass.config.units.temperature_unit,
+        )
         self.connected = False
         self.last_cloud_presence_poll: float = None
 
