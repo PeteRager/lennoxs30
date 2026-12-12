@@ -958,15 +958,23 @@ async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: M
 
 
 @pytest.mark.asyncio
-async def test_manager_async_shutdown_cancels_retry_task(manager_us_customary_units: Manager):
+async def test_manager_async_shutdown_cancels_retry_tasks(manager_us_customary_units: Manager):
     manager = manager_us_customary_units
-    with patch.object(manager, "update_state"), patch.object(manager.api, "shutdown") as api_shutdown:
+    with (
+        patch.object(manager, "update_state"),
+        patch.object(manager, "connect_subscribe", side_effect=S30Exception("Network Error", EC_COMMS_ERROR, 0)),
+        patch.object(manager.api, "shutdown") as api_shutdown,
+    ):
+        # The initialize retry and a pump-triggered reinitialize can overlap; both must be cancelled.
         manager.start_initialize_retry_task()
+        manager._reinit_task = asyncio.create_task(manager.reinitialize_task())
         await asyncio.sleep(0)
-        assert manager._retry_task.done() is False
+        assert manager._init_retry_task.done() is False
+        assert manager._reinit_task.done() is False
 
         await asyncio.wait_for(manager.async_shutdown(None), timeout=5)
-        assert manager._retry_task.cancelled() is True
+        assert manager._init_retry_task.cancelled() is True
+        assert manager._reinit_task.cancelled() is True
         assert api_shutdown.call_count == 1
 
 

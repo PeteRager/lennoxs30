@@ -468,7 +468,8 @@ class Manager:
         )
         self._shutdown = False
         self._retrieve_task = None
-        self._retry_task: asyncio.Task | None = None
+        self._init_retry_task: asyncio.Task | None = None
+        self._reinit_task: asyncio.Task | None = None
         self.allergen_defender_switch = allergen_defender_switch
         self.create_sensors: bool = create_sensors
         self.create_inverter_power: bool = create_inverter_power
@@ -505,10 +506,11 @@ class Manager:
         """Shutdown integration."""
         _LOGGER.debug("async_shutdown started host [%s]", self._ip_address)
         self._shutdown = True
-        if self._retry_task is not None and not self._retry_task.done():
-            self._retry_task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._retry_task
+        for task in (self._init_retry_task, self._reinit_task):
+            if task is not None and not task.done():
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
         if self._retrieve_task is not None:
             self.mp_wakeup_event.set()
             await self._retrieve_task
@@ -741,7 +743,7 @@ class Manager:
 
     def start_initialize_retry_task(self) -> None:
         """Start the background task that retries the initial connection."""
-        self._retry_task = asyncio.create_task(self.initialize_retry_task())
+        self._init_retry_task = asyncio.create_task(self.initialize_retry_task())
 
     async def initialize_retry_task(self) -> None:
         """Retries the connection on failure."""
@@ -980,7 +982,7 @@ class Manager:
             return
         if self.get_reinitialize():
             self.update_state(DS_DISCONNECTED)
-            self._retry_task = asyncio.create_task(self.reinitialize_task())
+            self._reinit_task = asyncio.create_task(self.reinitialize_task())
             _LOGGER.debug(
                 "message_pump_task host [%s] is exiting - to enter retries",
                 self._ip_address,
