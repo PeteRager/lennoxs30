@@ -303,7 +303,7 @@ async def test_manager_us_customary_units(hass: HomeAssistant, manager_us_custom
 @pytest.mark.asyncio
 async def test_manager_s30_initialize(hass: HomeAssistant, manager_us_customary_units: Manager):
     manager = manager_us_customary_units
-    with patch.object(manager, "updateState") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
+    with patch.object(manager, "update_state") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
         with patch.object(manager, "configuration_initialization") as configuration_initialization:
             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                 create_task.return_value = "AWAITABLE_TASK"
@@ -333,7 +333,7 @@ async def test_manager_s30_initialize(hass: HomeAssistant, manager_us_customary_
 @pytest.mark.asyncio
 async def test_manager_s30_initialize_retry_task(manager_us_customary_units: Manager):
     manager = manager_us_customary_units
-    with patch.object(manager, "updateState") as update_state, patch("asyncio.sleep") as sleep:
+    with patch.object(manager, "update_state") as update_state, patch("asyncio.sleep") as sleep:
         with patch.object(manager, "s30_initialize") as _:
             await manager.initialize_retry_task()
             assert update_state.call_count == 3
@@ -344,7 +344,7 @@ async def test_manager_s30_initialize_retry_task(manager_us_customary_units: Man
             assert sleep.call_count == 1
             assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
 
-    with patch.object(manager, "updateState") as update_state, patch("asyncio.sleep") as sleep:
+    with patch.object(manager, "update_state") as update_state, patch("asyncio.sleep") as sleep:
         with patch.object(manager, "s30_initialize") as s30_initialize:
             s30_initialize.side_effect = S30Exception("bad username", EC_LOGIN, 0)
             await manager.initialize_retry_task()
@@ -357,7 +357,7 @@ async def test_manager_s30_initialize_retry_task(manager_us_customary_units: Man
             assert sleep.call_count == 1
             assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
 
-    with patch.object(manager, "updateState") as update_state, patch("asyncio.sleep") as sleep:
+    with patch.object(manager, "update_state") as update_state, patch("asyncio.sleep") as sleep:
         with patch.object(manager, "s30_initialize") as s30_initialize:
             s30_initialize.side_effect = [
                 S30Exception("configuration timeout", EC_CONFIG_TIMEOUT, 0),
@@ -410,7 +410,7 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
     manager = manager_us_customary_units
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch.object(manager, "updateState") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
+        with patch.object(manager, "update_state") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
             with patch.object(manager, "messagePump_task") as messagePump_task:
                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                     create_task.return_value = "AWAITABLE_TASK"
@@ -426,7 +426,7 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
                     assert manager._retrieve_task == "AWAITABLE_TASK"
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch.object(manager, "updateState") as update_state, patch.object(manager, "messagePump_task") as messagePump_task:
+        with patch.object(manager, "update_state") as update_state, patch.object(manager, "messagePump_task") as messagePump_task:
             with patch.object(manager, "connect_subscribe") as connect_subscribe:
                 connect_subscribe.side_effect = [S30Exception("Network Error", EC_COMMS_ERROR, 0), mock.DEFAULT]
                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
@@ -453,7 +453,7 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch.object(manager, "updateState") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
+        with patch.object(manager, "update_state") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
             connect_subscribe.side_effect = S30Exception("Bad Login", EC_LOGIN, 0)
             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                 ex: HomeAssistantError = None
@@ -485,7 +485,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 0
 
@@ -520,7 +520,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 0
 
@@ -556,7 +556,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 0
 
@@ -591,7 +591,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 1
                                     assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
@@ -629,7 +629,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 0
 
@@ -669,7 +669,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 0
 
@@ -704,7 +704,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, False, False, False, False, False, True, True]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 4
                                     assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
@@ -744,7 +744,7 @@ async def test_manager_messagePump_task(manager_us_customary_units: Manager, cap
                         get_reinitialize.side_effect = [False, True, False]
                         with patch.object(manager, "reinitialize_task") as reinitialize_task:
                             with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "updateState") as update_state:
+                                with patch.object(manager, "update_state") as update_state:
                                     await manager.messagePump_task()
                                     assert sleep.call_count == 0
 
@@ -772,7 +772,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         caplog.clear()
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.return_value = True
-            with patch.object(manager, "updateState") as update_state:
+            with patch.object(manager, "update_state") as update_state:
                 res = await manager.messagePump()
                 assert res is True
 
@@ -795,7 +795,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         caplog.clear()
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = S30Exception("Unauthorized", EC_UNAUTHORIZED, 0)
-            with patch.object(manager, "updateState") as update_state:
+            with patch.object(manager, "update_state") as update_state:
                 res = await manager.messagePump()
                 assert res is False
                 assert manager._err_cnt == 1
@@ -817,7 +817,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         caplog.clear()
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = S30Exception("Http Error", EC_HTTP_ERR, 0)
-            with patch.object(manager, "updateState") as update_state:
+            with patch.object(manager, "update_state") as update_state:
                 res = await manager.messagePump()
                 assert res is False
                 assert manager._err_cnt == 1
@@ -837,7 +837,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         caplog.clear()
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = S30Exception("Network Error", EC_COMMS_ERROR, 0)
-            with patch.object(manager, "updateState") as update_state:
+            with patch.object(manager, "update_state") as update_state:
                 res = await manager.messagePump()
                 assert res is False
                 assert manager._err_cnt == 1
@@ -857,7 +857,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         caplog.clear()
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = S30Exception("Http Error", EC_HTTP_ERR, 0)
-            with patch.object(manager, "updateState") as update_state:
+            with patch.object(manager, "update_state") as update_state:
                 res = await manager.messagePump()
                 assert res is False
                 assert manager._err_cnt == 3
@@ -880,7 +880,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         caplog.clear()
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = ValueError("Value Error")
-            with patch.object(manager, "updateState") as update_state:
+            with patch.object(manager, "update_state") as update_state:
                 res = await manager.messagePump()
                 assert res is False
                 assert manager._err_cnt == 1
