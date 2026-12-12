@@ -23,7 +23,7 @@ from custom_components.lennoxs30.sensor import S30HumiditySensor
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_sensor(hass, manager: Manager, caplog):
     manager.is_metric = False
     system: lennox_system = manager.api.system_list[0]
@@ -65,7 +65,7 @@ async def test_humidity_sensor(hass, manager: Manager, caplog):
             assert s._myname in msg
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_sensor_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.getZone(0)

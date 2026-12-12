@@ -22,7 +22,7 @@ from custom_components.lennoxs30.number import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_number_setup_entry(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     entry = manager.config_entry

@@ -72,7 +72,7 @@ from custom_components.lennoxs30.const import (
 from custom_components.lennoxs30.util import redact_email
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_migrate_local_config_min(hass, caplog):
     config = {
         DOMAIN: {
@@ -140,7 +140,7 @@ async def test_migrate_local_config_min(hass, caplog):
                 assert migration_data[CONF_TIMEOUT] == data[CONF_TIMEOUT]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_migrate_local_config_full(hass, caplog):
     config = {
         DOMAIN: {
@@ -210,7 +210,7 @@ async def test_migrate_local_config_full(hass, caplog):
                 assert migration_data[CONF_TIMEOUT] == data[CONF_TIMEOUT]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_migrate_local_config_multiple(hass, caplog):
     config = {
         DOMAIN: {
@@ -271,7 +271,7 @@ async def test_migrate_local_config_multiple(hass, caplog):
             assert len(caplog.records) == 1
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_migrate_cloud_config_min(hass, caplog):
     config = {
         DOMAIN: {
@@ -336,7 +336,7 @@ async def test_migrate_cloud_config_min(hass, caplog):
                 assert migration_data[CONF_TIMEOUT] == data[CONF_TIMEOUT]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_migrate_cloud_config_full(hass, caplog):
     config = {
         DOMAIN: {
@@ -402,7 +402,7 @@ async def test_migrate_cloud_config_full(hass, caplog):
                 assert migration_data[CONF_TIMEOUT] == data[CONF_TIMEOUT]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_upgrade_config_v1(hass):
     data = {
         "cloud_connection": False,
@@ -512,7 +512,7 @@ async def test_upgrade_config_v1(hass):
         assert new_data["timeout"] == DEFAULT_CLOUD_TIMEOUT
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_upgrade_config_v2(hass):
     data = {
         "cloud_connection": False,
@@ -628,7 +628,7 @@ async def test_upgrade_config_v2(hass):
         assert new_data["create_diagnostic_sensors"] is False
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_upgrade_config_v3(hass, caplog):
     data = {
         "cloud_connection": False,
@@ -875,7 +875,7 @@ def test_lennoxS30ConfigFlow(manager: Manager, hass, caplog):
     assert si == cv.string  # pylint: disable=W0143
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_async_step_user(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow()
     cf.hass = hass
@@ -928,13 +928,41 @@ async def test_lennoxS30ConfigFlow_async_step_user(manager: Manager, hass, caplo
     assert cf.config_input[CONF_CLOUD_CONNECTION] is False
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_async_step_cloud(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow()
     cf.hass = hass
 
-    with patch.object(cf, "async_set_unique_id") as async_set_unique_id:
-        with patch.object(cf, "try_to_connect") as try_to_connect:
+    with patch.object(cf, "async_set_unique_id") as async_set_unique_id, patch.object(cf, "try_to_connect") as try_to_connect:
+        user_input: dict = {}
+        user_input[CONF_EMAIL] = "pete.rage@rage.com"
+        user_input[CONF_PASSWORD] = "secret"
+        user_input[CONF_APP_ID] = "ha_prod"
+        user_input[CONF_CREATE_SENSORS] = True
+        user_input[CONF_ALLERGEN_DEFENDER_SWITCH] = True
+        cf.config_input = {}
+        cf.config_input[CONF_CLOUD_CONNECTION] = True
+        res = await cf.async_step_cloud(user_input=user_input)
+        assert len(cf.config_input) == 6
+        assert cf.config_input[CONF_CLOUD_CONNECTION] is True
+        assert cf.config_input[CONF_EMAIL] == "pete.rage@rage.com"
+        assert cf.config_input[CONF_PASSWORD] == "secret"
+        assert cf.config_input[CONF_APP_ID] == "ha_prod"
+        assert cf.config_input[CONF_CREATE_SENSORS] is True
+        assert cf.config_input[CONF_ALLERGEN_DEFENDER_SWITCH] is True
+
+        assert try_to_connect.call_count == 1
+        assert async_set_unique_id.call_count == 1
+        assert async_set_unique_id.call_args[0][0] == "lennoxs30_pete.rage@rage.com"
+        assert res["type"] == "form"
+        assert res["step_id"] == "advanced"
+        assert len(res["data_schema"].schema) == len(cf.get_advanced_schema(True).schema)
+        assert res["errors"] == {}
+
+    with caplog.at_level(logging.ERROR):
+        caplog.clear()
+        with patch.object(cf, "async_set_unique_id") as async_set_unique_id, patch.object(cf, "try_to_connect") as try_to_connect:
+            try_to_connect.side_effect = S30Exception("This is the error", EC_LOGIN, 100)
             user_input: dict = {}
             user_input[CONF_EMAIL] = "pete.rage@rage.com"
             user_input[CONF_PASSWORD] = "secret"
@@ -944,76 +972,78 @@ async def test_lennoxS30ConfigFlow_async_step_cloud(manager: Manager, hass, capl
             cf.config_input = {}
             cf.config_input[CONF_CLOUD_CONNECTION] = True
             res = await cf.async_step_cloud(user_input=user_input)
-            assert len(cf.config_input) == 6
-            assert cf.config_input[CONF_CLOUD_CONNECTION] is True
-            assert cf.config_input[CONF_EMAIL] == "pete.rage@rage.com"
-            assert cf.config_input[CONF_PASSWORD] == "secret"
-            assert cf.config_input[CONF_APP_ID] == "ha_prod"
-            assert cf.config_input[CONF_CREATE_SENSORS] is True
-            assert cf.config_input[CONF_ALLERGEN_DEFENDER_SWITCH] is True
-
-            assert try_to_connect.call_count == 1
-            assert async_set_unique_id.call_count == 1
-            assert async_set_unique_id.call_args[0][0] == "lennoxs30_pete.rage@rage.com"
+            assert len(cf.config_input) == 1
             assert res["type"] == "form"
-            assert res["step_id"] == "advanced"
-            assert len(res["data_schema"].schema) == len(cf.get_advanced_schema(True).schema)
-            assert res["errors"] == {}
+            assert res["step_id"] == "cloud"
+            assert res["data_schema"] == STEP_CLOUD
+            assert len(res["errors"]) == 1
+            assert res["errors"]["base"] == "unable_to_connect_login"
+            assert len(caplog.messages) == 1
+            assert "This is the error" in caplog.text
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch.object(cf, "async_set_unique_id") as async_set_unique_id:
-            with patch.object(cf, "try_to_connect") as try_to_connect:
-                try_to_connect.side_effect = S30Exception("This is the error", EC_LOGIN, 100)
-                user_input: dict = {}
-                user_input[CONF_EMAIL] = "pete.rage@rage.com"
-                user_input[CONF_PASSWORD] = "secret"
-                user_input[CONF_APP_ID] = "ha_prod"
-                user_input[CONF_CREATE_SENSORS] = True
-                user_input[CONF_ALLERGEN_DEFENDER_SWITCH] = True
-                cf.config_input = {}
-                cf.config_input[CONF_CLOUD_CONNECTION] = True
-                res = await cf.async_step_cloud(user_input=user_input)
-                assert len(cf.config_input) == 1
-                assert res["type"] == "form"
-                assert res["step_id"] == "cloud"
-                assert res["data_schema"] == STEP_CLOUD
-                assert len(res["errors"]) == 1
-                assert res["errors"]["base"] == "unable_to_connect_login"
-                assert len(caplog.messages) == 1
-                assert "This is the error" in caplog.text
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        with patch.object(cf, "async_set_unique_id") as async_set_unique_id:
-            with patch.object(cf, "try_to_connect") as try_to_connect:
-                try_to_connect.side_effect = S30Exception("This is the error", EC_COMMS_ERROR, 100)
-                user_input: dict = {}
-                user_input[CONF_EMAIL] = "pete.rage@rage.com"
-                user_input[CONF_PASSWORD] = "secret"
-                user_input[CONF_APP_ID] = "ha_prod"
-                user_input[CONF_CREATE_SENSORS] = True
-                user_input[CONF_ALLERGEN_DEFENDER_SWITCH] = True
-                cf.config_input = {}
-                cf.config_input[CONF_CLOUD_CONNECTION] = True
-                res = await cf.async_step_cloud(user_input=user_input)
-                assert len(cf.config_input) == 1
-                assert res["type"] == "form"
-                assert res["step_id"] == "cloud"
-                assert res["data_schema"] == STEP_CLOUD
-                assert len(res["errors"]) == 1
-                assert res["errors"]["base"] == "unable_to_connect_cloud"
-                assert len(caplog.messages) == 1
-                assert "This is the error" in caplog.text
+        with patch.object(cf, "async_set_unique_id") as async_set_unique_id, patch.object(cf, "try_to_connect") as try_to_connect:
+            try_to_connect.side_effect = S30Exception("This is the error", EC_COMMS_ERROR, 100)
+            user_input: dict = {}
+            user_input[CONF_EMAIL] = "pete.rage@rage.com"
+            user_input[CONF_PASSWORD] = "secret"
+            user_input[CONF_APP_ID] = "ha_prod"
+            user_input[CONF_CREATE_SENSORS] = True
+            user_input[CONF_ALLERGEN_DEFENDER_SWITCH] = True
+            cf.config_input = {}
+            cf.config_input[CONF_CLOUD_CONNECTION] = True
+            res = await cf.async_step_cloud(user_input=user_input)
+            assert len(cf.config_input) == 1
+            assert res["type"] == "form"
+            assert res["step_id"] == "cloud"
+            assert res["data_schema"] == STEP_CLOUD
+            assert len(res["errors"]) == 1
+            assert res["errors"]["base"] == "unable_to_connect_cloud"
+            assert len(caplog.messages) == 1
+            assert "This is the error" in caplog.text
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_async_step_local(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow()
     cf.hass = hass
 
-    with patch.object(cf, "async_set_unique_id") as async_set_unique_id:
-        with patch.object(cf, "try_to_connect") as try_to_connect:
+    with patch.object(cf, "async_set_unique_id") as async_set_unique_id, patch.object(cf, "try_to_connect") as try_to_connect:
+        user_input: dict = {}
+        user_input[CONF_HOST] = "10.11.12.13:4444"
+        user_input[CONF_APP_ID] = "ha_prod"
+        user_input[CONF_CREATE_SENSORS] = True
+        user_input[CONF_ALLERGEN_DEFENDER_SWITCH] = True
+        user_input[CONF_CREATE_INVERTER_POWER] = True
+        user_input[CONF_CREATE_DIAGNOSTICS_SENSORS] = True
+        user_input[CONF_CREATE_PARAMETERS] = True
+        user_input[CONF_PROTOCOL] = "https"
+        cf.config_input = {}
+        cf.config_input[CONF_CLOUD_CONNECTION] = False
+        res = await cf.async_step_local(user_input=user_input)
+        assert len(cf.config_input) == 9
+        assert cf.config_input[CONF_HOST] == "10.11.12.13:4444"
+        assert cf.config_input[CONF_APP_ID] == "ha_prod"
+        assert cf.config_input[CONF_CREATE_SENSORS] is True
+        assert cf.config_input[CONF_ALLERGEN_DEFENDER_SWITCH] is True
+        assert cf.config_input[CONF_CREATE_INVERTER_POWER] is True
+        assert cf.config_input[CONF_CREATE_DIAGNOSTICS_SENSORS] is True
+        assert cf.config_input[CONF_CREATE_PARAMETERS] is True
+        assert cf.config_input[CONF_PROTOCOL] == "https"
+
+        assert try_to_connect.call_count == 1
+        assert async_set_unique_id.call_count == 1
+        assert async_set_unique_id.call_args[0][0] == "lennoxs30_10.11.12.13:4444"
+        assert res["type"] == "form"
+        assert res["step_id"] == "advanced"
+        assert len(res["data_schema"].schema) == len(cf.get_advanced_schema(False).schema)
+        assert len(res["errors"]) == 0
+
+    with caplog.at_level(logging.ERROR):
+        caplog.clear()
+        with patch.object(cf, "async_set_unique_id") as async_set_unique_id, patch.object(cf, "try_to_connect") as try_to_connect:
+            try_to_connect.side_effect = S30Exception("This is the error", EC_LOGIN, 100)
             user_input: dict = {}
             user_input[CONF_HOST] = "10.11.12.13:4444"
             user_input[CONF_APP_ID] = "ha_prod"
@@ -1026,49 +1056,14 @@ async def test_lennoxS30ConfigFlow_async_step_local(manager: Manager, hass, capl
             cf.config_input = {}
             cf.config_input[CONF_CLOUD_CONNECTION] = False
             res = await cf.async_step_local(user_input=user_input)
-            assert len(cf.config_input) == 9
-            assert cf.config_input[CONF_HOST] == "10.11.12.13:4444"
-            assert cf.config_input[CONF_APP_ID] == "ha_prod"
-            assert cf.config_input[CONF_CREATE_SENSORS] is True
-            assert cf.config_input[CONF_ALLERGEN_DEFENDER_SWITCH] is True
-            assert cf.config_input[CONF_CREATE_INVERTER_POWER] is True
-            assert cf.config_input[CONF_CREATE_DIAGNOSTICS_SENSORS] is True
-            assert cf.config_input[CONF_CREATE_PARAMETERS] is True
-            assert cf.config_input[CONF_PROTOCOL] == "https"
-
-            assert try_to_connect.call_count == 1
-            assert async_set_unique_id.call_count == 1
-            assert async_set_unique_id.call_args[0][0] == "lennoxs30_10.11.12.13:4444"
+            assert len(cf.config_input) == 1
             assert res["type"] == "form"
-            assert res["step_id"] == "advanced"
-            assert len(res["data_schema"].schema) == len(cf.get_advanced_schema(False).schema)
-            assert len(res["errors"]) == 0
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        with patch.object(cf, "async_set_unique_id") as async_set_unique_id:
-            with patch.object(cf, "try_to_connect") as try_to_connect:
-                try_to_connect.side_effect = S30Exception("This is the error", EC_LOGIN, 100)
-                user_input: dict = {}
-                user_input[CONF_HOST] = "10.11.12.13:4444"
-                user_input[CONF_APP_ID] = "ha_prod"
-                user_input[CONF_CREATE_SENSORS] = True
-                user_input[CONF_ALLERGEN_DEFENDER_SWITCH] = True
-                user_input[CONF_CREATE_INVERTER_POWER] = True
-                user_input[CONF_CREATE_DIAGNOSTICS_SENSORS] = True
-                user_input[CONF_CREATE_PARAMETERS] = True
-                user_input[CONF_PROTOCOL] = "https"
-                cf.config_input = {}
-                cf.config_input[CONF_CLOUD_CONNECTION] = False
-                res = await cf.async_step_local(user_input=user_input)
-                assert len(cf.config_input) == 1
-                assert res["type"] == "form"
-                assert res["step_id"] == "local"
-                assert res["data_schema"] == STEP_LOCAL
-                assert len(res["errors"]) == 1
-                assert res["errors"]["host"] == "unable_to_connect_local"
-                assert len(caplog.messages) == 1
-                assert "This is the error" in caplog.text
+            assert res["step_id"] == "local"
+            assert res["data_schema"] == STEP_LOCAL
+            assert len(res["errors"]) == 1
+            assert res["errors"]["host"] == "unable_to_connect_local"
+            assert len(caplog.messages) == 1
+            assert "This is the error" in caplog.text
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
@@ -1115,7 +1110,7 @@ async def test_lennoxS30ConfigFlow_async_step_local(manager: Manager, hass, capl
         assert res["errors"][CONF_HOST] == "invalid_hostname"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_async_step_advanced(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow()
     cf.hass = hass
@@ -1132,15 +1127,15 @@ async def test_lennoxS30ConfigFlow_async_step_advanced(manager: Manager, hass, c
         assert cf.config_input["something"] == "x"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_async_get_options_flow(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow().async_get_options_flow(manager.config_entry)
     cf.hass = hass
     assert isinstance(cf, OptionsFlowHandler)
 
 
-@pytest.mark.skip()
-@pytest.mark.asyncio()
+@pytest.mark.skip
+@pytest.mark.asyncio
 async def test_OptionsFlowHandler_async_step_init_local(config_entry_local, hass, caplog):
     cf = OptionsFlowHandler()
     cf._config_entry = config_entry_local
@@ -1169,8 +1164,8 @@ async def test_OptionsFlowHandler_async_step_init_local(config_entry_local, hass
     assert len(schema) == 16
 
 
-@pytest.mark.skip()
-@pytest.mark.asyncio()
+@pytest.mark.skip
+@pytest.mark.asyncio
 async def test_OptionsFlowHandler_async_step_init_cloud(config_entry_cloud, hass, caplog):
     cf = OptionsFlowHandler()
     cf._config_entry = config_entry_cloud
@@ -1198,8 +1193,8 @@ async def test_OptionsFlowHandler_async_step_init_cloud(config_entry_cloud, hass
     assert len(schema) == 13
 
 
-@pytest.mark.skip()
-@pytest.mark.asyncio()
+@pytest.mark.skip
+@pytest.mark.asyncio
 async def test_OptionsFlowHandler_async_step_init_cloud_save(config_entry_cloud: config_entries.ConfigEntry, hass, caplog):
     cf = OptionsFlowHandler()
     cf._config_entry = config_entry_cloud
@@ -1223,8 +1218,8 @@ async def test_OptionsFlowHandler_async_step_init_cloud_save(config_entry_cloud:
         assert res["type"] == "create_entry"
 
 
-@pytest.mark.skip()
-@pytest.mark.asyncio()
+@pytest.mark.skip
+@pytest.mark.asyncio
 async def test_OptionsFlowHandler_async_step_init_local_save(
     config_entry_local: config_entries.ConfigEntry,
     hass,
@@ -1251,53 +1246,51 @@ async def test_OptionsFlowHandler_async_step_init_local_save(
         assert res["type"] == "create_entry"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_try_to_connect_cloud(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow()
     cf.config_input = {}
     cf.config_input[CONF_CLOUD_CONNECTION] = True
     cf.hass = hass
 
-    with patch.object(Manager, "connect") as connect:
-        with patch.object(Manager, "async_shutdown") as async_shutdown:
-            user_input: dict = {}
-            user_input[CONF_EMAIL] = "pete.rage@rage.com"
-            user_input[CONF_PASSWORD] = "secret"
-            user_input[CONF_APP_ID] = "ha_prod"
-            await cf.try_to_connect(user_input)
-            assert connect.call_count == 1
-            assert async_shutdown.call_count == 1
+    with patch.object(Manager, "connect") as connect, patch.object(Manager, "async_shutdown") as async_shutdown:
+        user_input: dict = {}
+        user_input[CONF_EMAIL] = "pete.rage@rage.com"
+        user_input[CONF_PASSWORD] = "secret"
+        user_input[CONF_APP_ID] = "ha_prod"
+        await cf.try_to_connect(user_input)
+        assert connect.call_count == 1
+        assert async_shutdown.call_count == 1
 
-            assert cf.manager.api._username == user_input[CONF_EMAIL]
-            assert cf.manager.api._password == user_input[CONF_PASSWORD]
-            assert cf.manager.api._applicationid == user_input[CONF_APP_ID]
-            assert cf.manager.api.isLANConnection is False
+        assert cf.manager.api._username == user_input[CONF_EMAIL]
+        assert cf.manager.api._password == user_input[CONF_PASSWORD]
+        assert cf.manager.api._applicationid == user_input[CONF_APP_ID]
+        assert cf.manager.api.isLANConnection is False
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_lennoxS30ConfigFlow_try_to_connect_local(manager: Manager, hass, caplog):
     cf = Lennoxs30ConfigFlow()
     cf.config_input = {}
     cf.config_input[CONF_CLOUD_CONNECTION] = False
     cf.hass = hass
 
-    with patch.object(Manager, "connect") as connect:
-        with patch.object(Manager, "async_shutdown") as async_shutdown:
-            user_input: dict = {}
-            user_input[CONF_HOST] = "192.168.1.1:433"
-            user_input[CONF_APP_ID] = "ha_prod"
-            user_input[CONF_PROTOCOL] = "https"
-            await cf.try_to_connect(user_input)
-            assert connect.call_count == 1
-            assert async_shutdown.call_count == 1
+    with patch.object(Manager, "connect") as connect, patch.object(Manager, "async_shutdown") as async_shutdown:
+        user_input: dict = {}
+        user_input[CONF_HOST] = "192.168.1.1:433"
+        user_input[CONF_APP_ID] = "ha_prod"
+        user_input[CONF_PROTOCOL] = "https"
+        await cf.try_to_connect(user_input)
+        assert connect.call_count == 1
+        assert async_shutdown.call_count == 1
 
-            assert cf.manager.api._applicationid == user_input[CONF_APP_ID]
-            assert cf.manager.api.isLANConnection is True
-            assert cf.manager.api.ip == user_input[CONF_HOST]
-            assert cf.manager.api._protocol == user_input[CONF_PROTOCOL]
+        assert cf.manager.api._applicationid == user_input[CONF_APP_ID]
+        assert cf.manager.api.isLANConnection is True
+        assert cf.manager.api.ip == user_input[CONF_HOST]
+        assert cf.manager.api._protocol == user_input[CONF_PROTOCOL]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup(hass):
     hass.data[LENNOX_DOMAIN] = {"abc": "abc"}
     config: ConfigType = {}

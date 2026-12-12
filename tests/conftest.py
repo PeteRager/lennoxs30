@@ -98,13 +98,13 @@ def disable_device_registry(hass, request):
         yield
 
 
-@pytest.fixture()
+@pytest.fixture
 def calls(hass):
     """Track calls to a mock service."""
     return async_mock_service(hass, "test", "automation")
 
 
-@pytest.fixture()
+@pytest.fixture
 async def start_ha(hass, domains, caplog):
     """Do setup of integration."""
     for domain, value in domains.items():
@@ -119,7 +119,7 @@ async def start_ha(hass, domains, caplog):
     await hass.async_block_till_done()
 
 
-@pytest.fixture()
+@pytest.fixture
 async def caplog_setup_text(caplog):
     """Return setup log of integration."""
     return caplog.text
@@ -359,7 +359,7 @@ def send_lennox_message_fixture(hass: HomeAssistant, mock_lennox_api: MockLennox
     return _send
 
 
-@pytest.fixture()
+@pytest.fixture
 def config_entry_local() -> config_entries.ConfigEntry:
     config_entries.UPDATE_ENTRY_CONFIG_ENTRY_ATTRS = {}
     config = config_entries.ConfigEntry(
@@ -400,7 +400,7 @@ def config_entry_local() -> config_entries.ConfigEntry:
     return config
 
 
-@pytest.fixture()
+@pytest.fixture
 def config_entry_cloud() -> config_entries.ConfigEntry:
     config_entries.UPDATE_ENTRY_CONFIG_ENTRY_ATTRS = {}
     config = config_entries.ConfigEntry(
@@ -435,7 +435,7 @@ def config_entry_cloud() -> config_entries.ConfigEntry:
     return config
 
 
-@pytest.fixture()
+@pytest.fixture
 def manager(hass: HomeAssistant, config_entry_local) -> Manager:
     config = config_entry_local
     hass.config.units = METRIC_SYSTEM
@@ -479,7 +479,7 @@ def manager(hass: HomeAssistant, config_entry_local) -> Manager:
     return manager_to_return
 
 
-@pytest.fixture()
+@pytest.fixture
 def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manager:
     config = config_entry_local
     hass.config.units = US_CUSTOMARY_SYSTEM
@@ -523,7 +523,7 @@ def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manag
     return manager_to_return
 
 
-@pytest.fixture()
+@pytest.fixture
 def manager_2_systems(hass) -> Manager:
     config = config_entries.ConfigEntry(
         version=1,
@@ -589,7 +589,7 @@ def manager_2_systems(hass) -> Manager:
     return manager_to_return
 
 
-@pytest.fixture()
+@pytest.fixture
 def manager_mz(hass) -> Manager:
     config = config_entries.ConfigEntry(
         version=1,
@@ -643,7 +643,7 @@ def manager_mz(hass) -> Manager:
     return manager_to_return
 
 
-@pytest.fixture()
+@pytest.fixture
 def manager_system_04_furn_ac_zoning(hass) -> Manager:
     config = config_entries.ConfigEntry(
         version=1,
@@ -704,7 +704,7 @@ def manager_system_04_furn_ac_zoning(hass) -> Manager:
     return manager_to_return
 
 
-@pytest.fixture()
+@pytest.fixture
 def manager_system_04_furn_ac_zoning_ble(manager_system_04_furn_ac_zoning: Manager) -> Manager:
     api = manager_system_04_furn_ac_zoning.api
     data = loadfile("system_04_furn_ac_zoning_ble.json", "0000000-0000-0000-0000-000000000001")
@@ -768,77 +768,72 @@ async def conf_test_exception_handling(target, method_name: str, entity, async_m
 
 
 async def conf_test_number_info_async_set_native_value(target, method_name: str, entity: NumberEntity, caplog):
-    with patch.object(target, method_name) as _:
-        with caplog.at_level(logging.INFO):
-            caplog.clear()
-            try:
-                await entity.async_set_native_value(100)
-            except HomeAssistantError as _:
-                pass
-            assert len(caplog.messages) > 0
-            assert caplog.records[0].levelname == "INFO"
-            msg = caplog.records[0].message
-            assert "value [100.0]" in msg
-            assert f"name [{entity._myname}]" in msg
-            assert f"{entity.__class__.__name__}::async_set_native_value" in msg
+    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
+        caplog.clear()
+        try:
+            await entity.async_set_native_value(100)
+        except HomeAssistantError as _:
+            pass
+        assert len(caplog.messages) > 0
+        assert caplog.records[0].levelname == "INFO"
+        msg = caplog.records[0].message
+        assert "value [100.0]" in msg
+        assert f"name [{entity._myname}]" in msg
+        assert f"{entity.__class__.__name__}::async_set_native_value" in msg
 
 
 async def conf_test_select_info_async_select_option(target, method_name: str, entity: SelectEntity, caplog):
-    with patch.object(target, method_name) as _:
-        with caplog.at_level(logging.INFO):
-            caplog.clear()
-            try:
-                await entity.async_select_option("Hello")
-            except HomeAssistantError as _:
-                pass
-            assert len(caplog.messages) > 0
-            assert caplog.records[0].levelname == "INFO"
-            msg = caplog.records[0].message
-            assert "option [Hello]" in msg
-            assert f"name [{entity._myname}]" in msg
-            assert f"{entity.__class__.__name__}::async_select_option" in msg
+    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
+        caplog.clear()
+        try:
+            await entity.async_select_option("Hello")
+        except HomeAssistantError as _:
+            pass
+        assert len(caplog.messages) > 0
+        assert caplog.records[0].levelname == "INFO"
+        msg = caplog.records[0].message
+        assert "option [Hello]" in msg
+        assert f"name [{entity._myname}]" in msg
+        assert f"{entity.__class__.__name__}::async_select_option" in msg
 
 
 async def conf_test_switch_info_async_turn_on(target, method_name: str, entity: SwitchEntity, caplog):
-    with patch.object(target, method_name) as _:
-        with caplog.at_level(logging.INFO):
-            caplog.clear()
-            try:
-                await entity.async_turn_on()
-            except HomeAssistantError as _:
-                pass
-            assert len(caplog.messages) > 0
-            assert caplog.records[0].levelname == "INFO"
-            msg = caplog.records[0].message
-            assert f"name [{entity._myname}]" in msg
-            assert f"{entity.__class__.__name__}::async_turn_on" in msg
+    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
+        caplog.clear()
+        try:
+            await entity.async_turn_on()
+        except HomeAssistantError as _:
+            pass
+        assert len(caplog.messages) > 0
+        assert caplog.records[0].levelname == "INFO"
+        msg = caplog.records[0].message
+        assert f"name [{entity._myname}]" in msg
+        assert f"{entity.__class__.__name__}::async_turn_on" in msg
 
 
 async def conf_test_switch_info_async_turn_off(target, method_name: str, entity: SwitchEntity, caplog):
-    with patch.object(target, method_name) as _:
-        with caplog.at_level(logging.INFO):
-            caplog.clear()
-            try:
-                await entity.async_turn_off()
-            except HomeAssistantError as _:
-                pass
-            assert len(caplog.messages) > 0
-            assert caplog.records[0].levelname == "INFO"
-            msg = caplog.records[0].message
-            assert f"name [{entity._myname}]" in msg
-            assert f"{entity.__class__.__name__}::async_turn_off" in msg
+    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
+        caplog.clear()
+        try:
+            await entity.async_turn_off()
+        except HomeAssistantError as _:
+            pass
+        assert len(caplog.messages) > 0
+        assert caplog.records[0].levelname == "INFO"
+        msg = caplog.records[0].message
+        assert f"name [{entity._myname}]" in msg
+        assert f"{entity.__class__.__name__}::async_turn_off" in msg
 
 
 async def conf_test_button_info_async_press(target, method_name: str, entity: SwitchEntity, caplog):
-    with patch.object(target, method_name) as _:
-        with caplog.at_level(logging.INFO):
-            caplog.clear()
-            try:
-                await entity.async_press()
-            except HomeAssistantError as _:
-                pass
-            assert len(caplog.messages) > 0
-            assert caplog.records[0].levelname == "INFO"
-            msg = caplog.records[0].message
-            assert f"name [{entity._myname}]" in msg
-            assert f"{entity.__class__.__name__}::async_press" in msg
+    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
+        caplog.clear()
+        try:
+            await entity.async_press()
+        except HomeAssistantError as _:
+            pass
+        assert len(caplog.messages) > 0
+        assert caplog.records[0].levelname == "INFO"
+        msg = caplog.records[0].message
+        assert f"name [{entity._myname}]" in msg
+        assert f"{entity.__class__.__name__}::async_press" in msg

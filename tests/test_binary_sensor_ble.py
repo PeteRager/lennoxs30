@@ -20,7 +20,7 @@ from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_binary_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -58,7 +58,7 @@ async def test_ble_binary_sensor(hass, manager_system_04_furn_ac_zoning_ble: Man
     assert sensor.available is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_binary_sensorsubscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
     """Test the alert sensor subscription"""
     manager = manager_system_04_furn_ac_zoning_ble

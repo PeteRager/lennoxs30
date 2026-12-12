@@ -31,7 +31,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_unique_id(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.zone_list[0]
@@ -39,7 +39,7 @@ async def test_zone_mode_select_mode_unique_id(hass, manager: Manager):
     assert c.unique_id == zone.unique_id + UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_name(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.zone_list[0]
@@ -57,7 +57,7 @@ async def test_zone_mode_select_mode_name(hass, manager: Manager):
         (LENNOX_HVAC_EMERGENCY_HEAT, LENNOX_HVAC_EMERGENCY_HEAT),
     ],
 )
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_current_option(hass, manager_mz: Manager, lennox_mode: str, ha_mode):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -68,7 +68,7 @@ async def test_zone_mode_select_mode_current_option(hass, manager_mz: Manager, l
     assert c.current_option == ha_mode
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_subscription(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -104,7 +104,7 @@ async def test_zone_mode_select_mode_subscription(hass, manager_mz: Manager):
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_options(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -146,7 +146,7 @@ async def test_zone_mode_select_mode_options(hass, manager_mz: Manager):
     assert HVACMode.OFF in opt
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_async_select_options(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -174,7 +174,7 @@ async def test_zone_mode_select_mode_async_select_options(hass, manager_mz: Mana
         assert "is disabled" in str(hae.value)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_zone_mode_select_mode_device_info(hass, manager_mz: Manager):
     manager = manager_mz
     await manager.create_devices()

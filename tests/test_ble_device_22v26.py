@@ -26,7 +26,7 @@ def fixture_repeater_manager(manager_system_04_furn_ac_zoning: Manager) -> Manag
     return manager_system_04_furn_ac_zoning
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_22v26_sensors(hass, repeater_manager: Manager, caplog):
     manager = repeater_manager
     system: lennox_system = manager.api.system_list[0]
@@ -63,7 +63,7 @@ async def test_ble_22v26_sensors(hass, repeater_manager: Manager, caplog):
             assert ids[1] == system.unique_id + f"_ble_{REPEATER_WDN}"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_22v26_binary_sensors(hass, repeater_manager: Manager, caplog):
     manager = repeater_manager
     system: lennox_system = manager.api.system_list[0]

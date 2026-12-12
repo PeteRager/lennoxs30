@@ -17,7 +17,7 @@ from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_away_mode_subscription(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = False
@@ -52,7 +52,7 @@ async def test_away_mode_subscription(hass, manager: Manager, caplog):
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_away_mode_value(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = False

@@ -17,7 +17,7 @@ from custom_components.lennoxs30.sensor import WTEnvSensor, lennox_wt_env_sensor
 from tests.conftest import conftest_base_entity_availability, loadfile
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_wt_env_sensor_text(hass, manager_system_04_furn_ac_zoning_ble: Manager):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -62,7 +62,7 @@ async def test_wt_env_sensor_text(hass, manager_system_04_furn_ac_zoning_ble: Ma
     assert sensor.available is False
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_wt_env_sensor_humidity(hass, manager_system_04_furn_ac_zoning_ble: Manager):
     """Test the wt_env sensosr"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -110,7 +110,7 @@ async def test_wt_env_sensor_humidity(hass, manager_system_04_furn_ac_zoning_ble
     assert sensor.available is False
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_wt_env_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
     """Test the alert sensor subscription"""
     manager = manager_system_04_furn_ac_zoning_ble

@@ -22,7 +22,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_parameter_safety_switch_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = S30ParameterSafetySwitch(hass, manager, system)
@@ -31,7 +31,7 @@ async def test_parameter_safety_switch_subscription(hass, manager: Manager):
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_parameter_safety_switch(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = S30ParameterSafetySwitch(hass, manager, system)
@@ -55,7 +55,7 @@ async def test_parameter_safety_switch(hass, manager: Manager):
     assert c.is_on is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_parameter_safety_switch_turn_on_off(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     c = S30ParameterSafetySwitch(hass, manager, system, 0.0)

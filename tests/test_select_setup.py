@@ -19,7 +19,7 @@ from custom_components.lennoxs30.select import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_select_setup_entry(hass, manager: Manager):
     """Test the select setup"""
     system: lennox_system = manager.api.system_list[0]

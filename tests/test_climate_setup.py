@@ -16,7 +16,7 @@ from custom_components.lennoxs30.climate import (
 from custom_components.lennoxs30.const import MANAGER
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup_entry_mz(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -35,7 +35,7 @@ async def test_async_setup_entry_mz(hass, manager_mz: Manager, caplog):
         assert c._zone == system.zone_list[i]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup_entry(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     entry = manager.config_entry
@@ -52,7 +52,7 @@ async def test_async_setup_entry(hass, manager: Manager, caplog):
     assert c._zone == system.zone_list[0]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup_entry_no_zones(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     system.zone_list = []

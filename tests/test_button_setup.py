@@ -16,7 +16,7 @@ from custom_components.lennoxs30.button import (
 from custom_components.lennoxs30.const import MANAGER
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_button_setup_entry(hass, manager: Manager):
     """Test button setup"""
     entry = manager.config_entry

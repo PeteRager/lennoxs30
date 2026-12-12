@@ -329,11 +329,11 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         uom = self.native_unit_of_measurement
         if uom == UnitOfTemperature.FAHRENHEIT or uom == UnitOfTemperature.CELSIUS:
             return SensorDeviceClass.TEMPERATURE
-        elif uom == UnitOfElectricPotential.VOLT:
+        if uom == UnitOfElectricPotential.VOLT:
             return SensorDeviceClass.VOLTAGE
-        elif uom == UnitOfElectricCurrent.AMPERE:
+        if uom == UnitOfElectricCurrent.AMPERE:
             return SensorDeviceClass.CURRENT
-        elif uom == UnitOfFrequency.HERTZ:
+        if uom == UnitOfFrequency.HERTZ:
             return SensorDeviceClass.FREQUENCY
         return None
 

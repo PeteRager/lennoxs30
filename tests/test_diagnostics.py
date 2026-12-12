@@ -10,7 +10,7 @@ from custom_components.lennoxs30.diagnostics import async_get_config_entry_diagn
 from tests.conftest import loadfile
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostics_local(hass, manager_system_04_furn_ac_zoning_ble: Manager, config_entry_local: config_entries.ConfigEntry):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -111,7 +111,7 @@ async def test_diagnostics_local(hass, manager_system_04_furn_ac_zoning_ble: Man
     }
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostics_cloud(hass, manager_system_04_furn_ac_zoning_ble: Manager, config_entry_cloud: config_entries.ConfigEntry):
     """Test the alert sensor"""
     manager = manager_system_04_furn_ac_zoning_ble
@@ -131,7 +131,7 @@ async def test_diagnostics_cloud(hass, manager_system_04_furn_ac_zoning_ble: Man
     assert diags["comm_metrics"]["message_count"] == 6
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostics_reminders(hass, manager_system_04_furn_ac_zoning_ble: Manager, config_entry_local: config_entries.ConfigEntry):
     """Test reminders in the diagnostics"""
     manager = manager_system_04_furn_ac_zoning_ble

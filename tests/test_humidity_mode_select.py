@@ -32,7 +32,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_mode_select_unique_id(hass: HomeAssistant, manager: Manager) -> None:
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.zone_list[0]
@@ -41,7 +41,7 @@ async def test_humidity_mode_select_unique_id(hass: HomeAssistant, manager: Mana
     assert c.unique_id == zone.unique_id + "_HMS"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_mode_select_name(hass: HomeAssistant, manager: Manager) -> None:
     system: lennox_system = manager.api.system_list[0]
     zone: lennox_zone = system.zone_list[0]
@@ -50,7 +50,7 @@ async def test_humidity_mode_select_name(hass: HomeAssistant, manager: Manager) 
     assert c.name == system.name + "_" + zone.name + "_humidity_mode"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_mode_select_current_option(hass: HomeAssistant, manager_mz: Manager) -> None:
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -72,7 +72,7 @@ async def test_humidity_mode_select_current_option(hass: HomeAssistant, manager_
         assert c.current_option == LENNOX_HUMIDITY_MODE_HUMIDIFY
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_mode_select_current_option_z1(hass: HomeAssistant, manager_mz: Manager) -> None:
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -119,7 +119,7 @@ async def test_humidity_mode_select_current_option_z1(hass: HomeAssistant, manag
     conftest_base_entity_availability(manager, system, c)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_mode_select_options(hass: HomeAssistant, manager_mz: Manager) -> None:
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -161,7 +161,7 @@ async def test_humidity_mode_select_options(hass: HomeAssistant, manager_mz: Man
     assert len(opt) == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_humidity_mode_select_async_select_options(
     hass: HomeAssistant, manager_mz: Manager, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -209,7 +209,7 @@ async def test_humidity_mode_select_async_select_options(
             assert "disabled" in str(ex)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_dehumidifier_mode_mode_select_device_info(hass: HomeAssistant, manager_mz: Manager) -> None:
     manager = manager_mz
     await manager.create_devices()

@@ -25,7 +25,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_unique_id(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     equipment = system.equipment[0]
@@ -34,7 +34,7 @@ async def test_equipment_parameter_select_unique_id(hass, manager: Manager):
     assert c.unique_id == f"{system.unique_id}_EPS_{equipment.equipment_id}_{parameter.pid}".replace("-", "")
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_name(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     equipment = system.equipment[0]
@@ -43,7 +43,7 @@ async def test_equipment_parameter_select_name(hass, manager: Manager):
     assert c.name == "South_Moetown_par_Smooth_Setback_Recovery"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_current_option(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     equipment = system.equipment[0]
@@ -71,7 +71,7 @@ async def test_equipment_parameter_select_current_option(hass, manager: Manager,
         assert "Disabled" in caplog.messages[0]
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     equipment = system.equipment[0]
@@ -127,7 +127,7 @@ async def test_equipment_parameter_select_available_parameter_enabled(hass: Home
     assert c.available is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_options(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -141,7 +141,7 @@ async def test_equipment_parameter_select_options(hass, manager_mz: Manager):
     assert "Disabled" in opt
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_async_select_options(hass, manager_mz: Manager, caplog):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]
@@ -199,7 +199,7 @@ async def test_equipment_parameter_select_async_select_options(hass, manager_mz:
     await conf_test_select_info_async_select_option(system, "set_equipment_parameter_value", c, caplog)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_equipment_parameter_select_device_info(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     await manager.create_devices()

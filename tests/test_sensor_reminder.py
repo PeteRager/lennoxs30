@@ -17,7 +17,7 @@ from custom_components.lennoxs30.sensor_reminder import S30ReminderSensor
 from tests.conftest import conftest_base_entity_availability, loadfile
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_reminder_sensor(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     system.processMessage(loadfile("reminders.json", system.sysId))
@@ -63,7 +63,7 @@ async def test_reminder_sensor(hass, manager: Manager):
     assert s.native_value is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_reminder_sensor_calendar_times(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     # Captured from an S30 after enabling filter2 as a 91 day calendar reminder
@@ -80,7 +80,7 @@ async def test_reminder_sensor_calendar_times(hass, manager: Manager):
     assert s.native_value == 100
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_reminder_sensor_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     system.processMessage(loadfile("reminders.json", system.sysId))
@@ -115,7 +115,7 @@ async def test_reminder_sensor_subscription(hass, manager: Manager):
     conftest_base_entity_availability(manager, system, s)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_reminder_sensor_setup(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     entry = manager.config_entry

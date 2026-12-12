@@ -27,7 +27,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_misc(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
@@ -35,7 +35,7 @@ async def test_diagnostic_level_misc(hass, manager: Manager):
     assert c.update() is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_unique_id(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
@@ -43,7 +43,7 @@ async def test_diagnostic_level_unique_id(hass, manager: Manager):
     assert c.unique_id == (system.unique_id + "_DL").replace("-", "")
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_name(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
@@ -51,35 +51,35 @@ async def test_diagnostic_level_name(hass, manager: Manager):
     assert c.name == system.name + "_diagnostic_level"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_unique_id_unit_of_measure(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
     assert c.unit_of_measurement is None
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_max_value(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
     assert c.max_value == 2
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_min_value(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
     assert c.min_value == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_step(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
     assert c.step == 1
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_value(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
@@ -91,7 +91,7 @@ async def test_diagnostic_level_value(hass, manager: Manager):
     assert c.available is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_set_value(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     c = DiagnosticLevelNumber(hass, manager, system)
@@ -103,69 +103,65 @@ async def test_diagnostic_level_set_value(hass, manager: Manager, caplog):
 
     system.internetStatus = False
     system.relayServerConnected = False
-    with caplog.at_level(logging.WARNING):
-        with patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
-            caplog.clear()
-            await c.async_set_native_value(1)
-            assert len(caplog.records) == 1
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            caplog.clear()
-            await c.async_set_native_value(2)
-            assert len(caplog.records) == 0
-            caplog.clear()
-            await c.async_set_native_value(0)
-            assert len(caplog.records) == 0
+    with caplog.at_level(logging.WARNING), patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
+        caplog.clear()
+        await c.async_set_native_value(1)
+        assert len(caplog.records) == 1
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        caplog.clear()
+        await c.async_set_native_value(2)
+        assert len(caplog.records) == 0
+        caplog.clear()
+        await c.async_set_native_value(0)
+        assert len(caplog.records) == 0
 
     system.internetStatus = True
     system.relayServerConnected = False
-    with caplog.at_level(logging.WARNING):
-        with patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
-            caplog.clear()
-            await c.async_set_native_value(1)
-            assert len(caplog.records) == 2
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[1]
-            caplog.clear()
-            await c.async_set_native_value(2)
-            assert len(caplog.records) == 1
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            caplog.clear()
-            await c.async_set_native_value(0)
-            assert len(caplog.records) == 0
+    with caplog.at_level(logging.WARNING), patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
+        caplog.clear()
+        await c.async_set_native_value(1)
+        assert len(caplog.records) == 2
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[1]
+        caplog.clear()
+        await c.async_set_native_value(2)
+        assert len(caplog.records) == 1
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        caplog.clear()
+        await c.async_set_native_value(0)
+        assert len(caplog.records) == 0
 
     system.internetStatus = False
     system.relayServerConnected = True
-    with caplog.at_level(logging.WARNING):
-        with patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
-            caplog.clear()
-            await c.async_set_native_value(1)
-            assert len(caplog.records) == 2
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[1]
-            caplog.clear()
-            await c.async_set_native_value(2)
-            assert len(caplog.records) == 1
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            caplog.clear()
-            await c.async_set_native_value(0)
-            assert len(caplog.records) == 0
+    with caplog.at_level(logging.WARNING), patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
+        caplog.clear()
+        await c.async_set_native_value(1)
+        assert len(caplog.records) == 2
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[1]
+        caplog.clear()
+        await c.async_set_native_value(2)
+        assert len(caplog.records) == 1
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        caplog.clear()
+        await c.async_set_native_value(0)
+        assert len(caplog.records) == 0
 
     system.internetStatus = True
     system.relayServerConnected = True
-    with caplog.at_level(logging.WARNING):
-        with patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
-            caplog.clear()
-            await c.async_set_native_value(1)
-            assert len(caplog.records) == 2
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[1]
-            caplog.clear()
-            await c.async_set_native_value(2)
-            assert len(caplog.records) == 1
-            assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
-            caplog.clear()
-            await c.async_set_native_value(0)
-            assert len(caplog.records) == 0
+    with caplog.at_level(logging.WARNING), patch.object(system, "set_diagnostic_level") as set_diagnostic_level:
+        caplog.clear()
+        await c.async_set_native_value(1)
+        assert len(caplog.records) == 2
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[1]
+        caplog.clear()
+        await c.async_set_native_value(2)
+        assert len(caplog.records) == 1
+        assert "https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md" in caplog.messages[0]
+        caplog.clear()
+        await c.async_set_native_value(0)
+        assert len(caplog.records) == 0
 
     system.internetStatus = False
     system.relayServerConnected = False
@@ -173,7 +169,7 @@ async def test_diagnostic_level_set_value(hass, manager: Manager, caplog):
     await conf_test_number_info_async_set_native_value(system, "set_diagnostic_level", c, caplog)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_device_info(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = True
@@ -184,7 +180,7 @@ async def test_diagnostic_level_device_info(hass, manager: Manager):
         assert x[1] == system.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_diagnostic_level_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     manager.is_metric = True

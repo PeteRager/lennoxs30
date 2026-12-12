@@ -48,14 +48,13 @@ async def _initialize(hass: HomeAssistant, manager: Manager, sensor_add: Mock, b
         await sensor_async_setup_entry(hass, entry, sensor_add)
         await binary_sensor_async_setup_entry(hass, entry, binary_sensor_add)
 
-    with patch.object(manager, "connect_subscribe"):
-        with patch.object(manager, "configuration_initialization"):
-            with patch("asyncio.create_task", side_effect=conftest_close_coroutine):
-                with patch.object(hass.config_entries, "async_forward_entry_setups", side_effect=forward_entry_setups):
-                    await manager.s30_initialize()
+    with patch.object(manager, "connect_subscribe"), patch.object(manager, "configuration_initialization"):
+        with patch("asyncio.create_task", side_effect=conftest_close_coroutine):
+            with patch.object(hass.config_entries, "async_forward_entry_setups", side_effect=forward_entry_setups):
+                await manager.s30_initialize()
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_devices_arrive_after_setup(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager):
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
@@ -97,7 +96,7 @@ async def test_ble_devices_arrive_after_setup(hass: HomeAssistant, manager_syste
         assert binary_sensor_add.call_count == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_devices_present_at_setup(hass: HomeAssistant, manager_system_04_furn_ac_zoning_ble: Manager):
     manager = manager_system_04_furn_ac_zoning_ble
     system: lennox_system = manager.api.system_list[0]
@@ -125,7 +124,7 @@ async def test_ble_devices_present_at_setup(hass: HomeAssistant, manager_system_
         assert binary_sensor_add.call_count == 0
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_status_update_before_config(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager):
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]
@@ -186,7 +185,7 @@ async def test_ble_status_update_before_config(hass: HomeAssistant, manager_syst
         assert len(_ble_entities(binary_sensor_add)) == BLE_BINARY_SENSOR_COUNT
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_ble_devices_callback_registered_once(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager):
     manager = manager_system_04_furn_ac_zoning
     system: lennox_system = manager.api.system_list[0]

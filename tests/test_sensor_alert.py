@@ -17,7 +17,7 @@ from custom_components.lennoxs30.sensor import (
 from tests.conftest import conftest_base_entity_availability
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_alert_sensor(hass, manager: Manager):
     """Test the alert sensor"""
     manager.is_metric = False
@@ -41,7 +41,7 @@ async def test_alert_sensor(hass, manager: Manager):
         assert ids[1] == system.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_alert_subscription(hass, manager: Manager):
     """Test the alert sensor subscription"""
     system: lennox_system = manager.api.system_list[0]

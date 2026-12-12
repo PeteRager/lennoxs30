@@ -37,7 +37,7 @@ from custom_components.lennoxs30.const import (
 from tests.conftest import conftest_close_coroutine
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
     data = {
         "cloud_connection": False,
@@ -165,7 +165,7 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
                     assert "connection will be retried" in record.message
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup_entry_cloud(hass, caplog):
     data = {
         "cloud_connection": True,
@@ -229,7 +229,7 @@ async def test_async_setup_entry_cloud(hass, caplog):
         assert manager.connection_state == DOMAIN_STATE
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_setup_entry_multiple(hass, caplog):
     data = {
         "cloud_connection": False,
@@ -414,7 +414,7 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager.connection_state == "lennoxs30.conn_pete_rage"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_unload_entry_success(hass, caplog):
     data = {
         "cloud_connection": False,
@@ -471,7 +471,7 @@ async def test_async_unload_entry_success(hass, caplog):
                 assert res is True
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_async_unload_entry_unload_fail(hass, caplog):
     data = {
         "cloud_connection": False,

@@ -7,7 +7,6 @@
 # pylint: disable=line-too-long
 
 import logging
-
 from unittest.mock import patch
 
 import pytest
@@ -31,7 +30,7 @@ from custom_components.lennoxs30.device import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_devices_multiple_times(hass, manager_2_systems: Manager):
     manager = manager_2_systems
     device_registry = dr.async_get(hass)
@@ -48,7 +47,7 @@ async def test_create_devices_multiple_times(hass, manager_2_systems: Manager):
         assert len(manager.system_equip_device_map) == 2
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_devices(hass, manager_2_systems: Manager):
     manager = manager_2_systems
     device_registry = dr.async_get(hass)
@@ -125,7 +124,7 @@ async def test_create_devices(hass, manager_2_systems: Manager):
         assert elem[1] == zone.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_devices_no_outdoor(hass, manager: Manager):
     device_registry = dr.async_get(hass)
     system = manager.api.system_list[0]
@@ -185,7 +184,7 @@ async def test_create_devices_no_outdoor(hass, manager: Manager):
         assert elem[1] == zone.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_devices_no_indoor(hass, manager: Manager):
     device_registry = dr.async_get(hass)
     system = manager.api.system_list[0]
@@ -245,7 +244,7 @@ async def test_create_devices_no_indoor(hass, manager: Manager):
         assert elem[1] == zone.unique_id
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_devices_furn_ac_zoning(hass, manager_system_04_furn_ac_zoning_ble: Manager):
     manager: Manager = manager_system_04_furn_ac_zoning_ble
     device_registry = dr.async_get(hass)
@@ -394,7 +393,7 @@ async def test_create_devices_furn_ac_zoning(hass, manager_system_04_furn_ac_zon
             index += 1
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_device_no_equipment(hass, manager_system_04_furn_ac_zoning: Manager):
     """Test to make sure we don't crash if no equipment is received"""
     manager = manager_system_04_furn_ac_zoning
@@ -452,7 +451,7 @@ async def test_create_device_no_equipment(hass, manager_system_04_furn_ac_zoning
         assert elem[1] == manager.api.system_list[0].unique_id + "_iu"
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_create_devices_zone_name_missing(hass, manager: Manager, caplog):
     """Create devices should continue with a fallback zone name when zone.name is missing."""
     device_registry = dr.async_get(hass)
@@ -460,10 +459,9 @@ async def test_create_devices_zone_name_missing(hass, manager: Manager, caplog):
     zone: lennox_zone = system.zone_list[0]
     zone.name = None
 
-    with patch.object(device_registry, "async_get_or_create") as mock_create_device:
-        with caplog.at_level(logging.WARNING):
-            caplog.clear()
-            await manager.create_devices()
+    with patch.object(device_registry, "async_get_or_create") as mock_create_device, caplog.at_level(logging.WARNING):
+        caplog.clear()
+        await manager.create_devices()
 
     zone_call = None
     for call in mock_create_device.mock_calls:
@@ -476,7 +474,7 @@ async def test_create_devices_zone_name_missing(hass, manager: Manager, caplog):
     assert "create_devices active zone missing name" in caplog.text
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_S30VentilationUnit_device_model(hass, manager_2_systems: Manager):
     manager = manager_2_systems
     system = manager.api.system_list[1]

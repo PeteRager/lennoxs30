@@ -21,7 +21,7 @@ from tests.conftest import (
 )
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_allergen_defender_switch(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     c = S30AllergenDefenderSwitch(hass, manager, system)
@@ -62,7 +62,7 @@ async def test_allergen_defender_switch(hass, manager: Manager, caplog):
     await conf_test_switch_info_async_turn_on(system, "allergenDefender_on", c, caplog)
 
 
-@pytest.mark.asyncio()
+@pytest.mark.asyncio
 async def test_allergen_defender_switch_subscription(hass, manager: Manager):
     system: lennox_system = manager.api.system_list[0]
     c = S30AllergenDefenderSwitch(hass, manager, system)
