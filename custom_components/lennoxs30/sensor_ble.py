@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor"""
+"""Support for Lennoxs30 outdoor temperature sensor."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -70,19 +70,19 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         await super().async_added_to_hass()
 
     def commstatus_update(self):
-        """Callback to execute on data change"""
+        """Callback to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("commstatus_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
     def sensor_value_update(self):
-        """Callback to execute on data change"""
+        """Callback to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("sensor_value_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
     def status_value_update(self):
-        """Callback to execute on data change"""
+        """Callback to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("status_value_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()

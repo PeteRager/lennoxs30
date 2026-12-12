@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor"""
+"""Support for Lennoxs30 outdoor temperature sensor."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -63,7 +63,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Setup the select entities"""
+    """Setup the select entities."""
     _LOGGER.debug("number:async_setup_platform enter")
 
     select_list = []
@@ -103,7 +103,7 @@ async def async_setup_entry(
 
 
 class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
-    """Set the humidity mode"""
+    """Set the humidity mode."""
 
     def __init__(
         self,
@@ -136,7 +136,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def zone_update_callback(self):
-        """Callback for zone updates"""
+        """Callback for zone updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "zone_update_callback HumidityModeSelect myname [%s] humidityMode [%s],",
@@ -146,7 +146,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         self.schedule_update_ha_state()
 
     def system_update_callback(self):
-        """Callback for system updates"""
+        """Callback for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "system_update_callback HumidityModeSelect myname [%s] system zoning mode [%s]",
@@ -205,7 +205,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
 
 
 class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
-    """Set the humidity mode"""
+    """Set the humidity mode."""
 
     def __init__(
         self,
@@ -230,7 +230,7 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def system_update_callback(self):
-        """Callback for system updates"""
+        """Callback for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "system_update_callback DehumidificationModeSelect myname [%s] dehumidification_mode [%s]",
@@ -292,7 +292,7 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
 
 
 class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
-    """Set the humidity mode"""
+    """Set the humidity mode."""
 
     def __init__(
         self,
@@ -319,7 +319,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def eq_par_update_callback(self, pid: str):
-        """Callback for equipment parameter updates"""
+        """Callback for equipment parameter updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("system_update_callback EquipmentParameterSelect myname [%s]  [%s]", self._myname, pid)
         self.schedule_update_ha_state()
@@ -393,7 +393,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 
 
 class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
-    """Set the ventilation mode"""
+    """Set the ventilation mode."""
 
     def __init__(
         self,
@@ -419,7 +419,7 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def system_update_callback(self):
-        """Callback for system updates"""
+        """Callback for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "system_update_callback VentilationModeSelect myname [%s] system ventilation mode [%s]",
@@ -476,7 +476,7 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
 
 
 class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
-    """Set the zone hvac mode"""
+    """Set the zone hvac mode."""
 
     def __init__(
         self,
@@ -499,7 +499,7 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def zone_update_callback(self):
-        """Callback for system updates"""
+        """Callback for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "zone_update_callback ZoneModeSelect myname [%s]",
@@ -508,7 +508,7 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         self.schedule_update_ha_state()
 
     def system_update_callback(self):
-        """Callback for system updates"""
+        """Callback for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "system_update_callback ZoneModeSelect myname [%s]",

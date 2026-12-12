@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 cloud api"""
+"""Support for Lennoxs30 cloud api."""
 # pylint: disable=global-statement
 # pylint: disable=broad-except
 # pylint: disable=unused-argument
@@ -220,7 +220,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType):
 
 
 def create_migration_task(hass, migration_data):
-    """Migrates configuration from YAML to a config_entry"""
+    """Migrates configuration from YAML to a config_entry."""
     hass.async_create_task(
         hass.config_entries.flow.async_init(
             DOMAIN,
@@ -253,7 +253,7 @@ def _upgrade_config(config: dict, current_version: int) -> int:
 
 
 async def async_migrate_entry(hass, config_entry: ConfigEntry):
-    """Upgrades configuration from old to new version"""
+    """Upgrades configuration from old to new version."""
     _LOGGER.info("Upgrading configuration for [%s] from version [%d]", config_entry.title, config_entry.version)
     new = {**config_entry.data}
     old_version = config_entry.version
@@ -275,7 +275,7 @@ _FIRST_ENTRY_TITLE: str = None
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Setup a config entry"""
+    """Setup a config entry."""
     _LOGGER.debug(
         "async_setup_entry UniqueID [%s] Data [%s]",
         entry.unique_id,
@@ -415,7 +415,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 class Manager:
-    """Manages the connection to cloud or local via API"""
+    """Manages the connection to cloud or local via API."""
 
     def __init__(
         self,
@@ -510,7 +510,7 @@ class Manager:
             self.connection_state = re.sub("_+", "_", self.connection_state)
 
     async def async_shutdown(self, event: Event) -> None:
-        """Called when hass shutsdown"""
+        """Called when hass shutsdown."""
         _LOGGER.debug("async_shutdown started host [%s]", self._ip_address)
         self._shutdown = True
         if self._retrieve_task is not None:
@@ -520,7 +520,7 @@ class Manager:
         _LOGGER.debug("async_shutdown complete [%s]", self._ip_address)
 
     def updateState(self, state: int) -> None:
-        """Updates the connection state"""
+        """Updates the connection state."""
         if state == DS_CONNECTED and self.connected is False:
             self.connected = True
             self.executeConnectionStateCallbacks()
@@ -539,11 +539,11 @@ class Manager:
         )
 
     def registerConnectionStateCallback(self, callbackfunc):
-        """Register a callback when the connection state changes"""
+        """Register a callback when the connection state changes."""
         self._cs_callbacks.append({"func": callbackfunc})
 
     def executeConnectionStateCallbacks(self):
-        """Executes callbacks when connection state has changed"""
+        """Executes callbacks when connection state has changed."""
         for callback in self._cs_callbacks:
             callbackfunc = callback["func"]
             try:
@@ -553,7 +553,7 @@ class Manager:
                 _LOGGER.exception("executeConnectionStateCallbacks - failed ")
 
     def getMetricsList(self):
-        """Get the list of connection state metrics"""
+        """Get the list of connection state metrics."""
         metrics = self.api.metrics.getMetricList()
         # TODO these are at the individual S30 level, when we have a device object we should move this there
         systems = self.api.system_list
@@ -569,7 +569,7 @@ class Manager:
         return metrics
 
     async def s30_initialize(self):
-        """Initialized the connection to the S30"""
+        """Initialized the connection to the S30."""
         self.updateState(DS_CONNECTING)
         await self.connect_subscribe()
         await self.configuration_initialization()
@@ -590,7 +590,7 @@ class Manager:
         self.updateState(DS_CONNECTED)
 
     async def unique_id_updates(self):
-        """Update Unique Ids for affected S40 systems, where the prefix of 123_ was being used"""
+        """Update Unique Ids for affected S40 systems, where the prefix of 123_ was being used."""
         _LOGGER.info("unique_id_updates - checking for affected systems")
         if not self.api.isLANConnection or len(self.api.system_list) != 1:
             return
@@ -668,7 +668,7 @@ class Manager:
             dev_reg.async_update_device(k, new_identifiers={(LENNOX_DOMAIN, v)})
 
     async def create_devices(self):
-        """Creates devices for the discoved lennox equipment"""
+        """Creates devices for the discoved lennox equipment."""
         for system in self.api.system_list:
             equip_device_map: dict[int, Device] = self.system_equip_device_map.get(system.sysId)
             if equip_device_map is None:
@@ -721,14 +721,14 @@ class Manager:
                     self._register_ble_device(system, ble_device)
 
     def _register_ble_device(self, system: lennox_system, ble_device: LennoxBle) -> None:
-        """Registers a BLE device with HASS"""
+        """Registers a BLE device with HASS."""
         s30: S30ControllerDevice = self._system_controller_devices[system.sysId]
         ble: S40BleDevice = S40BleDevice(self._hass, self.config_entry, system, ble_device, s30)
         ble.register_device()
         self._registered_ble_devices.add((system.sysId, ble_device.ble_id))
 
     def _ble_devices_updated(self, system: lennox_system) -> None:
-        """Called after config initialization or by the API when BLE devices are discovered; registers new devices and signals the platforms"""
+        """Called after config initialization or by the API when BLE devices are discovered; registers new devices and signals the platforms."""
         for ble_device in system.ble_devices.values():
             if (system.sysId, ble_device.ble_id) not in self._registered_ble_devices and helper_ble_device_ready(ble_device):
                 _LOGGER.debug(
@@ -743,7 +743,7 @@ class Manager:
         async_dispatcher_send(self._hass, SIGNAL_BLE_DEVICES_UPDATED.format(self.config_entry.entry_id), system)
 
     async def initialize_retry_task(self):
-        """Retries the connection on failure"""
+        """Retries the connection on failure."""
         while True:
             self.updateState(DS_RETRY_WAIT)
             await asyncio.sleep(RETRY_INTERVAL_SECONDS)
@@ -781,7 +781,7 @@ class Manager:
                     )
 
     async def configuration_initialization(self) -> None:
-        """Waits for the configuration to arrive"""
+        """Waits for the configuration to arrive."""
         # Wait for zones to appear on each system
         systemsWithZones = 0
         loops: int = 0
@@ -836,18 +836,18 @@ class Manager:
             )
 
     async def connect(self):
-        """Connect to the cloud or local"""
+        """Connect to the cloud or local."""
         await self.api.serverConnect()
 
     async def connect_subscribe(self):
-        """Establishes the subscription"""
+        """Establishes the subscription."""
         await self.api.serverConnect()
 
         for lsystem in self.api.system_list:
             await self.api.subscribe(lsystem)
 
     async def reinitialize_task(self) -> None:
-        """Reinitializes the connection"""
+        """Reinitializes the connection."""
         while True:
             try:
                 self.updateState(DS_CONNECTING)
@@ -868,7 +868,7 @@ class Manager:
         self._retrieve_task = asyncio.create_task(self.messagePump_task())
 
     async def event_wait_mp_wakeup(self, timeout: float) -> bool:
-        """Wakes up the message pump"""
+        """Wakes up the message pump."""
         # suppress TimeoutError because we'll return False in case of timeout
         try:
             await asyncio.wait_for(self.mp_wakeup_event.wait(), timeout)
@@ -877,7 +877,7 @@ class Manager:
         return self.mp_wakeup_event.is_set()
 
     async def update_cloud_presence(self):
-        """Updates the cloud presense"""
+        """Updates the cloud presense."""
         if self.last_cloud_presence_poll is None:
             self.last_cloud_presence_poll = time.time()
             return
@@ -936,11 +936,11 @@ class Manager:
                 )
 
     def get_reinitialize(self):
-        """Determine if object is reinitializing"""
+        """Determine if object is reinitializing."""
         return self._reinitialize
 
     async def messagePump_task(self) -> None:
-        """Read and process incoming messages"""
+        """Read and process incoming messages."""
         await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False
         self._err_cnt = 0
@@ -994,7 +994,7 @@ class Manager:
             )
 
     async def messagePump(self) -> bool:
-        """Read and process a message"""
+        """Read and process a message."""
         bErr = False
         received = False
         try:
@@ -1047,13 +1047,13 @@ class Manager:
         return received
 
     def parameter_safety_on(self, sysId: str) -> bool:
-        """Turn parameter safety on"""
+        """Turn parameter safety on."""
         return self.system_parameter_safety_on.get(sysId, False)
 
     def parameter_safety_turn_on(self, sysId: str) -> None:
-        """Turn parameter safety on"""
+        """Turn parameter safety on."""
         self.system_parameter_safety_on[sysId] = True
 
     def parameter_safety_turn_off(self, sysId: str) -> None:
-        """Turns parameter safety off"""
+        """Turns parameter safety off."""
         self.system_parameter_safety_on[sysId] = False

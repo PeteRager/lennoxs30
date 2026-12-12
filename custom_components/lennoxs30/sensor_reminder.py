@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 maintenance reminder sensors"""
+"""Support for Lennoxs30 maintenance reminder sensors."""
 
 # pylint: disable=line-too-long
 # pylint: disable=invalid-name
@@ -47,7 +47,7 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
-        """Callback to execute on data change"""
+        """Callback to execute on data change."""
         _LOGGER.debug("update_callback S30ReminderSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 

@@ -61,7 +61,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the number entities"""
+    """Set up the number entities."""
     _LOGGER.debug("number:async_setup_platform enter")
     number_list = []
     manager: Manager = hass.data[DOMAIN][entry.unique_id][MANAGER]
@@ -129,7 +129,7 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Called when state has changed"""
+        """Called when state has changed."""
         _LOGGER.debug("update_callback DiagnosticLevelNumber myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -217,7 +217,7 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Called when state has changed"""
+        """Called when state has changed."""
         _LOGGER.debug("update_callback DehumidificationOverCooling myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -303,7 +303,7 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Called when state has changed"""
+        """Called when state has changed."""
         _LOGGER.debug("update_callback CirculateTime myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -372,7 +372,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Called when state has changed"""
+        """Called when state has changed."""
         _LOGGER.debug("update_callback TimedVentilationNumber myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -491,7 +491,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         await super().async_added_to_hass()
 
     def update_callback(self, pid: str):
-        """Called when state has changed"""
+        """Called when state has changed."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "update_callback EquipmentParameterNumber myname [%s] [%s] [%s]",
@@ -577,7 +577,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         return helper_get_parameter_extra_attributes(self.equipment, self.parameter)
 
     async def async_set_zonetest_parameter(self, value: float, enabled: bool):
-        """Async function for setting zone test parameters"""
+        """Async function for setting zone test parameters."""
         _LOGGER.info(
             "EquipmentParameterNumber::async_set_zonetest_parameter [%s] set value to [%f] enabled [%s] equipment_id [%d] pid [%s]",
             self._myname,
