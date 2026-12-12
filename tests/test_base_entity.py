@@ -111,32 +111,32 @@ async def test_s30_base_entity_subscription(hass, manager: Manager, caplog):
     await c.async_added_to_hass()
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_RETRY_WAIT)
+        manager.update_state(DS_RETRY_WAIT)
         assert update_callback.call_count == 1
         assert c.available == False
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 1
         assert c.available == True
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 0
         assert c.available == True
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_LOGIN_FAILED)
+        manager.update_state(DS_LOGIN_FAILED)
         assert update_callback.call_count == 1
         assert c.available == False
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_LOGIN_FAILED)
+        manager.update_state(DS_LOGIN_FAILED)
         assert update_callback.call_count == 0
         assert c.available == False
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 1
         assert c.available == True
         system.attr_updater({"status": "online"}, "status", "cloud_status")

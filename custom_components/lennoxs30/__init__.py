@@ -372,7 +372,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  #
         await manager.s30_initialize()
     except S30Exception as err:
         if err.error_code == EC_LOGIN:
-            manager.updateState(DS_LOGIN_FAILED)
+            manager.update_state(DS_LOGIN_FAILED)
             msg = f"Lennox30 unable to login host [{host_name}] - please check credentials and restart Home Assistant"
             raise HomeAssistantError(msg) from err
         if err.error_code == EC_CONFIG_TIMEOUT:
@@ -511,7 +511,7 @@ class Manager:
         await self.api.shutdown()
         _LOGGER.debug("async_shutdown complete [%s]", self._ip_address)
 
-    def updateState(self, state: int) -> None:  # noqa: N802
+    def update_state(self, state: int) -> None:
         """Update the connection state."""
         if state == DS_CONNECTED and self.connected is False:
             self.connected = True
@@ -561,7 +561,7 @@ class Manager:
 
     async def s30_initialize(self) -> None:
         """Initialize the connection to the S30."""
-        self.updateState(DS_CONNECTING)
+        self.update_state(DS_CONNECTING)
         await self.connect_subscribe()
         await self.configuration_initialization()
         if len(g_unique_id_update) != 0:
@@ -578,7 +578,7 @@ class Manager:
             for system in self.api.system_list:
                 system.registerOnUpdateCallback(partial(self._ble_devices_updated, system), ["ble_devices"])
                 self._ble_devices_updated(system)
-        self.updateState(DS_CONNECTED)
+        self.update_state(DS_CONNECTED)
 
     async def unique_id_updates(self) -> None:
         """Update Unique Ids for affected S40 systems, where the prefix of 123_ was being used."""
@@ -742,14 +742,14 @@ class Manager:
     async def initialize_retry_task(self) -> None:
         """Retries the connection on failure."""
         while True:
-            self.updateState(DS_RETRY_WAIT)
+            self.update_state(DS_RETRY_WAIT)
             await asyncio.sleep(RETRY_INTERVAL_SECONDS)
-            self.updateState(DS_CONNECTING)
+            self.update_state(DS_CONNECTING)
             try:
                 await self.s30_initialize()
             except S30Exception as e:
                 if e.error_code == EC_LOGIN:
-                    self.updateState(DS_LOGIN_FAILED)
+                    self.update_state(DS_LOGIN_FAILED)
                     _LOGGER.exception(
                         "initialize_retry_task host [%s]",
                         self._ip_address,
@@ -771,7 +771,7 @@ class Manager:
                         self._ip_address,
                     )
             else:
-                self.updateState(DS_CONNECTED)
+                self.update_state(DS_CONNECTED)
                 return
 
     async def configuration_initialization(self) -> None:
@@ -844,17 +844,17 @@ class Manager:
         """Reinitializes the connection."""
         while True:
             try:
-                self.updateState(DS_CONNECTING)
+                self.update_state(DS_CONNECTING)
                 _LOGGER.debug("reinitialize_task host [%s] - trying reconnect", self._ip_address)
                 await self.connect_subscribe()
-                self.updateState(DS_CONNECTED)
+                self.update_state(DS_CONNECTED)
                 break
             except S30Exception as e:
                 _LOGGER.exception("reinitialize_task host [%s]", self._ip_address)
                 if e.error_code == EC_LOGIN:
                     msg = f"Lennox30 unable to login host [{self._ip_address}]  - please check credentials and restart Home Assistant"
                     raise HomeAssistantError(msg) from e
-            self.updateState(DS_RETRY_WAIT)
+            self.update_state(DS_RETRY_WAIT)
             await asyncio.sleep(RETRY_INTERVAL_SECONDS)
 
         _LOGGER.debug("reinitialize_task host [%s] - reconnect successful", self._ip_address)
@@ -971,7 +971,7 @@ class Manager:
             _LOGGER.debug("messagePump_task host [%s] is exiting to shutdown", self._ip_address)
             return
         if self.get_reinitialize():
-            self.updateState(DS_DISCONNECTED)
+            self.update_state(DS_DISCONNECTED)
             self._retry_task = asyncio.create_task(self.reinitialize_task())
             _LOGGER.debug(
                 "messagePump_task host [%s] is exiting - to enter retries",
@@ -991,7 +991,7 @@ class Manager:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("messagePump host [%s] running", self._ip_address)
             received = await self.api.messagePump()
-            self.updateState(DS_CONNECTED)
+            self.update_state(DS_CONNECTED)
         except S30Exception as e:
             self._err_cnt += 1
             # This should mean we have been logged out and need to start the login process

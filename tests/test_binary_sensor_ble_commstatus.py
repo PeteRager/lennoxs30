@@ -83,10 +83,10 @@ async def test_binary_sensor_ble_commstatus_subscription(hass, manager_system_04
         assert sensor.available is True
 
     with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_RETRY_WAIT)
+        manager.update_state(DS_RETRY_WAIT)
         assert update_callback.call_count == 1
         assert sensor.available is False
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 2
         assert sensor.available is True
 
