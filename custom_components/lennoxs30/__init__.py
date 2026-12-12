@@ -10,7 +10,9 @@ import logging
 import re
 import time
 from asyncio.locks import Event
+from collections.abc import Callable
 from functools import partial
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
@@ -30,7 +32,6 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.entity import StateInfo
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from lennoxs30api import (
@@ -153,7 +154,7 @@ CONFIG_SCHEMA = vol.Schema(
 _LOGGER = logging.getLogger(__name__)
 
 
-async def async_setup(hass: HomeAssistant, config: ConfigType):
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Import config as config entry."""
     hass.data[DOMAIN] = {}
     if config.get(DOMAIN) is None:
@@ -183,10 +184,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType):
 
         conf_scan_interval = config.get(DOMAIN).get(CONF_SCAN_INTERVAL)
         if conf_scan_interval is None:
-            if cloud_connection:
-                conf_scan_interval = DEFAULT_POLL_INTERVAL
-            else:
-                conf_scan_interval = DEFAULT_LOCAL_POLL_INTERVAL
+            conf_scan_interval = DEFAULT_POLL_INTERVAL if cloud_connection else DEFAULT_LOCAL_POLL_INTERVAL
 
         migration_data = {
             CONF_SCAN_INTERVAL: conf_scan_interval,
@@ -219,7 +217,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType):
     return True
 
 
-def create_migration_task(hass, migration_data):
+def create_migration_task(hass: HomeAssistant, migration_data: dict[str, Any]) -> None:
     """Migrates configuration from YAML to a config_entry."""
     hass.async_create_task(
         hass.config_entries.flow.async_init(
@@ -252,7 +250,7 @@ def _upgrade_config(config: dict, current_version: int) -> int:
     return current_version
 
 
-async def async_migrate_entry(hass, config_entry: ConfigEntry):
+async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
     """Upgrades configuration from old to new version."""
     _LOGGER.info("Upgrading configuration for [%s] from version [%d]", config_entry.title, config_entry.version)
     new = {**config_entry.data}
@@ -274,8 +272,8 @@ async def async_migrate_entry(hass, config_entry: ConfigEntry):
 _FIRST_ENTRY_TITLE: str = None
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Setup a config entry."""
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  # noqa: PLR0915
+    """Set up config entry."""
     _LOGGER.debug(
         "async_setup_entry UniqueID [%s] Data [%s]",
         entry.unique_id,
@@ -283,7 +281,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # Determine if this is the first entry that gets S30.State.
-    global _FIRST_ENTRY_TITLE
+    global _FIRST_ENTRY_TITLE  # noqa: PLW0603
     index: int = 1
     if _FIRST_ENTRY_TITLE is None:
         _FIRST_ENTRY_TITLE = entry.title
@@ -332,7 +330,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         conf_message_debug_file = None
 
     _LOGGER.debug(
-        "async_setup starting scan_interval [%s] fast_scan_interval[%s] app_id [%s] config_init_wait_time [%s] create_sensors [%s] create_inverter_power [%s] create_diagnostic_sensors [%s] timeout [%s]",
+        "async_setup starting scan_interval [%s] fast_scan_interval[%s] app_id [%s]"
+        " config_init_wait_time [%s] create_sensors [%s] create_inverter_power [%s] create_diagnostic_sensors [%s] timeout [%s]",
         poll_interval,
         fast_poll_interval,
         app_id,
@@ -377,15 +376,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except S30Exception as err:
         if err.error_code == EC_LOGIN:
             manager.updateState(DS_LOGIN_FAILED)
-            raise HomeAssistantError(
-                f"Lennox30 unable to login host [{host_name}] - please check credentials and restart Home Assistant"
-            ) from err
+            msg = f"Lennox30 unable to login host [{host_name}] - please check credentials and restart Home Assistant"
+            raise HomeAssistantError(msg) from err
         if err.error_code == EC_CONFIG_TIMEOUT:
             _LOGGER.warning("async_setup: %s", err.message)
             _LOGGER.info("connection will be retried in 1 minute")
             asyncio.create_task(manager.initialize_retry_task())
         else:
-            _LOGGER.error("async_setup unexpected error %s", err.message)
+            _LOGGER.exception("async_setup unexpected error %s", err.message)
             _LOGGER.info("connection will be retried in 1 minute")
             asyncio.create_task(manager.initialize_retry_task())
     _LOGGER.debug("async_setup complete host [%s]", host_name)
@@ -402,7 +400,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await manager.async_shutdown(None)
         except S30Exception as err:
-            _LOGGER.error(
+            _LOGGER.exception(
                 "async_unload_entry entry [%s] error [%s]",
                 entry.unique_id,
                 err.as_string(),
@@ -417,7 +415,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 class Manager:
     """Manages the connection to cloud or local via API."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         hass: HomeAssistant,
         config: ConfigEntry,
@@ -437,10 +435,11 @@ class Manager:
         index: int = 0,
         pii_message_logs: bool = False,
         message_debug_logging: bool = True,
-        message_logging_file: str = None,
+        message_logging_file: str | None = None,
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
-    ):
+    ) -> None:
+        """Initialize the manager."""
         self.system_parameter_safety_on = {}
         self.config_entry: ConfigEntry = config
         self._reinitialize: bool = False
@@ -482,13 +481,13 @@ class Manager:
         if self._hass.config.units is US_CUSTOMARY_SYSTEM:
             _LOGGER.info(
                 "Manager::init setting units to english - HASS Units [%s]",
-                self._hass.config.units._name,
+                self._hass.config.units._name,  # noqa: SLF001
             )
             self.is_metric = False
         else:
             _LOGGER.info(
                 "Manager::init setting units to metric - HASS Units [%s]",
-                self._hass.config.units._name,
+                self._hass.config.units._name,  # noqa: SLF001
             )
             self.is_metric = True
         self.connected = False
@@ -509,8 +508,8 @@ class Manager:
                 self.connection_state = "lennoxs30.conn_" + re.sub("[^A-Za-z0-9]", "_", self._ip_address)
             self.connection_state = re.sub("_+", "_", self.connection_state)
 
-    async def async_shutdown(self, event: Event) -> None:
-        """Called when hass shutsdown."""
+    async def async_shutdown(self, _: Event) -> None:
+        """Shutdown integration."""
         _LOGGER.debug("async_shutdown started host [%s]", self._ip_address)
         self._shutdown = True
         if self._retrieve_task is not None:
@@ -519,8 +518,8 @@ class Manager:
         await self.api.shutdown()
         _LOGGER.debug("async_shutdown complete [%s]", self._ip_address)
 
-    def updateState(self, state: int) -> None:
-        """Updates the connection state."""
+    def updateState(self, state: int) -> None:  # noqa: N802
+        """Update the connection state."""
         if state == DS_CONNECTED and self.connected is False:
             self.connected = True
             self.executeConnectionStateCallbacks()
@@ -538,12 +537,12 @@ class Manager:
             self.connection_state, state, self.getMetricsList(), force_update=True, state_info=UNTRACKED_STATE_ATTRIBUTES
         )
 
-    def registerConnectionStateCallback(self, callbackfunc):
+    def registerConnectionStateCallback(self, callbackfunc: Callable[[bool], None]) -> None:  # noqa: N802
         """Register a callback when the connection state changes."""
         self._cs_callbacks.append({"func": callbackfunc})
 
-    def executeConnectionStateCallbacks(self):
-        """Executes callbacks when connection state has changed."""
+    def executeConnectionStateCallbacks(self) -> None:  # noqa: N802
+        """Execute callbacks when connection state has changed."""
         for callback in self._cs_callbacks:
             callbackfunc = callback["func"]
             try:
@@ -552,10 +551,9 @@ class Manager:
                 # Log and eat this exception so we can process other callbacks
                 _LOGGER.exception("executeConnectionStateCallbacks - failed ")
 
-    def getMetricsList(self):
+    def getMetricsList(self) -> dict[str, Any]:  # noqa: N802
         """Get the list of connection state metrics."""
         metrics = self.api.metrics.getMetricList()
-        # TODO these are at the individual S30 level, when we have a device object we should move this there
         systems = self.api.system_list
         if len(systems) > 0:
             system: lennox_system = self.api.system_list[0]
@@ -568,8 +566,8 @@ class Manager:
                 metrics["sibling_ip"] = {sibling.sibling_ipAddress for sibling in system.siblings}
         return metrics
 
-    async def s30_initialize(self):
-        """Initialized the connection to the S30."""
+    async def s30_initialize(self) -> None:
+        """Initialize the connection to the S30."""
         self.updateState(DS_CONNECTING)
         await self.connect_subscribe()
         await self.configuration_initialization()
@@ -589,7 +587,7 @@ class Manager:
                 self._ble_devices_updated(system)
         self.updateState(DS_CONNECTED)
 
-    async def unique_id_updates(self):
+    async def unique_id_updates(self) -> None:
         """Update Unique Ids for affected S40 systems, where the prefix of 123_ was being used."""
         _LOGGER.info("unique_id_updates - checking for affected systems")
         if not self.api.isLANConnection or len(self.api.system_list) != 1:
@@ -601,42 +599,43 @@ class Manager:
         _LOGGER.info("Updating unique ids for connection [%s]", self.api.ip)
         try:
             await self._update_entity_unique_ids(system)
-        except Exception as e:
+        except Exception:
             _LOGGER.exception(
-                "Failed to update entity unique_ids connection [%s] [%s]",
+                "Failed to update entity unique_ids connection [%s]",
                 self.api.ip,
-                e,
             )
         try:
             await self._update_device_unique_ids(system)
-        except Exception as e:
+        except Exception:
             _LOGGER.exception(
-                "Failed to update device unique_ids connection [%s] [%s]",
+                "Failed to update device unique_ids connection [%s]",
                 self.api.ip,
-                e,
             )
 
-    async def _update_entity_unique_ids(self, system: lennox_system):
+    async def _update_entity_unique_ids(self, system: lennox_system) -> None:
         _LOGGER.info("Updating entity unique ids for connection [%s]", self.api.ip)
         ent_reg = er.async_get(self._hass)
         entity_update_list: dict[str, str] = {}
         for regentry in ent_reg.entities.values():
-            if regentry.config_entry_id == self.config_entry.entry_id and regentry.platform == LENNOX_DOMAIN:
-                if regentry.unique_id.startswith("123_"):
-                    suffix = regentry.unique_id.removeprefix("123_")
-                    new_unique_id = f"{system.unique_id}_{suffix}".replace("-", "")
-                    entity_update_list[regentry.entity_id] = new_unique_id
-                    _LOGGER.info(
-                        "Updating entity [%s] unique id [%s] new unique id [%s]",
-                        regentry.entity_id,
-                        regentry.unique_id,
-                        new_unique_id,
-                    )
+            if (
+                regentry.config_entry_id == self.config_entry.entry_id
+                and regentry.platform == LENNOX_DOMAIN
+                and regentry.unique_id.startswith("123_")
+            ):
+                suffix = regentry.unique_id.removeprefix("123_")
+                new_unique_id = f"{system.unique_id}_{suffix}".replace("-", "")
+                entity_update_list[regentry.entity_id] = new_unique_id
+                _LOGGER.info(
+                    "Updating entity [%s] unique id [%s] new unique id [%s]",
+                    regentry.entity_id,
+                    regentry.unique_id,
+                    new_unique_id,
+                )
         for k, v in entity_update_list.items():
             _LOGGER.info("Committing new entity unique ids for connection [%s] [%s] [%s]", self.api.ip, k, v)
             ent_reg.async_update_entity(k, new_unique_id=v)
 
-    async def _update_device_unique_ids(self, system: lennox_system):
+    async def _update_device_unique_ids(self, system: lennox_system) -> None:
         dev_reg = dr.async_get(self._hass)
         device_update_list: dict[str, str] = {}
         for regentry in dev_reg.devices.values():
@@ -667,8 +666,8 @@ class Manager:
             _LOGGER.info("Committing new device unique ids for connection [%s] [%s] [%s]", self.api.ip, k, v)
             dev_reg.async_update_device(k, new_identifiers={(LENNOX_DOMAIN, v)})
 
-    async def create_devices(self):
-        """Creates devices for the discoved lennox equipment."""
+    async def create_devices(self) -> None:  # noqa: C901, PLR0912
+        """Create devices for the discoved lennox equipment."""
         for system in self.api.system_list:
             equip_device_map: dict[int, Device] = self.system_equip_device_map.get(system.sysId)
             if equip_device_map is None:
@@ -707,7 +706,8 @@ class Manager:
                     if zone.name is None or str(zone.name).strip() == "":
                         fallback_name = helper_create_zone_entity_name(system, zone)
                         _LOGGER.warning(
-                            "create_devices active zone missing name host [%s] sysId [%s] zone_id [%s] using fallback [%s]; this usually indicates incomplete zone config message delivery",
+                            "create_devices active zone missing name host [%s] sysId [%s] "
+                            "zone_id [%s] using fallback [%s]; this usually indicates incomplete zone config message delivery",
                             self._ip_address,
                             system.sysId,
                             zone.id,
@@ -721,14 +721,14 @@ class Manager:
                     self._register_ble_device(system, ble_device)
 
     def _register_ble_device(self, system: lennox_system, ble_device: LennoxBle) -> None:
-        """Registers a BLE device with HASS."""
+        """Register a BLE device with HASS."""
         s30: S30ControllerDevice = self._system_controller_devices[system.sysId]
         ble: S40BleDevice = S40BleDevice(self._hass, self.config_entry, system, ble_device, s30)
         ble.register_device()
         self._registered_ble_devices.add((system.sysId, ble_device.ble_id))
 
     def _ble_devices_updated(self, system: lennox_system) -> None:
-        """Called after config initialization or by the API when BLE devices are discovered; registers new devices and signals the platforms."""
+        """Discover and register BLE devices config initialization or by the API when BLE devices are discovered."""
         for ble_device in system.ble_devices.values():
             if (system.sysId, ble_device.ble_id) not in self._registered_ble_devices and helper_ble_device_ready(ble_device):
                 _LOGGER.debug(
@@ -742,7 +742,7 @@ class Manager:
                 self._register_ble_device(system, ble_device)
         async_dispatcher_send(self._hass, SIGNAL_BLE_DEVICES_UPDATED.format(self.config_entry.entry_id), system)
 
-    async def initialize_retry_task(self):
+    async def initialize_retry_task(self) -> None:
         """Retries the connection on failure."""
         while True:
             self.updateState(DS_RETRY_WAIT)
@@ -755,12 +755,10 @@ class Manager:
 
             except S30Exception as e:
                 if e.error_code == EC_LOGIN:
-                    # TODO: encapsulate in manager class
                     self.updateState(DS_LOGIN_FAILED)
-                    _LOGGER.error(
-                        "initialize_retry_task host [%s] %s",
+                    _LOGGER.exception(
+                        "initialize_retry_task host [%s]",
                         self._ip_address,
-                        e.as_string(),
                     )
                     return
                 if e.error_code == EC_CONFIG_TIMEOUT:
@@ -770,10 +768,9 @@ class Manager:
                         self._ip_address,
                     )
                 else:
-                    _LOGGER.error(
-                        "async_setup host [%s] unexpected error %s",
+                    _LOGGER.exception(
+                        "async_setup host [%s] unexpected",
                         self._ip_address,
-                        e.as_string(),
                     )
                     _LOGGER.info(
                         "async setup host [%s] will be retried in 1 minute",
@@ -781,66 +778,66 @@ class Manager:
                     )
 
     async def configuration_initialization(self) -> None:
-        """Waits for the configuration to arrive."""
+        """Wait for the configuration to arrive."""
         # Wait for zones to appear on each system
-        systemsWithZones = 0
+        systems_with_zones = 0
         loops: int = 0
-        numOfSystems = len(self.api.system_list)
+        num_systems = len(self.api.system_list)
         # To speed startup, we only want to sleep when a message was not received.
         got_message: bool = True
         offline_error_logged = {}
-        while systemsWithZones < numOfSystems and loops < self._conf_init_wait_time:
+        while systems_with_zones < num_systems and loops < self._conf_init_wait_time:
             _LOGGER.debug(
                 "configuration_initialization waiting for zone config to arrive host [%s]  numSystems [%d] systemsWithZones [%d]",
                 self._ip_address,
-                numOfSystems,
-                systemsWithZones,
+                num_systems,
+                systems_with_zones,
             )
             # Only take a breather if we did not get a message.
             if got_message is False:
                 await asyncio.sleep(1.0)
-            systemsWithZones = 0
+            systems_with_zones = 0
             got_message = await self.messagePump()
             for lsystem in self.api.system_list:
-                if lsystem.cloud_status == "offline":
-                    if offline_error_logged.get(lsystem.sysId) is None:
-                        _LOGGER.error(
-                            "The Lennox System with id [%s] is not connected to the Lennox Cloud.  Cloud Status [%s].  Please check your thermostats internet connection and retry.",
-                            lsystem.sysId,
-                            lsystem.cloud_status,
-                        )
-                        offline_error_logged[lsystem.sysId] = True
+                if lsystem.cloud_status == "offline" and offline_error_logged.get(lsystem.sysId) is None:
+                    _LOGGER.error(
+                        "The Lennox System with id [%s] is not connected to the Lennox Cloud."
+                        " Cloud Status [%s].  Please check your thermostats internet connection and retry.",
+                        lsystem.sysId,
+                        lsystem.cloud_status,
+                    )
+                    offline_error_logged[lsystem.sysId] = True
                 # Issue #33 - system configuration isn't complete until we've received the name from Lennox.
                 if lsystem.config_complete() is False:
                     continue
-                numZones = len(lsystem.zone_list)
-                numActiveZones = sum(1 for z in lsystem.zone_list if z.is_zone_active())
-                numZoneNames = sum(1 for z in lsystem.zone_list if z.is_zone_active() and z.name is not None and str(z.name).strip() != "")
+                num_zones = len(lsystem.zone_list)
+                num_active_zones = sum(1 for z in lsystem.zone_list if z.is_zone_active())
+                num_zone_names = sum(
+                    1 for z in lsystem.zone_list if z.is_zone_active() and z.name is not None and str(z.name).strip() != ""
+                )
                 _LOGGER.debug(
                     "configuration_initialization host [%s] wait for zones system [%s] numZone [%d] activeZones [%d] namedZones [%d]",
                     self._ip_address,
                     lsystem.sysId,
-                    numZones,
-                    numActiveZones,
-                    numZoneNames,
+                    num_zones,
+                    num_active_zones,
+                    num_zone_names,
                 )
-                if numActiveZones > 0 and numZoneNames == numActiveZones:
-                    systemsWithZones += 1
+                if num_active_zones > 0 and num_zone_names == num_active_zones:
+                    systems_with_zones += 1
             if got_message is False:
                 loops += 1
-        if systemsWithZones < numOfSystems:
-            raise S30Exception(
-                "Timeout waiting for configuration data from Lennox - this sometimes happens, the connection will be automatically retried.  Consult the readme for more details",
-                EC_CONFIG_TIMEOUT,
-                1,
-            )
+        if systems_with_zones < num_systems:
+            msg = "Timeout waiting for configuration data from Lennox - this sometimes happens,"
+            " the connection will be automatically retried.  Consult the readme for more details"
+            raise S30Exception(msg, EC_CONFIG_TIMEOUT, 1)
 
-    async def connect(self):
+    async def connect(self) -> None:
         """Connect to the cloud or local."""
         await self.api.serverConnect()
 
-    async def connect_subscribe(self):
-        """Establishes the subscription."""
+    async def connect_subscribe(self) -> None:
+        """Establish the subscription."""
         await self.api.serverConnect()
 
         for lsystem in self.api.system_list:
@@ -856,11 +853,10 @@ class Manager:
                 self.updateState(DS_CONNECTED)
                 break
             except S30Exception as e:
-                _LOGGER.error("reinitialize_task host [%s] %s", self._ip_address, e.as_string())
+                _LOGGER.exception("reinitialize_task host [%s]", self._ip_address)
                 if e.error_code == EC_LOGIN:
-                    raise HomeAssistantError(
-                        f"Lennox30 unable to login host [{self._ip_address}]  - please check credentials and restart Home Assistant"
-                    ) from e
+                    msg = f"Lennox30 unable to login host [{self._ip_address}]  - please check credentials and restart Home Assistant"
+                    raise HomeAssistantError(msg) from e
             self.updateState(DS_RETRY_WAIT)
             await asyncio.sleep(RETRY_INTERVAL_SECONDS)
 
@@ -876,8 +872,8 @@ class Manager:
             return False
         return self.mp_wakeup_event.is_set()
 
-    async def update_cloud_presence(self):
-        """Updates the cloud presense."""
+    async def update_cloud_presence(self) -> None:  # noqa: C901
+        """Update the cloud presense."""
         if self.last_cloud_presence_poll is None:
             self.last_cloud_presence_poll = time.time()
             return
@@ -907,39 +903,36 @@ class Manager:
                     )
                     try:
                         await self.api.subscribe(system)
-                    except S30Exception as e:
-                        _LOGGER.error(
-                            "update_cloud_presence resubscribe error sysid [%s] error %s",
+                    except S30Exception:
+                        _LOGGER.exception(
+                            "update_cloud_presence resubscribe error sysid [%s]",
                             system.sysId,
-                            e.as_string(),
                         )
                         self._reinitialize = True
-                    except Exception as e:
+                    except Exception:
                         _LOGGER.exception(
-                            "update_cloud_presence resubscribe error unexpected exception sysid [%s] error {%s}",
+                            "update_cloud_presence resubscribe error unexpected exception sysid [%s]",
                             system.sysId,
-                            e,
                         )
                         self._reinitialize = True
 
             except S30Exception as e:
-                _LOGGER.error(
+                _LOGGER.exception(
                     "update_cloud_presence sysid [%s] error %s",
                     system.sysId,
                     e.as_string(),
                 )
-            except Exception as e:
+            except Exception:
                 _LOGGER.exception(
-                    "update_cloud_presence unexpected exception sysid [%s] error %s",
+                    "update_cloud_presence unexpected exception sysid [%s]",
                     system.sysId,
-                    e,
                 )
 
-    def get_reinitialize(self):
+    def get_reinitialize(self) -> bool:
         """Determine if object is reinitializing."""
         return self._reinitialize
 
-    async def messagePump_task(self) -> None:
+    async def messagePump_task(self) -> None:  # noqa: C901, N802, PLR0912
         """Read and process incoming messages."""
         await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False
@@ -993,9 +986,9 @@ class Manager:
                 self._ip_address,
             )
 
-    async def messagePump(self) -> bool:
+    async def messagePump(self) -> bool:  # noqa: N802
         """Read and process a message."""
-        bErr = False
+        error_occurred = False
         received = False
         try:
             if _LOGGER.isEnabledFor(logging.DEBUG):
@@ -1029,11 +1022,11 @@ class Manager:
                 )
             else:
                 _LOGGER.warning("messagePump error host [%s] %s", self._ip_address, e.as_string())
-            bErr = True
+            error_occurred = True
         except Exception:
             _LOGGER.exception("messagePump unexpected exception host [%s]", self._ip_address)
             self._err_cnt += 1
-            bErr = True
+            error_occurred = True
         # Keep retrying retrive up until we get this number of errors in a row, at which point will try to reconnect
         if self._err_cnt >= MAX_ERRORS:
             _LOGGER.info(
@@ -1042,18 +1035,18 @@ class Manager:
                 self._ip_address,
             )
             self._reinitialize = True
-        if bErr is False:
+        if error_occurred is False:
             self._err_cnt = 0
         return received
 
-    def parameter_safety_on(self, sysId: str) -> bool:
+    def parameter_safety_on(self, sys_id: str) -> bool:
         """Turn parameter safety on."""
-        return self.system_parameter_safety_on.get(sysId, False)
+        return self.system_parameter_safety_on.get(sys_id, False)
 
-    def parameter_safety_turn_on(self, sysId: str) -> None:
+    def parameter_safety_turn_on(self, sys_id: str) -> None:
         """Turn parameter safety on."""
-        self.system_parameter_safety_on[sysId] = True
+        self.system_parameter_safety_on[sys_id] = True
 
-    def parameter_safety_turn_off(self, sysId: str) -> None:
-        """Turns parameter safety off."""
-        self.system_parameter_safety_on[sysId] = False
+    def parameter_safety_turn_off(self, sys_id: str) -> None:
+        """Turn parameter safety off."""
+        self.system_parameter_safety_on[sys_id] = False

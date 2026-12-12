@@ -448,8 +448,8 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
 
                         assert len(caplog.records) == 1
                         assert "reinitialize_task host" in caplog.records[0].message
+                        assert "Network Error" in caplog.text
                         assert manager._ip_address in caplog.records[0].message
-                        assert "Network Error" in caplog.records[0].message
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
@@ -997,7 +997,7 @@ async def test_manager_unique_id_update_errors(manager_us_customary_units: Manag
         assert patch__update_entity_unique_ids.call_count == 1
 
         assert len(caplog.messages) == 1
-        assert "this is the error" in caplog.messages[0]
+        assert "this is the error" in caplog.text
         assert "Failed to update entity unique_ids" in caplog.messages[0]
 
     with (
@@ -1012,7 +1012,7 @@ async def test_manager_unique_id_update_errors(manager_us_customary_units: Manag
         assert patch_update_entity_unique_ids.call_count == 1
 
         assert len(caplog.messages) == 1
-        assert "this is the error" in caplog.messages[0]
+        assert "this is the error" in caplog.text
         assert "Failed to update device unique_ids" in caplog.messages[0]
 
 
