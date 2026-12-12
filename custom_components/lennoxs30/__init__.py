@@ -794,7 +794,7 @@ class Manager:
             if got_message is False:
                 await asyncio.sleep(1.0)
             systems_with_zones = 0
-            got_message = await self.messagePump()
+            got_message = await self.message_pump()
             for lsystem in self.api.system_list:
                 if lsystem.cloud_status == "offline" and offline_error_logged.get(lsystem.sysId) is None:
                     _LOGGER.error(
@@ -942,7 +942,7 @@ class Manager:
             if self._shutdown:
                 break
             try:
-                received = await self.messagePump()
+                received = await self.message_pump()
             except Exception as _:
                 _LOGGER.exception("message_pump_task host [%s] unexpected exception", self._ip_address)
 
@@ -983,7 +983,7 @@ class Manager:
                 self._ip_address,
             )
 
-    async def messagePump(self) -> bool:  # noqa: N802
+    async def message_pump(self) -> bool:  # noqa: N802
         """Read and process a message."""
         error_occurred = False
         received = False

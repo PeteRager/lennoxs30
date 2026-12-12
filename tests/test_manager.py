@@ -46,8 +46,8 @@ async def test_manager_configuration_initialization_cloud_offline(manager: Manag
     system.cloud_status = "offline"
     with caplog.at_level(logging.WARNING):
         caplog.clear()
-        with patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = False
+        with patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = False
             await manager.configuration_initialization()
             assert len(caplog.records) == 1
             assert system.sysId in caplog.messages[0]
@@ -60,8 +60,8 @@ async def test_manager_configuration_initialization_cloud_online(manager: Manage
     system.cloud_status = "online"
     with caplog.at_level(logging.WARNING):
         caplog.clear()
-        with patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = False
+        with patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = False
             await manager.configuration_initialization()
             assert len(caplog.records) == 0
 
@@ -70,8 +70,8 @@ async def test_manager_configuration_initialization_cloud_online(manager: Manage
 async def test_manager_configuration_initialization(manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
-    with caplog.at_level(logging.DEBUG), patch.object(manager, "messagePump") as messagePump:
-        messagePump.return_value = False
+    with caplog.at_level(logging.DEBUG), patch.object(manager, "message_pump") as message_pump:
+        message_pump.return_value = False
         with patch.object(system, "config_complete") as config_complete, patch("asyncio.sleep") as sleep:
             config_complete.side_effect = [False, True]
             caplog.clear()
@@ -89,8 +89,8 @@ async def test_manager_configuration_initialization(manager: Manager, caplog):
             assert "configuration_initialization host" in caplog.records[2].message
             assert system.sysId in caplog.records[2].message
 
-    with caplog.at_level(logging.WARNING), patch.object(manager, "messagePump") as messagePump:
-        messagePump.return_value = False
+    with caplog.at_level(logging.WARNING), patch.object(manager, "message_pump") as message_pump:
+        message_pump.return_value = False
         with patch.object(system, "config_complete") as config_complete, patch("asyncio.sleep") as sleep:
             config_complete.return_value = False
             caplog.clear()
@@ -113,8 +113,8 @@ async def test_manager_configuration_initialization_ignores_none_zone_names(mana
     active_zone.name = None
     manager._conf_init_wait_time = 1
 
-    with patch.object(manager, "messagePump") as messagePump:
-        messagePump.return_value = False
+    with patch.object(manager, "message_pump") as message_pump:
+        message_pump.return_value = False
         with patch.object(system, "config_complete") as config_complete:
             config_complete.return_value = True
             with patch("asyncio.sleep"), pytest.raises(S30Exception) as exc_info:
@@ -476,8 +476,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
     manager = manager_us_customary_units
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = True
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = True
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = False
@@ -489,8 +489,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
-                                    assert messagePump.call_count == 1
-                                    assert len(messagePump.mock_calls[0].args) == 0
+                                    assert message_pump.call_count == 1
+                                    assert len(message_pump.mock_calls[0].args) == 0
 
                                     assert event_wait_mp_wakeup.call_count == 1
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -511,8 +511,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
     manager.api.isLANConnection = False
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = True
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = True
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = False
@@ -524,8 +524,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
-                                    assert messagePump.call_count == 1
-                                    assert len(messagePump.mock_calls[0].args) == 0
+                                    assert message_pump.call_count == 1
+                                    assert len(message_pump.mock_calls[0].args) == 0
 
                                     assert event_wait_mp_wakeup.call_count == 1
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -547,8 +547,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
     manager.api.isLANConnection = True
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = False
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = False
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = False
@@ -560,8 +560,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
-                                    assert messagePump.call_count == 1
-                                    assert len(messagePump.mock_calls[0].args) == 0
+                                    assert message_pump.call_count == 1
+                                    assert len(message_pump.mock_calls[0].args) == 0
 
                                     assert event_wait_mp_wakeup.call_count == 2
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -582,8 +582,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
 
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = False
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = False
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = True
@@ -596,9 +596,9 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     assert sleep.call_count == 1
                                     assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
 
-                                    assert messagePump.call_count == 2
-                                    assert len(messagePump.mock_calls[0].args) == 0
-                                    assert len(messagePump.mock_calls[1].args) == 0
+                                    assert message_pump.call_count == 2
+                                    assert len(message_pump.mock_calls[0].args) == 0
+                                    assert len(message_pump.mock_calls[1].args) == 0
 
                                     assert event_wait_mp_wakeup.call_count == 2
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -620,8 +620,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
 
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.side_effect = S30Exception("Network Error", EC_COMMS_ERROR, 0)
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.side_effect = S30Exception("Network Error", EC_COMMS_ERROR, 0)
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = True
@@ -633,8 +633,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
-                                    assert messagePump.call_count == 1
-                                    assert len(messagePump.mock_calls[0].args) == 0
+                                    assert message_pump.call_count == 1
+                                    assert len(message_pump.mock_calls[0].args) == 0
 
                                     assert event_wait_mp_wakeup.call_count == 2
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -660,8 +660,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
     with caplog.at_level(logging.DEBUG):
         manager._shutdown = True
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = True
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = True
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = False
@@ -673,7 +673,7 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
-                                    assert messagePump.call_count == 0
+                                    assert message_pump.call_count == 0
 
                                     assert event_wait_mp_wakeup.call_count == 1
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -695,8 +695,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
     manager._fast_poll_count = 5
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = False
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = False
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = True
@@ -712,7 +712,7 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     assert sleep.mock_calls[2].args[0] == manager._fast_poll_interval
                                     assert sleep.mock_calls[3].args[0] == manager._fast_poll_interval
 
-                                    assert messagePump.call_count == 6
+                                    assert message_pump.call_count == 6
 
                                     assert event_wait_mp_wakeup.call_count == 3
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -735,8 +735,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "messagePump") as messagePump:
-            messagePump.return_value = True
+        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+            message_pump.return_value = True
             with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
                 with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
                     event_wait_mp_wakeup.return_value = False
@@ -748,8 +748,8 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
                                     await manager.message_pump_task()
                                     assert sleep.call_count == 0
 
-                                    assert messagePump.call_count == 1
-                                    assert len(messagePump.mock_calls[0].args) == 0
+                                    assert message_pump.call_count == 1
+                                    assert len(message_pump.mock_calls[0].args) == 0
 
                                     assert event_wait_mp_wakeup.call_count == 1
                                     assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
@@ -765,19 +765,19 @@ async def test_manager_message_pump_task(manager_us_customary_units: Manager, ca
 
 
 @pytest.mark.asyncio
-async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
+async def test_manager_message_pump(manager_us_customary_units: Manager, caplog):
     manager = manager_us_customary_units
     manager._err_cnt = 1
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch.object(manager.api, "messagePump") as messagePump:
-            messagePump.return_value = True
+        with patch.object(manager.api, "messagePump") as message_pump:
+            message_pump.return_value = True
             with patch.object(manager, "update_state") as update_state:
-                res = await manager.messagePump()
+                res = await manager.message_pump()
                 assert res is True
 
-                assert messagePump.call_count == 1
-                assert len(messagePump.mock_calls[0].args) == 0
+                assert message_pump.call_count == 1
+                assert len(message_pump.mock_calls[0].args) == 0
 
                 assert update_state.call_count == 1
                 assert update_state.mock_calls[0].args[0] == DS_CONNECTED
@@ -793,16 +793,16 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
     manager._err_cnt = 0
     with caplog.at_level(logging.WARNING):
         caplog.clear()
-        with patch.object(manager.api, "messagePump") as messagePump:
-            messagePump.side_effect = S30Exception("Unauthorized", EC_UNAUTHORIZED, 0)
+        with patch.object(manager.api, "messagePump") as message_pump:
+            message_pump.side_effect = S30Exception("Unauthorized", EC_UNAUTHORIZED, 0)
             with patch.object(manager, "update_state") as update_state:
-                res = await manager.messagePump()
+                res = await manager.message_pump()
                 assert res is False
                 assert manager._err_cnt == 1
                 assert manager._reinitialize is True
 
-                assert messagePump.call_count == 1
-                assert len(messagePump.mock_calls[0].args) == 0
+                assert message_pump.call_count == 1
+                assert len(message_pump.mock_calls[0].args) == 0
 
                 assert update_state.call_count == 0
 
@@ -815,15 +815,15 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
     manager._err_cnt = 0
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch.object(manager.api, "messagePump") as messagePump:
-            messagePump.side_effect = S30Exception("Http Error", EC_HTTP_ERR, 0)
+        with patch.object(manager.api, "messagePump") as message_pump:
+            message_pump.side_effect = S30Exception("Http Error", EC_HTTP_ERR, 0)
             with patch.object(manager, "update_state") as update_state:
-                res = await manager.messagePump()
+                res = await manager.message_pump()
                 assert res is False
                 assert manager._err_cnt == 1
                 assert manager._reinitialize is False
 
-                assert messagePump.call_count == 1
+                assert message_pump.call_count == 1
                 assert update_state.call_count == 0
 
                 assert len(caplog.records) == 2
@@ -838,7 +838,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = S30Exception("Network Error", EC_COMMS_ERROR, 0)
             with patch.object(manager, "update_state") as update_state:
-                res = await manager.messagePump()
+                res = await manager.message_pump()
                 assert res is False
                 assert manager._err_cnt == 1
                 assert manager._reinitialize is False
@@ -858,7 +858,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = S30Exception("Http Error", EC_HTTP_ERR, 0)
             with patch.object(manager, "update_state") as update_state:
-                res = await manager.messagePump()
+                res = await manager.message_pump()
                 assert res is False
                 assert manager._err_cnt == 3
                 assert manager._reinitialize is True
@@ -881,7 +881,7 @@ async def test_manager_messagePump(manager_us_customary_units: Manager, caplog):
         with patch.object(manager.api, "messagePump") as messagePump:
             messagePump.side_effect = ValueError("Value Error")
             with patch.object(manager, "update_state") as update_state:
-                res = await manager.messagePump()
+                res = await manager.message_pump()
                 assert res is False
                 assert manager._err_cnt == 1
                 assert manager._reinitialize is False
@@ -908,12 +908,12 @@ async def test_manager_async_shutdown_s30_initialize(manager_us_customary_units:
     manager = manager_us_customary_units
     manager._climate_entities_initialized = True
     with (
-        patch.object(manager, "messagePump") as messagePump,
+        patch.object(manager, "message_pump") as message_pump,
         patch.object(manager, "connect_subscribe"),
         patch.object(manager, "configuration_initialization"),
         patch.object(manager.api, "shutdown"),
     ):
-        messagePump.return_value = False
+        message_pump.return_value = False
 
         await manager.s30_initialize()
         ex: asyncio.TimeoutError = None
@@ -935,11 +935,11 @@ async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: M
     manager = manager_us_customary_units
     manager._climate_entities_initialized = True
     with (
-        patch.object(manager, "messagePump") as messagePump,
+        patch.object(manager, "message_pump") as message_pump,
         patch.object(manager, "connect_subscribe"),
         patch.object(manager.api, "shutdown"),
     ):
-        messagePump.return_value = False
+        message_pump.return_value = False
 
         await manager.reinitialize_task()
         ex: asyncio.TimeoutError = None
