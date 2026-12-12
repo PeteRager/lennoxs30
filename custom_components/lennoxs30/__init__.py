@@ -308,10 +308,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  #
         create_parameters = entry.data[CONF_CREATE_PARAMETERS]
         conf_protocol: str = entry.data[CONF_PROTOCOL]
 
-    if CONF_APP_ID in entry.data:
-        app_id: str = entry.data[CONF_APP_ID]
-    else:
-        app_id: str = None
+    app_id: str = entry.data.get(CONF_APP_ID)
 
     poll_interval = entry.data[CONF_SCAN_INTERVAL]
     fast_poll_interval = entry.data[CONF_FAST_POLL_INTERVAL]
@@ -870,7 +867,7 @@ class Manager:
         _LOGGER.debug("reinitialize_task host [%s] - reconnect successful", self._ip_address)
         self._retrieve_task = asyncio.create_task(self.messagePump_task())
 
-    async def event_wait_mp_wakeup(self, timeout: float) -> bool:
+    async def event_wait_mp_wakeup(self, timeout: float) -> bool:  # noqa: ASYNC109
         """Wakes up the message pump."""
         # suppress TimeoutError because we'll return False in case of timeout
         try:
