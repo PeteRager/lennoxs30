@@ -9,8 +9,9 @@ repos:
       - id: check-merge-conflict
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.5.5
+    rev: v0.17.7
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix, --select, E9]
       - id: ruff-format
+        types_or: [python, pyi, jupyter]
