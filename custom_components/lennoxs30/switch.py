@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 ventilation and allergend defender switches"""
+"""Support for Lennoxs30 ventilation and allergend defender switches."""
 # pylint: disable=global-statement
 # pylint: disable=broad-except
 # pylint: disable=unused-argument
@@ -34,7 +34,7 @@ DOMAIN = "lennoxs30"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:
-    """Setup the switch entities"""
+    """Setup the switch entities."""
     _LOGGER.debug("switch:async_setup_platform enter")
 
     switch_list = []
@@ -94,7 +94,7 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Update callback when data changes"""
+        """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
         self.schedule_update_ha_state()
@@ -187,7 +187,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Update callback when data changes"""
+        """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
         self.schedule_update_ha_state()
@@ -264,7 +264,7 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Update callback when data changes"""
+        """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
         self.schedule_update_ha_state()
@@ -330,7 +330,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Update callback when data changes"""
+        """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
         self.schedule_update_ha_state()
@@ -385,7 +385,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
 
 
 class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
-    """Class for iHarmony Zoning"""
+    """Class for iHarmony Zoning."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
         super().__init__(manager, system)
@@ -403,7 +403,7 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
         await super().async_added_to_hass()
 
     def update_callback(self):
-        """Update callback when data changes"""
+        """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
         self.schedule_update_ha_state()
@@ -458,7 +458,7 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
 
 
 class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
-    """S30ParameterSafetySwitch"""
+    """S30ParameterSafetySwitch."""
 
     def __init__(
         self,
@@ -518,7 +518,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         self.schedule_update_ha_state()
 
     async def async_rearm_task(self):
-        """Rearms the safety switch"""
+        """Rearms the safety switch."""
         await asyncio.sleep(self._rearm_duration_sec)
         self._manager.parameter_safety_turn_on(self._system.sysId)
         self.schedule_update_ha_state()

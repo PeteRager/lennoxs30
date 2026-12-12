@@ -83,7 +83,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     @callback
     def async_add_ble_binary_sensors(system: lennox_system) -> None:
-        """Add binary sensors for BLE devices discovered after setup"""
+        """Add binary sensors for BLE devices discovered after setup."""
         new_sensors = _create_new_ble_binary_sensors(hass, manager, system, created_ble_devices)
         if len(new_sensors) != 0:
             _LOGGER.debug("binary_sensor:async_add_ble_binary_sensors system [%s] adding [%d] sensors", system.sysId, len(new_sensors))
@@ -102,7 +102,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 def _create_new_ble_binary_sensors(
     hass: HomeAssistant, manager: Manager, system: lennox_system, created_ble_devices: set[tuple[str, int]]
 ) -> list:
-    """Create binary sensors for ready BLE devices that do not have binary sensors yet"""
+    """Create binary sensors for ready BLE devices that do not have binary sensors yet."""
     sensor_list = []
     for ble_device in system.ble_devices.values():
         key = (system.sysId, ble_device.ble_id)
@@ -114,7 +114,7 @@ def _create_new_ble_binary_sensors(
 
 
 def _create_ble_binary_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system, ble_device: LennoxBle) -> list:
-    """Create the binary sensors for a BLE device"""
+    """Create the binary sensors for a BLE device."""
     sensor_list = [BleCommStatusBinarySensor(hass, manager, system, ble_device)]
     ble_sensors: dict = None
     if ble_device.controlModelNumber == "22V25":
