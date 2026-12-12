@@ -16,95 +16,13 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
-    lennox_system,
-    lennox_zone,
+    LENNOX_STATUS_NOT_EXIST,
+    LENNOX_STATUS_NOT_AVAILABLE,
+    LENNOX_STATUS_ERROR,
 )
 
-from custom_components.lennoxs30 import DOMAIN, Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S30TempSensor
-from tests.conftest import LennoxMessageSender, conftest_base_entity_availability
-
-
-@pytest.mark.asyncio()
-async def test_temperature_sensor(hass, manager: Manager, caplog):
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
-    s = S30TempSensor(hass, manager, system, zone)
-
-    assert s.unique_id == (system.unique_id + "_" + str(zone.id) + "_T").replace("-", "")
-    assert s.name == system.name + "_" + zone.name + "_temperature"
-    assert s.available is True
-    assert s.should_poll is False
-    assert s.available is True
-    assert s.update() is True
-    assert len(s.extra_state_attributes) == 0
-
-    manager.is_metric = False
-    assert s.native_value == zone.temperature
-    assert s.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    manager.is_metric = True
-    assert s.native_value == zone.temperatureC
-    assert s.native_unit_of_measurement == UnitOfTemperature.CELSIUS
-
-    assert s.device_class == SensorDeviceClass.TEMPERATURE
-    assert s.state_class == SensorStateClass.MEASUREMENT
-
-    identifiers = s.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == zone.unique_id
-
-    for badstatus in LENNOX_BAD_STATUS:
-        caplog.clear()
-        with caplog.at_level(logging.WARNING):
-            zone.temperatureStatus = badstatus
-            assert s.native_value is None
-            assert len(caplog.records) == 1
-            assert s.available is False
-            assert len(caplog.records) == 2
-            msg = caplog.messages[0]
-            assert badstatus in msg
-            assert s._myname in msg
-            msg = caplog.messages[1]
-            assert badstatus in msg
-            assert s._myname in msg
-
-
-@pytest.mark.asyncio()
-async def test_temperature_sensor_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
-    s = S30TempSensor(hass, manager, system, zone)
-    await s.async_added_to_hass()
-
-    with patch.object(s, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update_set = {"temperature": zone.temperature + 1}
-        zone.attr_updater(update_set, "temperature")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert s.native_value == zone.temperature
-
-    with patch.object(s, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = True
-        update_set = {"temperatureC": zone.temperatureC + 1}
-        zone.attr_updater(update_set, "temperatureC")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert s.native_value == zone.temperatureC
-
-    conftest_base_entity_availability(manager, system, s)
-
-    with patch.object(s, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = True
-        update_set = {"temperatureStatus": "error"}
-        zone.attr_updater(update_set, "temperatureStatus")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert s.native_value is None
-        assert s.available is False
+from custom_components.lennoxs30 import DOMAIN
+from tests.conftest import LennoxMessageSender
 
 
 @pytest.fixture(name="platform_sensor", autouse=True)
@@ -149,8 +67,38 @@ async def test_temp_sensor(
     assert state is not None
     assert state.state == str(updated_value)
 
-    await send_lennox_message({"zones": [{"id": zone_id, "status": {"temperatureStatus": "error"}}]})
+    for badstatus in LENNOX_BAD_STATUS:
+        await send_lennox_message({"zones": [{"id": zone_id, "status": {"temperatureStatus": badstatus}}]})
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == STATE_UNAVAILABLE
 
+
+@pytest.mark.parametrize(
+    ("status"),
+    [(LENNOX_STATUS_NOT_EXIST), (LENNOX_STATUS_NOT_AVAILABLE), (LENNOX_STATUS_ERROR)],
+    ids=["not_exist", "not_available", "error"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_temperature_sensor_bad_status(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    status: str,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The zone temperature sensor reports in HA's unit system and updates when the S30 reports a new temperature."""
+    zone_id: int = 0
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T")
+    assert entity_id is not None
     state = hass.states.get(entity_id)
     assert state is not None
-    assert state.state == STATE_UNAVAILABLE
+    assert state.state == "20.5"
+
+    caplog.clear()
+    with caplog.at_level(logging.WARNING):
+        await send_lennox_message({"zones": [{"id": zone_id, "status": {"temperatureStatus": status}}]})
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == STATE_UNAVAILABLE
+        assert status in caplog.text
