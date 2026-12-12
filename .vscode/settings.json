@@ -25,7 +25,10 @@
     "sysuptime"
   ],
   "cSpell.enabled": false,
-  "black-formatter.args": ["--line-length", "120"],
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "ruff.enable": true,
+  "ruff.lint.enable": true,
+  "ruff.importStrategy": "fromEnvironment",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff"
   },
