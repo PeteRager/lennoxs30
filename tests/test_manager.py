@@ -103,6 +103,7 @@ async def test_manager_configuration_initialization(manager: Manager, caplog):
             assert ex is not None
             assert ex.error_code == EC_CONFIG_TIMEOUT
             assert "Timeout waiting for configuration data from Lennox - this sometimes happens" in ex.message
+            assert "Consult the readme for more details" in ex.message
 
 
 @pytest.mark.asyncio
@@ -783,7 +784,7 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
                 assert update_state.mock_calls[0].args[0] == DS_CONNECTED
 
                 assert len(caplog.records) == 1
-                assert "messagePump host" in caplog.records[0].message
+                assert "message_pump host" in caplog.records[0].message
                 assert "running" in caplog.records[0].message
                 assert manager._ip_address in caplog.records[0].message
 
@@ -807,7 +808,7 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
                 assert update_state.call_count == 0
 
                 assert len(caplog.records) == 1
-                assert "messagePump host" in caplog.records[0].message
+                assert "message_pump host" in caplog.records[0].message
                 assert "unauthorized - trying to relogin" in caplog.records[0].message
                 assert manager._ip_address in caplog.records[0].message
 
@@ -827,7 +828,7 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
                 assert update_state.call_count == 0
 
                 assert len(caplog.records) == 2
-                assert "messagePump http error host" in caplog.records[1].message
+                assert "message_pump http error host" in caplog.records[1].message
                 assert "Http Error" in caplog.records[1].message
                 assert manager._ip_address in caplog.records[1].message
 
@@ -847,7 +848,7 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
                 assert update_state.call_count == 0
 
                 assert len(caplog.records) == 1
-                assert "messagePump communication error host" in caplog.records[0].message
+                assert "message_pump communication error host" in caplog.records[0].message
                 assert "Network Error" in caplog.records[0].message
                 assert manager._ip_address in caplog.records[0].message
 
@@ -867,11 +868,11 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
                 assert update_state.call_count == 0
 
                 assert len(caplog.records) == 2
-                assert "messagePump error host" in caplog.records[0].message
+                assert "message_pump error host" in caplog.records[0].message
                 assert "Http Error" in caplog.records[0].message
                 assert manager._ip_address in caplog.records[0].message
 
-                assert "messagePump encountered [3] consecutive errors" in caplog.records[1].message
+                assert "message_pump encountered [3] consecutive errors" in caplog.records[1].message
                 assert manager._ip_address in caplog.records[1].message
 
     manager._reinitialize = False
@@ -890,7 +891,7 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
                 assert update_state.call_count == 0
 
                 assert len(caplog.records) == 1
-                assert "messagePump unexpected exception host" in caplog.records[0].message
+                assert "message_pump unexpected exception host" in caplog.records[0].message
                 assert manager._ip_address in caplog.records[0].message
 
 
@@ -954,6 +955,19 @@ async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: M
         except TimeoutError as e:
             ex = e
         assert ex is None
+
+
+@pytest.mark.asyncio
+async def test_manager_async_shutdown_cancels_retry_task(manager_us_customary_units: Manager):
+    manager = manager_us_customary_units
+    with patch.object(manager, "update_state"), patch.object(manager.api, "shutdown") as api_shutdown:
+        manager.start_initialize_retry_task()
+        await asyncio.sleep(0)
+        assert manager._retry_task.done() is False
+
+        await asyncio.wait_for(manager.async_shutdown(None), timeout=5)
+        assert manager._retry_task.cancelled() is True
+        assert api_shutdown.call_count == 1
 
 
 @pytest.mark.asyncio

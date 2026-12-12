@@ -6,6 +6,7 @@
 # pylint: disable=invalid-name
 
 import asyncio
+import contextlib
 import logging
 import re
 import time
@@ -397,7 +398,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await manager.async_shutdown(None)
         except S30Exception as err:
-            _LOGGER.exception(
+            _LOGGER.error(  # noqa: TRY400
                 "async_unload_entry entry [%s] error [%s]",
                 entry.unique_id,
                 err.as_string(),
@@ -411,8 +412,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 class Manager:
     """Manages the connection to cloud or local via API."""
-
-    _retry_task: asyncio.Task | None = None
 
     def __init__(  # noqa: PLR0913
         self,
@@ -469,6 +468,7 @@ class Manager:
         )
         self._shutdown = False
         self._retrieve_task = None
+        self._retry_task: asyncio.Task | None = None
         self.allergen_defender_switch = allergen_defender_switch
         self.create_sensors: bool = create_sensors
         self.create_inverter_power: bool = create_inverter_power
@@ -505,6 +505,10 @@ class Manager:
         """Shutdown integration."""
         _LOGGER.debug("async_shutdown started host [%s]", self._ip_address)
         self._shutdown = True
+        if self._retry_task is not None and not self._retry_task.done():
+            self._retry_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._retry_task
         if self._retrieve_task is not None:
             self.mp_wakeup_event.set()
             await self._retrieve_task
@@ -721,7 +725,7 @@ class Manager:
         self._registered_ble_devices.add((system.sysId, ble_device.ble_id))
 
     def _ble_devices_updated(self, system: lennox_system) -> None:
-        """Discover and register BLE devices config initialization or by the API when BLE devices are discovered."""
+        """Register newly discovered BLE devices after config initialization or when the API reports BLE device updates."""
         for ble_device in system.ble_devices.values():
             if (system.sysId, ble_device.ble_id) not in self._registered_ble_devices and helper_ble_device_ready(ble_device):
                 _LOGGER.debug(
@@ -750,9 +754,10 @@ class Manager:
             except S30Exception as e:
                 if e.error_code == EC_LOGIN:
                     self.update_state(DS_LOGIN_FAILED)
-                    _LOGGER.exception(
-                        "initialize_retry_task host [%s]",
+                    _LOGGER.error(  # noqa: TRY400
+                        "initialize_retry_task host [%s] %s",
                         self._ip_address,
+                        e.as_string(),
                     )
                     return
                 if e.error_code == EC_CONFIG_TIMEOUT:
@@ -762,9 +767,10 @@ class Manager:
                         self._ip_address,
                     )
                 else:
-                    _LOGGER.exception(
-                        "async_setup host [%s] unexpected",
+                    _LOGGER.error(  # noqa: TRY400
+                        "async_setup host [%s] unexpected error %s",
                         self._ip_address,
+                        e.as_string(),
                     )
                     _LOGGER.info(
                         "async setup host [%s] will be retried in 1 minute",
@@ -825,8 +831,10 @@ class Manager:
             if got_message is False:
                 loops += 1
         if systems_with_zones < num_systems:
-            msg = "Timeout waiting for configuration data from Lennox - this sometimes happens,"
-            " the connection will be automatically retried.  Consult the readme for more details"
+            msg = (
+                "Timeout waiting for configuration data from Lennox - this sometimes happens,"
+                " the connection will be automatically retried.  Consult the readme for more details"
+            )
             raise S30Exception(msg, EC_CONFIG_TIMEOUT, 1)
 
     async def connect(self) -> None:
@@ -850,7 +858,7 @@ class Manager:
                 self.update_state(DS_CONNECTED)
                 break
             except S30Exception as e:
-                _LOGGER.exception("reinitialize_task host [%s]", self._ip_address)
+                _LOGGER.error("reinitialize_task host [%s] %s", self._ip_address, e.as_string())  # noqa: TRY400
                 if e.error_code == EC_LOGIN:
                     msg = f"Lennox30 unable to login host [{self._ip_address}]  - please check credentials and restart Home Assistant"
                     raise HomeAssistantError(msg) from e
@@ -914,7 +922,7 @@ class Manager:
                         self._reinitialize = True
 
             except S30Exception as e:
-                _LOGGER.exception(
+                _LOGGER.error(  # noqa: TRY400
                     "update_cloud_presence sysid [%s] error %s",
                     system.sysId,
                     e.as_string(),
