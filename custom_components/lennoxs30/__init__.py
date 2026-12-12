@@ -534,7 +534,7 @@ class Manager:
         """Register a callback when the connection state changes."""
         self._cs_callbacks.append({"func": callbackfunc})
 
-    def execute_connection_state_callbacks(self) -> None:  # noqa: N802
+    def execute_connection_state_callbacks(self) -> None:
         """Execute callbacks when connection state has changed."""
         for callback in self._cs_callbacks:
             callbackfunc = callback["func"]
@@ -929,7 +929,7 @@ class Manager:
         """Determine if object is reinitializing."""
         return self._reinitialize
 
-    async def message_pump_task(self) -> None:  # noqa: C901, N802, PLR0912
+    async def message_pump_task(self) -> None:  # noqa: C901, PLR0912
         """Read and process incoming messages."""
         await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False
@@ -983,13 +983,13 @@ class Manager:
                 self._ip_address,
             )
 
-    async def message_pump(self) -> bool:  # noqa: N802
+    async def message_pump(self) -> bool:
         """Read and process a message."""
         error_occurred = False
         received = False
         try:
             if _LOGGER.isEnabledFor(logging.DEBUG):
-                _LOGGER.debug("messagePump host [%s] running", self._ip_address)
+                _LOGGER.debug("message_pump host [%s] running", self._ip_address)
             received = await self.api.messagePump()
             self.update_state(DS_CONNECTED)
         except S30Exception as e:
@@ -997,7 +997,7 @@ class Manager:
             # This should mean we have been logged out and need to start the login process
             if e.error_code == EC_UNAUTHORIZED:
                 _LOGGER.warning(
-                    "messagePump host [%s] - unauthorized - trying to relogin",
+                    "message_pump host [%s] - unauthorized - trying to relogin",
                     self._ip_address,
                 )
                 self._reinitialize = True
@@ -1005,7 +1005,7 @@ class Manager:
             # this exceeds the max consecutive error count
             elif e.error_code == EC_HTTP_ERR and self._err_cnt < MAX_ERRORS:
                 _LOGGER.debug(
-                    "messagePump http error host [%s] %s",
+                    "message_pump http error host [%s] %s",
                     self._ip_address,
                     e.as_string(),
                 )
@@ -1013,21 +1013,21 @@ class Manager:
             # are expected.  Log as warnings
             elif e.error_code == EC_COMMS_ERROR:
                 _LOGGER.warning(
-                    "messagePump communication error host [%s] %s",
+                    "message_pump communication error host [%s] %s",
                     self._ip_address,
                     e.as_string(),
                 )
             else:
-                _LOGGER.warning("messagePump error host [%s] %s", self._ip_address, e.as_string())
+                _LOGGER.warning("message_pump error host [%s] %s", self._ip_address, e.as_string())
             error_occurred = True
         except Exception:
-            _LOGGER.exception("messagePump unexpected exception host [%s]", self._ip_address)
+            _LOGGER.exception("message_pump unexpected exception host [%s]", self._ip_address)
             self._err_cnt += 1
             error_occurred = True
         # Keep retrying retrive up until we get this number of errors in a row, at which point will try to reconnect
         if self._err_cnt >= MAX_ERRORS:
             _LOGGER.info(
-                "messagePump encountered [%d] consecutive errors host [%s] - reinitializing connection",
+                "message_pump encountered [%d] consecutive errors host [%s] - reinitializing connection",
                 self._err_cnt,
                 self._ip_address,
             )
