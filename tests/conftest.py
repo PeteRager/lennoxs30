@@ -726,12 +726,12 @@ def conftest_parameter_extra_attributes(
 
 def conftest_base_entity_availability(manager: Manager, system: lennox_system, c):
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_RETRY_WAIT)
+        manager.update_state(DS_RETRY_WAIT)
         assert update_callback.call_count == 1
         assert c.available is False
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 1
         assert c.available is True
         system.attr_updater({"status": "online"}, "status", "cloud_status")

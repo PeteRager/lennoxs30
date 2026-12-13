@@ -83,12 +83,12 @@ async def test_cloud_connected_status_subscription(hass, manager: Manager, caplo
         assert c.available == True
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_RETRY_WAIT)
+        manager.update_state(DS_RETRY_WAIT)
         assert update_callback.call_count == 1
         assert c.available == False
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 1
         assert c.available == True
         system.attr_updater({"status": "online"}, "status", "cloud_status")

@@ -20,7 +20,7 @@ class S30BaseEntityMixin:
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        self._manager.registerConnectionStateCallback(self.connection_state_callback)
+        self._manager.register_connection_state_callback(self.connection_state_callback)
         if self.base_ignore_cloud_status is False:
             self._system.registerOnUpdateCallback(
                 self.cloud_status_update_callback,

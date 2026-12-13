@@ -119,9 +119,9 @@ async def test_equipment_parameter_select_available_parameter_enabled(hass: Home
     # A disabled parameter stays unavailable when the connection is lost and restored
     parameter.enabled = False
     with patch.object(c, "schedule_update_ha_state"):
-        manager.updateState(DS_RETRY_WAIT)
+        manager.update_state(DS_RETRY_WAIT)
         assert c.available is False
-        manager.updateState(DS_CONNECTED)
+        manager.update_state(DS_CONNECTED)
         assert c.available is False
     parameter.enabled = True
     assert c.available is True

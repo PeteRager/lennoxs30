@@ -101,7 +101,7 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
         assert manager.connection_state == DOMAIN_STATE
 
     with patch("custom_components.lennoxs30.Manager.s30_initialize") as s30_initialize:
-        with patch("custom_components.lennoxs30.Manager.updateState") as update_state:
+        with patch("custom_components.lennoxs30.Manager.update_state") as update_state:
             s30_initialize.side_effect = S30Exception("login error", EC_LOGIN, 0)
             ex: HomeAssistantError = None
             try:
@@ -117,7 +117,7 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
     with caplog.at_level(logging.INFO):
         caplog.clear()
         with patch("custom_components.lennoxs30.Manager.s30_initialize") as s30_initialize:
-            with patch("custom_components.lennoxs30.Manager.updateState") as update_state:
+            with patch("custom_components.lennoxs30.Manager.update_state") as update_state:
                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                     s30_initialize.side_effect = S30Exception("Timeout waiting for config", EC_CONFIG_TIMEOUT, 0)
                     ex: HomeAssistantError = None
@@ -142,7 +142,7 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
     with caplog.at_level(logging.INFO):
         caplog.clear()
         with patch("custom_components.lennoxs30.Manager.s30_initialize") as s30_initialize:
-            with patch("custom_components.lennoxs30.Manager.updateState") as update_state:
+            with patch("custom_components.lennoxs30.Manager.update_state") as update_state:
                 with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
                     s30_initialize.side_effect = S30Exception("Transport Error", EC_COMMS_ERROR, 0)
                     ex: HomeAssistantError = None
