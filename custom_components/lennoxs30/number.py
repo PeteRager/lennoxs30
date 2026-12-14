@@ -110,7 +110,7 @@ async def async_setup_entry(  # noqa: C901, PLR0912
                 number_list.append(number)
 
     if len(number_list) != 0:
-        async_add_entities(number_list, True)
+        async_add_entities(number_list, update_before_add=True)
 
 
 class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
@@ -638,7 +638,10 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         )
 
         if self.equipment.equipment_id != 0:
-            msg = f"EquipmentParameterNumber::async_set_zonetest_parameter invalid equipment for zoneTest [{self._myname}] set value to [{value}] equipment_id [{self.equipment.equipment_id}]"
+            msg = (
+                f"EquipmentParameterNumber::async_set_zonetest_parameter invalid equipment for zoneTest [{self._myname}] "
+                f"set value to [{value}] equipment_id [{self.equipment.equipment_id}]"
+            )
             raise HomeAssistantError(msg)
         try:
             await self._system.set_zone_test_parameter_value(self.parameter.pid, value, enabled)
