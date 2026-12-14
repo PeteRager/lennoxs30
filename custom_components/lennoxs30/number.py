@@ -9,7 +9,7 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.components.number import NumberDeviceClass, NumberEntity
+from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
@@ -56,7 +56,7 @@ from .helpers import (
 _LOGGER = logging.getLogger(__name__)
 
 
-async def async_setup_entry(
+async def async_setup_entry(  # noqa: C901, PLR0912
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
@@ -116,7 +116,8 @@ async def async_setup_entry(
 class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_diagnostic_level"
@@ -128,8 +129,8 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
         self._system.registerOnUpdateCallback(self.update_callback, ["diagLevel"])
         await super().async_added_to_hass()
 
-    def update_callback(self):
-        """Called when state has changed."""
+    def update_callback(self) -> None:
+        """Call when state has changed."""
         _LOGGER.debug("update_callback DiagnosticLevelNumber myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -139,7 +140,7 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
         return (self._system.unique_id + "_DL").replace("-", "")
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
@@ -168,29 +169,31 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
                 )
             if value != 0 and (self._system.internetStatus or self._system.relayServerConnected):
                 _LOGGER.warning(
-                    "Diagnostic Level Number - setting to a non-zero value is not recommended for systems connected to the lennox cloud internetStatus [%s] relayServerConnected [%s] - https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md",
+                    "Diagnostic Level Number - setting to a non-zero value is not recommended for systems connected to the lennox cloud"
+                    " internetStatus [%s] relayServerConnected [%s] - https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md",
                     self._system.internetStatus,
                     self._system.relayServerConnected,
                 )
             await self._system.set_diagnostic_level(value)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg_0 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg_0) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
-        result = {
+        return {
             "identifiers": {(DOMAIN, self._system.unique_id)},
         }
-        return result
 
 
 class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_dehumidification_overcooling"
@@ -216,8 +219,8 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
-        """Called when state has changed."""
+    def update_callback(self) -> None:
+        """Call when state has changed."""
         _LOGGER.debug("update_callback DehumidificationOverCooling myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -227,11 +230,11 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
         return (self._system.unique_id + "_DOC").replace("-", "")
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> UnitOfTemperature:
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
         return UnitOfTemperature.CELSIUS
@@ -269,23 +272,24 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
             else:
                 await self._system.set_enhancedDehumidificationOvercooling(r_f=value)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg_0 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg_0) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
-        result = {
+        return {
             "identifiers": {(DOMAIN, self._system.unique_id)},
         }
-        return result
 
 
 class CirculateTime(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_circulate_time"
@@ -302,8 +306,8 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
-        """Called when state has changed."""
+    def update_callback(self) -> None:
+        """Call when state has changed."""
         _LOGGER.debug("update_callback CirculateTime myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -313,11 +317,11 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
         return (self._system.unique_id + "_CIRC_TIME").replace("-", "")
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> str:
         return PERCENTAGE
 
     @property
@@ -343,23 +347,24 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
         try:
             await self._system.set_circulateTime(value)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg_0 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg_0) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
-        result = {
+        return {
             "identifiers": {(DOMAIN, self._system.unique_id)},
         }
-        return result
 
 
 class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
     """Set timed ventilation."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_ventilate_now"
@@ -371,8 +376,8 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
         self._system.registerOnUpdateCallback(self.update_callback, ["ventilationRemainingTime"])
         await super().async_added_to_hass()
 
-    def update_callback(self):
-        """Called when state has changed."""
+    def update_callback(self) -> None:
+        """Call when state has changed."""
         _LOGGER.debug("update_callback TimedVentilationNumber myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -382,7 +387,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
         return (self._system.unique_id + UNIQUE_ID_SUFFIX_TIMED_VENTILATION_NUMBER).replace("-", "")
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
@@ -410,14 +415,17 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
             value_seconds = value_i * 60
             await self._system.ventilation_timed(value_seconds)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except ValueError as v:
-            raise HomeAssistantError(f"TimedVentilationNumber::async_set_native_value invalid value [{value}] ValueError [{v}]") from v
+            msg_0 = f"TimedVentilationNumber::async_set_native_value invalid value [{value}] ValueError [{v}]"
+            raise HomeAssistantError(msg_0) from v
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg_1 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg_1) from ex
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> UnitOfTime:
         return UnitOfTime.MINUTES
 
     @property
@@ -460,7 +468,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         system: lennox_system,
         equipment: lennox_equipment,
         parameter: lennox_equipment_parameter,
-    ):
+    ) -> None:
         super().__init__(manager, system)
         self._hass = hass
         self.equipment = equipment
@@ -490,8 +498,8 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self, pid: str):
-        """Called when state has changed."""
+    def update_callback(self, pid: str) -> None:
+        """Call when state has changed."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "update_callback EquipmentParameterNumber myname [%s] [%s] [%s]",
@@ -516,7 +524,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         )
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
@@ -540,23 +548,25 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         _LOGGER.info(LOG_INFO_NUMBER_ASYNC_SET_VALUE, self.__class__.__name__, self._myname, value)
 
         if self._manager.parameter_safety_on(self._system.sysId):
-            raise HomeAssistantError(f"Unable to set parameter [{self._myname}] parameter safety switch is on")
+            msg = f"Unable to set parameter [{self._myname}] parameter safety switch is on"
+            raise HomeAssistantError(msg)
 
         try:
             await self._system.set_equipment_parameter_value(self.equipment.equipment_id, self.parameter.pid, value)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg_0 = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg_0) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg_1 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg_1) from ex
 
     def _get_device_class(self) -> NumberDeviceClass | None:
         uom = self._attr_native_unit_of_measurement
-        if uom in (UnitOfTemperature.CELSIUS, UnitOfTemperature.FAHRENHEIT):
+        if uom in (UnitOfTemperature.CELSIUS, UnitOfTemperature.FAHRENHEIT) and self.parameter.pid in self.absolute_temperature_pids:
             # Many of the parameters are temperature offsets, for now we only
             # report absolute temperatures as having the device_class which allows
             # then to be automatically translated to celsius
-            if self.parameter.pid in self.absolute_temperature_pids:
-                return NumberDeviceClass.TEMPERATURE
+            return NumberDeviceClass.TEMPERATURE
         return None
 
     @property
@@ -565,18 +575,18 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         return helper_get_equipment_device_info(self._manager, self._system, self.equipment.equipment_id)
 
     @property
-    def entity_category(self):
+    def entity_category(self) -> EntityCategory:
         return EntityCategory.CONFIG
 
     @property
-    def mode(self):
-        return "box"
+    def mode(self) -> NumberMode:
+        return NumberMode.BOX
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return helper_get_parameter_extra_attributes(self.equipment, self.parameter)
 
-    async def async_set_zonetest_parameter(self, value: float, enabled: bool):
+    async def async_set_zonetest_parameter(self, value: float, enabled: bool) -> None:
         """Async function for setting zone test parameters."""
         _LOGGER.info(
             "EquipmentParameterNumber::async_set_zonetest_parameter [%s] set value to [%f] enabled [%s] equipment_id [%d] pid [%s]",
@@ -588,17 +598,16 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         )
 
         if self.equipment.equipment_id != 0:
-            raise HomeAssistantError(
-                f"EquipmentParameterNumber::async_set_zonetest_parameter invalid equipment for zoneTest [{self._myname}] set value to [{value}] equipment_id [{self.equipment.equipment_id}]"
-            )
+            msg = f"EquipmentParameterNumber::async_set_zonetest_parameter invalid equipment for zoneTest [{self._myname}] set value to [{value}] equipment_id [{self.equipment.equipment_id}]"
+            raise HomeAssistantError(msg)
         try:
             await self._system.set_zone_test_parameter_value(self.parameter.pid, value, enabled)
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_set_zonetest_parameter [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_set_zonetest_parameter [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(
-                f"async_set_zonetest_parameter unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
-            ) from ex
+            msg = f"async_set_zonetest_parameter unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class HumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
@@ -648,9 +657,11 @@ class HumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
         try:
             await self._zone.perform_humidify_setpoint(r_husp=value)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class DehumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
@@ -700,6 +711,8 @@ class DehumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
         try:
             await self._zone.perform_humidify_setpoint(r_desp=value)
         except S30Exception as ex:
-            raise HomeAssistantError(f"set_native_value [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
