@@ -43,7 +43,7 @@ async def test_zoning_switch(hass, manager: Manager, caplog):
 
     assert c.unique_id == (system.unique_id + "_SW_ZE").replace("-", "")
     assert c.name == system.name + "_zoning_enable"
-    assert len(c.extra_state_attributes) == 0
+    assert c.extra_state_attributes is None
     assert c.update() is True
     assert c.should_poll is False
 

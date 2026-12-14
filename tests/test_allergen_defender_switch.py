@@ -29,8 +29,7 @@ async def test_allergen_defender_switch(hass, manager: Manager, caplog):
     assert c.unique_id == (system.unique_id + "_ADST").replace("-", "")
     assert c.name == system.name + "_allergen_defender"
 
-    attrs = c.extra_state_attributes
-    assert len(attrs) == 0
+    assert c.extra_state_attributes is None
 
     assert c.update() is True
     assert c.should_poll is False

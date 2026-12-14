@@ -38,7 +38,7 @@ async def test_parameter_safety_switch(hass, manager: Manager):
 
     assert c.unique_id == (system.unique_id + UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH).replace("-", "")
     assert c.name == system.name + "_parameter_safety"
-    assert len(c.extra_state_attributes) == 0
+    assert c.extra_state_attributes is None
     assert c.update() is True
     assert c.should_poll is False
     assert c.entity_category == EntityCategory.CONFIG
