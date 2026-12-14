@@ -681,6 +681,8 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             err = f"climate:async_set_temperature - zone in single setpoint mode must provide [{ATTR_TEMPERATURE}] - zone [{self._myname}]"
             raise HomeAssistantError(err)
 
+        # A single temperature (outside single setpoint mode) only maps to a setpoint in COOL or HEAT;
+        # other modes (HEAT_COOL, OFF, DRY, etc.) are rejected here, before any mode change is made.
         target_hvac_mode = r_hvac_mode if r_hvac_mode is not None else self.hvac_mode
         if target_hvac_mode is None or (
             r_temperature is not None
@@ -718,7 +720,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                         await self._zone.perform_setpoint(r_csp=r_temperature)
                     else:
                         await self._zone.perform_setpoint(r_cspC=r_temperature)
-                else:
+                elif target_hvac_mode == HVACMode.HEAT:
                     _LOGGER.debug(
                         "climate:async_set_temperature set_temperature system in heat mode - zone [%s] sp [%s]",
                         self._myname,
