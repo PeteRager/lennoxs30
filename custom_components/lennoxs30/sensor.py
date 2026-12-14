@@ -101,10 +101,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                     system.relayServerConnected,
                 )
 
-            for _, eq in system.equipment.items():
+            for eq in system.equipment.values():
                 equip: lennox_equipment = eq
                 if equip.equipment_id != 0:
-                    for _, diagnostic in equip.diagnostics.items():
+                    for diagnostic in equip.diagnostics.values():
                         if diagnostic.valid:
                             _LOGGER.debug(
                                 "Create Diagsensor system [%s] eid [%s] did [%s] name [%s]",
