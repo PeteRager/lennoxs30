@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, ClassVar
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -232,11 +232,12 @@ class S30ZoneRuntimeBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     """Base class for zone runtime binary sensors."""
 
     _attr_entity_registry_enabled_default = False
-    _zone_update_fields: list[str] = []
+    _zone_update_fields: ClassVar[tuple[str, ...]] = ()
     _unique_id_suffix: str = ""
     _name_suffix: str = ""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
+        """Initialize the instance."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
@@ -271,7 +272,7 @@ class S30ZoneFanRunningBinarySensor(S30ZoneRuntimeBinarySensor):
     """Zone fan running runtime sensor."""
 
     _attr_device_class = BinarySensorDeviceClass.RUNNING
-    _zone_update_fields = ["fan"]
+    _zone_update_fields = ("fan",)
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_FAN_RUNNING
     _name_suffix = "fan_running"
 
@@ -290,7 +291,7 @@ class S30ZoneAuxiliaryHeatBinarySensor(S30ZoneRuntimeBinarySensor):
     """Zone auxiliary heat runtime sensor."""
 
     _attr_device_class = BinarySensorDeviceClass.HEAT
-    _zone_update_fields = ["aux"]
+    _zone_update_fields = ("aux",)
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_AUXILIARY_HEAT
     _name_suffix = "auxiliary_heat"
 
@@ -304,7 +305,7 @@ class S30ZoneAuxiliaryHeatBinarySensor(S30ZoneRuntimeBinarySensor):
 class S30ZoneDefrostBinarySensor(S30ZoneRuntimeBinarySensor):
     """Zone defrost runtime sensor."""
 
-    _zone_update_fields = ["defrost"]
+    _zone_update_fields = ("defrost",)
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_DEFROST
     _name_suffix = "defrost"
 
