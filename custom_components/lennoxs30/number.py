@@ -6,7 +6,7 @@
 # pylint: disable=invalid-name
 
 import logging
-from typing import Any
+from typing import Any, ClassVar
 
 import voluptuous as vol
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
@@ -468,7 +468,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
     """Set timed ventilation."""
 
     # These parameters are absolute temperatures and will be given a device class.
-    absolute_temperature_pids: list[int] = [
+    absolute_temperature_pids: ClassVar[list[int]] = [
         202,
         203,
         105,
