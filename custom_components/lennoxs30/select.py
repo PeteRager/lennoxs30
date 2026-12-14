@@ -97,7 +97,7 @@ async def async_setup_entry(  # noqa: C901
                 select_list.append(zone_emergency_heat)
 
     if len(select_list) != 0:
-        async_add_entities(select_list, True)
+        async_add_entities(select_list, update_before_add=True)
 
 
 class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
@@ -362,7 +362,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         """Return the current parameter option."""
         try:
             return self.parameter.radio[int(self.parameter.value)]
-        except Exception:
+        except (KeyError, TypeError, ValueError):
             _LOGGER.error(  # noqa: TRY400
                 "EquipmentParameterSelect unable to find current radio option value [%s] pid [%s] radio [%s]",
                 self.parameter.value,
@@ -481,9 +481,11 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
             elif option == LENNOX_VENTILATION_MODE_INSTALLER:
                 await self._system.ventilation_installer()
             else:
-                raise HomeAssistantError(f"select_option [{self._myname}] invalid mode [{option}]")
+                msg = f"select_option [{self._myname}] invalid mode [{option}]"
+                raise HomeAssistantError(msg)
         except Exception as ex:
-            raise HomeAssistantError(f"select_option unexpected exception, [{self._myname}] exception [{ex}]") from ex
+            msg = f"select_option unexpected exception, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
