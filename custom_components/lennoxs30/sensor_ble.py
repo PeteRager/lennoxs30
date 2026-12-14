@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor."""
+"""Support for Lennox S40 BLE sensors."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -13,7 +13,8 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityCategory
 from lennoxs30api import (
     LENNOX_BLE_COMMSTATUS_AVAILABLE,
     LENNOX_BLE_STATUS_INPUT_AVAILABLE,
@@ -58,9 +59,9 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         self._sensor_value: LennoxBleInput = sensor_value
         self._status_value: LennoxBleInput = status_value
         self._uom: str = sensor_dict.get("uom", lennox_uom_to_ha_uom(sensor_value.unit))
-        self._state_class: str = sensor_dict.get("state_class")
-        self._device_class: str = sensor_dict.get("device_class")
-        self._entity_category: str = sensor_dict.get("entity_category")
+        self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
+        self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
+        self._entity_category: EntityCategory | None = sensor_dict.get("entity_category")
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -108,7 +109,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         """Return the sensor value as a rounded float."""
         try:
             return round(float(self._sensor_value.value), 1)
-        except ValueError as e:
+        except (ValueError, TypeError) as e:
             _LOGGER.warning(
                 "native_value myname [%s] sensor value [%s] exception: [%s]",
                 self._myname,
@@ -118,12 +119,12 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         return None
 
     @property
-    def state_class(self) -> SensorStateClass:
+    def state_class(self) -> SensorStateClass | None:
         """Return the state class."""
         return self._state_class
 
     @property
-    def device_class(self) -> SensorDeviceClass:
+    def device_class(self) -> SensorDeviceClass | None:
         """Return the device class."""
         return self._device_class
 
@@ -149,6 +150,6 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         return super().available
 
     @property
-    def entity_category(self) -> EntityCategory:
+    def entity_category(self) -> EntityCategory | None:
         """Return the entity category."""
         return self._entity_category
