@@ -185,8 +185,8 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg_0 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
-            raise HomeAssistantError(msg_0) from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -243,7 +243,7 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
         return self._myname
 
     @property
-    def native_unit_of_measurement(self) -> UnitOfTemperature:
+    def native_unit_of_measurement(self) -> str | None:
         """Return the unit of measurement."""
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
@@ -289,8 +289,8 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg_0 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
-            raise HomeAssistantError(msg_0) from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -338,7 +338,7 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
         return self._myname
 
     @property
-    def native_unit_of_measurement(self) -> str:
+    def native_unit_of_measurement(self) -> str | None:
         """Return the unit of measurement."""
         return PERCENTAGE
 
@@ -372,8 +372,8 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg_0 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
-            raise HomeAssistantError(msg_0) from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -447,14 +447,14 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except ValueError as v:
-            msg_0 = f"TimedVentilationNumber::async_set_native_value invalid value [{value}] ValueError [{v}]"
-            raise HomeAssistantError(msg_0) from v
+            msg = f"TimedVentilationNumber::async_set_native_value invalid value [{value}] ValueError [{v}]"
+            raise HomeAssistantError(msg) from v
         except Exception as ex:
-            msg_1 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
-            raise HomeAssistantError(msg_1) from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
     @property
-    def native_unit_of_measurement(self) -> UnitOfTime:
+    def native_unit_of_measurement(self) -> str | None:
         """Return the unit of measurement."""
         return UnitOfTime.MINUTES
 
@@ -591,11 +591,11 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         try:
             await self._system.set_equipment_parameter_value(self.equipment.equipment_id, self.parameter.pid, value)
         except S30Exception as ex:
-            msg_0 = f"set_native_value [{self._myname}] [{ex.as_string()}]"
-            raise HomeAssistantError(msg_0) from ex
+            msg = f"set_native_value [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg_1 = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
-            raise HomeAssistantError(msg_1) from ex
+            msg = f"set_native_value unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
     def _get_device_class(self) -> NumberDeviceClass | None:
         uom = self._attr_native_unit_of_measurement
