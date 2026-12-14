@@ -10,6 +10,7 @@ import logging
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.typing import StateType
 from lennoxs30api import LennoxBle, lennox_system
 
 from . import Manager
@@ -39,11 +40,11 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
         self._myname: str = self._system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
         self._sensor_dict: dict = sensor_dict
         self._system_attr: str = sensor_dict["input"]
-        self._status_attr: str = sensor_dict.get("status")
-        self._uom: str = sensor_dict.get("uom")
-        self._state_class: SensorStateClass | str = sensor_dict.get("state_class")
-        self._device_class: SensorDeviceClass | str = sensor_dict.get("device_class")
-        self._entity_category: str = sensor_dict.get("entity_category")
+        self._status_attr: str | None = sensor_dict.get("status")
+        self._uom: str | None = sensor_dict.get("uom")
+        self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
+        self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
+        self._entity_category: EntityCategory | None = sensor_dict.get("entity_category")
         self._precision: int = sensor_dict.get("precision", 1)
 
     async def async_added_to_hass(self) -> None:
@@ -77,14 +78,14 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
         return self._myname
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(self) -> StateType:
         """Return the sensor value, rounded to the configured precision."""
         value = getattr(self._system, self._system_attr)
         if self._state_class is None:
             return value
         try:
             return round(float(value), self._precision)
-        except ValueError as e:
+        except (TypeError, ValueError) as e:
             _LOGGER.warning(
                 "native_value myname [%s] sensor value [%s] exception: [%s]",
                 self._myname,
