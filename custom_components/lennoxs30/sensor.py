@@ -144,7 +144,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         sensor_list.append(S30AlertSensor(hass, manager, system))
         sensor_list.append(S30ActiveAlertsList(hass, manager, system))
 
-        sensor_list.extend(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
+        sensor_list.append(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
 
         if manager.api.isLANConnection:
             sensor_list.append(WifiRSSISensor(hass, manager, system))
@@ -195,7 +195,7 @@ def _create_ble_sensors(hass: HomeAssistant, manager: Manager, system: lennox_sy
         ble_sensors = lennox_22v26_sensors
     elif ble_device.controlModelNumber == "21P02":
         for sensor_item in lennox_iaq_sensors:
-            sensor_list.extend(S40IAQSensor(hass, manager, system, ble_device, sensor_item))
+            sensor_list.append(S40IAQSensor(hass, manager, system, ble_device, sensor_item))
         ble_sensors = lennox_21p02_sensors
     if ble_sensors:
         for sensor_dict in ble_sensors:
