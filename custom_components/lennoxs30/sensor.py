@@ -241,6 +241,7 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         equipment: lennox_equipment,
         diagnostic: lennox_equipment_diagnostic,
     ) -> None:
+        """Initialize the diagnostic sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._equipment: lennox_equipment = equipment
@@ -287,6 +288,7 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def available(self) -> bool:
+        """Return availability of the diagnostic sensor."""
         if self._diagnostic.value == "waiting...":
             return False
         if self._system.diagLevel not in (1, 2):
@@ -307,6 +309,7 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_DIAG_SENSOR}_{self._equipment.equipment_id}_{self._diagnostic.name}").replace(
             "-", ""
@@ -314,14 +317,17 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         return lennox_uom_to_ha_uom(self.uom)
 
     @property
     def device_class(self) -> SensorDeviceClass | None:
+        """Return the device class derived from the unit of measurement."""
         uom = self.native_unit_of_measurement
         if uom in (UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.CELSIUS):
             return SensorDeviceClass.TEMPERATURE
@@ -335,6 +341,7 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def state_class(self) -> SensorStateClass | None:
+        """Return the state class."""
         return self._state_class
 
     @property
@@ -369,6 +376,7 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def entity_category(self) -> EntityCategory:
+        """Return the entity category."""
         return EntityCategory.DIAGNOSTIC
 
 
@@ -376,6 +384,7 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the outdoor temperature sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_outdoor_temperature"
@@ -396,21 +405,25 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_OT").replace("-", "")
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def available(self) -> bool:
+        """Return availability of the outdoor temperature sensor."""
         if self._system.outdoorTemperatureStatus in LENNOX_BAD_STATUS:
             return False
         return super().available
 
     @property
     def native_value(self) -> StateType:
+        """Return the outdoor temperature."""
         if self._system.outdoorTemperatureStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
                 "S30OutdoorTempSensor [%s] has bad data quality [%s] returning None",
@@ -424,16 +437,19 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
         return UnitOfTemperature.CELSIUS
 
     @property
     def device_class(self) -> SensorDeviceClass:
+        """Return the device class."""
         return SensorDeviceClass.TEMPERATURE
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
@@ -454,6 +470,7 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
         system: lennox_system,
         zone: lennox_zone,
     ) -> None:
+        """Initialize the temperature sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
@@ -472,11 +489,13 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._zone.system.unique_id + "_" + str(self._zone.id)).replace("-", "") + "_T"
 
     @property
     def available(self) -> bool:
+        """Return availability of the temperature sensor."""
         if self._zone.temperatureStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
                 "S30TempSensor [%s] has bad data quality [%s] returning Not Available",
@@ -488,10 +507,12 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def native_value(self) -> StateType:
+        """Return the temperature."""
         if self._zone.temperatureStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
                 "S30TempSensor [%s] has bad data quality [%s] returning None",
@@ -505,16 +526,19 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
         return UnitOfTemperature.CELSIUS
 
     @property
     def device_class(self) -> SensorDeviceClass:
+        """Return the device class."""
         return SensorDeviceClass.TEMPERATURE
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
@@ -535,6 +559,7 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
         system: lennox_system,
         zone: lennox_zone,
     ) -> None:
+        """Initialize the humidity sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
@@ -553,15 +578,18 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._zone.system.unique_id + "_" + str(self._zone.id)).replace("-", "") + "_H"
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def available(self) -> bool:
+        """Return availability of the humidity sensor."""
         if self._zone.humidityStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
                 "S30HumiditySensor [%s] has bad data quality [%s] returning Not Available",
@@ -573,6 +601,7 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_value(self) -> StateType:
+        """Return the humidity."""
         if self._zone.humidityStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
                 "S30HumiditySensor [%s] has bad data quality [%s] returning None",
@@ -584,14 +613,17 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_unit_of_measurement(self) -> str:
+        """Return the native unit of measurement."""
         return PERCENTAGE
 
     @property
     def device_class(self) -> SensorDeviceClass:
+        """Return the device class."""
         return SensorDeviceClass.HUMIDITY
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
@@ -611,6 +643,7 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
     _name_suffix: str = ""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
+        """Initialize the zone runtime sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
@@ -632,6 +665,7 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
@@ -673,6 +707,7 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 inverter power."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the inverter power sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_inverter_energy"
@@ -701,21 +736,25 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def available(self) -> bool:
+        """Return availability of the inverter power sensor."""
         if self._system.diagLevel not in (1, 2):
             return False
         return super().available
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_IE").replace("-", "")
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def native_value(self) -> StateType:
+        """Return the inverter power in watts."""
         if self._system.diagInverterInputVoltage is None or self._system.diagInverterInputCurrent is None:
             _LOGGER.debug("Values are None for diagnostic sensors  [%s]", self._myname)
             return None
@@ -736,18 +775,22 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_unit_of_measurement(self) -> str:
+        """Return the native unit of measurement."""
         return UnitOfPower.WATT
 
     @property
     def device_class(self) -> SensorDeviceClass:
+        """Return the device class."""
         return SensorDeviceClass.POWER
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {
             "identifiers": {(DOMAIN, self._system.unique_id + "_ou")},
         }
@@ -762,6 +805,7 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
         manager: Manager,
         system: lennox_system,
     ) -> None:
+        """Initialize the alert sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_alert"
@@ -780,14 +824,17 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         return helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_ALERT_SENSOR)
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def native_value(self) -> StateType:
+        """Return the alert value."""
         return self._system.alert
 
     @property
@@ -805,6 +852,7 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
         manager: Manager,
         system: lennox_system,
     ) -> None:
+        """Initialize the active alerts sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_active_alerts"
@@ -831,6 +879,7 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         return helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_ACTIVE_ALERTS_SENSOR)
 
     @property
@@ -848,16 +897,19 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the name of the sensor."""
         return self._myname
 
     @property
     def native_value(self) -> StateType:
+        """Return the number of active alerts."""
         if not self._system.active_alerts:
             return 0
         return len(self._system.active_alerts)
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
