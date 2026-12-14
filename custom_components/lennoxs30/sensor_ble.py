@@ -8,10 +8,12 @@
 import logging
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
+    SensorStateClass,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from lennoxs30api import (
     LENNOX_BLE_COMMSTATUS_AVAILABLE,
     LENNOX_BLE_STATUS_INPUT_AVAILABLE,
@@ -37,7 +39,7 @@ _LOGGER = logging.getLogger(__name__)
 class S40BleSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S40 BLE Sensors."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         hass: HomeAssistant,
         manager: Manager,
@@ -46,7 +48,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         sensor_value: LennoxBleInput,
         status_value: LennoxBleInput,
         sensor_dict: dict,
-    ):
+    ) -> None:
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._myname: str = self._system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
@@ -69,20 +71,20 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
         await super().async_added_to_hass()
 
-    def commstatus_update(self):
-        """Callback to execute on data change."""
+    def commstatus_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("commstatus_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
-    def sensor_value_update(self):
-        """Callback to execute on data change."""
+    def sensor_value_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("sensor_value_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
-    def status_value_update(self):
-        """Callback to execute on data change."""
+    def status_value_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("status_value_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
@@ -95,7 +97,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         )
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
@@ -112,11 +114,11 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         return None
 
     @property
-    def state_class(self):
+    def state_class(self) -> SensorStateClass:
         return self._state_class
 
     @property
-    def device_class(self):
+    def device_class(self) -> SensorDeviceClass:
         return self._device_class
 
     @property
@@ -127,18 +129,17 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         }
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> str | None:
         return self._uom
 
     @property
     def available(self) -> bool:
         if self._ble_device.commStatus != LENNOX_BLE_COMMSTATUS_AVAILABLE:
             return False
-        if self._status_value is not None:
-            if self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
-                return False
+        if self._status_value is not None and self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
+            return False
         return super().available
 
     @property
-    def entity_category(self):
+    def entity_category(self) -> EntityCategory:
         return self._entity_category
