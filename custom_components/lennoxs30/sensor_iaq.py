@@ -32,6 +32,7 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
         ble_device: LennoxBle,
         sensor_dict: dict,
     ) -> None:
+        """Initialize the IAQ sensor."""
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._ble_device = ble_device
@@ -64,6 +65,7 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         return helper_create_system_unique_id(
             self._system,
             f"{UNIQUE_ID_SUFFIX_BLE}_{self._ble_device.ble_id}_{self._system_attr}",
@@ -71,10 +73,12 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def native_value(self) -> float | None:
+        """Return the sensor value, rounded to the configured precision."""
         value = getattr(self._system, self._system_attr)
         if self._state_class is None:
             return value
@@ -91,10 +95,12 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def state_class(self) -> SensorStateClass | None:
+        """Return the state class."""
         return self._state_class
 
     @property
     def device_class(self) -> SensorDeviceClass | None:
+        """Return the device class."""
         return self._device_class
 
     @property
@@ -106,14 +112,17 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         return self._uom
 
     @property
     def available(self) -> bool:
+        """Return entity availability."""
         if self._status_attr is not None and getattr(self._system, self._status_attr) is not True:
             return False
         return super().available
 
     @property
     def entity_category(self) -> EntityCategory | None:
+        """Return the entity category."""
         return self._entity_category
