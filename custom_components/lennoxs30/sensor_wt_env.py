@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor."""
+"""Support for Lennoxs30 weather (WT env) sensors."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -8,9 +8,10 @@
 import logging
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, UnitOfSpeed, UnitOfTemperature
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfSpeed, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.typing import StateType
 from lennoxs30api import lennox_system
 
 from . import Manager
@@ -135,17 +136,18 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         manager: Manager,
         system: lennox_system,
         sensor_dict: dict,
-    ):
+    ) -> None:
+        """Initialize the WT environment sensor."""
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._sensor_dict: dict = sensor_dict
         self._myname: str = self._system.name + " " + sensor_dict["name"]
         self._system_attr: str = sensor_dict["input"]
-        self._unavailable_value: str = sensor_dict.get("unavailable_value")
-        self._availability_attribute: str = sensor_dict.get("availability_attribute")
-        self._precision: int = sensor_dict.get("precision")
-        self._state_class = sensor_dict.get("state_class")
-        self._device_class = sensor_dict.get("device_class")
+        self._unavailable_value: str | None = sensor_dict.get("unavailable_value")
+        self._availability_attribute: str | None = sensor_dict.get("availability_attribute")
+        self._precision: int | None = sensor_dict.get("precision")
+        self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
+        self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
         self._uom = sensor_dict.get("uom")
         self._entity_category = sensor_dict.get("entity_category")
 
@@ -159,25 +161,28 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         self._system.registerOnUpdateCallback(self.sensor_value_update, attribs)
         await super().async_added_to_hass()
 
-    def sensor_value_update(self):
-        """Callback to execute on data change."""
+    def sensor_value_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("sensor_value_update WTEnvSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         return helper_create_system_unique_id(
             self._system,
             self._system_attr,
         )
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def native_value(self):
+    def native_value(self) -> StateType:
+        """Return the sensor value, rounded to the configured precision."""
         value = getattr(self._system, self._system_attr)
         if self._state_class is None or value is None:
             return value
@@ -193,11 +198,13 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         return None
 
     @property
-    def state_class(self):
+    def state_class(self) -> SensorStateClass | None:
+        """Return the state class."""
         return self._state_class
 
     @property
-    def device_class(self):
+    def device_class(self) -> SensorDeviceClass | None:
+        """Return the device class."""
         return self._device_class
 
     @property
@@ -208,11 +215,13 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         }
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         return self._uom
 
     @property
     def available(self) -> bool:
+        """Return entity availability."""
         attr_val = getattr(self._system, self._system_attr)
         if attr_val is None or attr_val == self._unavailable_value:
             return False
@@ -222,5 +231,6 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         return super().available
 
     @property
-    def entity_category(self):
+    def entity_category(self) -> EntityCategory | None:
+        """Return the entity category."""
         return self._entity_category
