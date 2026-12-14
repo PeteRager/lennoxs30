@@ -374,10 +374,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
     @property
     def options(self) -> list:
         """Return the available parameter options."""
-        opts = []
-        for i in self.parameter.radio.values():
-            opts.append(i)
-        return opts
+        return list(self.parameter.radio.values())
 
     async def async_select_option(self, option: str) -> None:
         """Update the current value."""
@@ -473,16 +470,16 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Set the ventilation mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
+        if option not in (LENNOX_VENTILATION_MODE_ON, LENNOX_VENTILATION_MODE_OFF, LENNOX_VENTILATION_MODE_INSTALLER):
+            msg = f"select_option [{self._myname}] invalid mode [{option}]"
+            raise HomeAssistantError(msg)
         try:
             if option == LENNOX_VENTILATION_MODE_ON:
                 await self._system.ventilation_on()
             elif option == LENNOX_VENTILATION_MODE_OFF:
                 await self._system.ventilation_off()
-            elif option == LENNOX_VENTILATION_MODE_INSTALLER:
-                await self._system.ventilation_installer()
             else:
-                msg = f"select_option [{self._myname}] invalid mode [{option}]"
-                raise HomeAssistantError(msg)
+                await self._system.ventilation_installer()
         except Exception as ex:
             msg = f"select_option unexpected exception, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
