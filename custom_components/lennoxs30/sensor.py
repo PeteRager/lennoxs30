@@ -435,7 +435,7 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
         return self._system.outdoorTemperatureC
 
     @property
-    def native_unit_of_measurement(self) -> str | None:
+    def native_unit_of_measurement(self) -> str:
         """Return the native unit of measurement."""
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
@@ -524,7 +524,7 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
         return self._zone.getTemperatureC()
 
     @property
-    def native_unit_of_measurement(self) -> str | None:
+    def native_unit_of_measurement(self) -> str:
         """Return the native unit of measurement."""
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
