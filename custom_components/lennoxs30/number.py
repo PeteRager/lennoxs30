@@ -200,6 +200,7 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_dehumidification_overcooling"
@@ -303,6 +304,7 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_circulate_time"
@@ -385,6 +387,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
     """Set timed ventilation."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_ventilate_now"
@@ -496,6 +499,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         equipment: lennox_equipment,
         parameter: lennox_equipment_parameter,
     ) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self.equipment = equipment
@@ -650,6 +654,7 @@ class HumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
@@ -707,6 +712,7 @@ class DehumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
+        """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
@@ -728,7 +734,7 @@ class DehumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
-        """Called when state has changed."""
+        """Call when state has changed."""
         _LOGGER.debug("update_callback DehumidifySetpointNumber myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
