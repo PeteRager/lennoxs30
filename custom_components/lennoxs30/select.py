@@ -110,6 +110,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         system: lennox_system,
         zone: lennox_zone,
     ) -> None:
+        """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
@@ -155,21 +156,25 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._zone.unique_id + "_HMS"
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def current_option(self) -> str:
+        """Return the current humidity mode."""
         if self._zone.is_zone_disabled:
             return None
         return self._zone.humidityMode
 
     @property
     def options(self) -> list:
+        """Return the available humidity modes."""
         opt_list = []
         if self._zone.is_zone_disabled:
             return opt_list
@@ -183,6 +188,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         return opt_list
 
     async def async_select_option(self, option: str) -> None:
+        """Set the humidity mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
         if self._zone.is_zone_disabled:
             msg = f"Unable to control humidity mode as zone [{self._myname}] is disabled"
@@ -213,6 +219,7 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         manager: Manager,
         system: lennox_system,
     ) -> None:
+        """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._myname = self._system.name + "_dehumidification_mode"
@@ -241,15 +248,18 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._system.unique_id + "_DHMS"
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def current_option(self) -> str:
+        """Return the current dehumidification mode."""
         if self._system.dehumidificationMode == LENNOX_DEHUMIDIFICATION_MODE_HIGH:
             return "max"
         if self._system.dehumidificationMode == LENNOX_DEHUMIDIFICATION_MODE_MEDIUM:
@@ -260,9 +270,11 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def options(self) -> list:
+        """Return the available dehumidification modes."""
         return ["normal", "max", "climate IQ"]
 
     async def async_select_option(self, option: str) -> None:
+        """Set the dehumidification mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
         mode = None
         if option == "max":
@@ -302,6 +314,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         equipment: lennox_equipment,
         parameter: lennox_equipment_parameter,
     ) -> None:
+        """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self.equipment = equipment
@@ -333,6 +346,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT}_{self.equipment.equipment_id}_{self.parameter.pid}").replace(
             "-", ""
@@ -340,10 +354,12 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def current_option(self) -> str:
+        """Return the current parameter option."""
         try:
             return self.parameter.radio[int(self.parameter.value)]
         except Exception:
@@ -357,6 +373,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def options(self) -> list:
+        """Return the available parameter options."""
         opts = []
         for i in self.parameter.radio.values():
             opts.append(i)
@@ -386,10 +403,12 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def entity_category(self) -> EntityCategory:
+        """Return the entity category."""
         return EntityCategory.CONFIG
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the extra state attributes."""
         return helper_get_parameter_extra_attributes(self.equipment, self.parameter)
 
 
@@ -402,6 +421,7 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         manager: Manager,
         system: lennox_system,
     ) -> None:
+        """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._myname = self._system.name + "_ventilation_mode"
@@ -431,22 +451,27 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._system.unique_id + UNIQUE_ID_SUFFIX_VENTILATION_SELECT
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def current_option(self) -> str:
+        """Return the current ventilation mode."""
         return self._system.ventilationMode
 
     @property
     def options(self) -> list:
+        """Return the available ventilation modes."""
         return LENNOX_VENTILATION_MODES
 
     async def async_select_option(self, option: str) -> None:
+        """Set the ventilation mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
         try:
             if option == LENNOX_VENTILATION_MODE_ON:
@@ -485,6 +510,7 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         system: lennox_system,
         zone: lennox_zone,
     ) -> None:
+        """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
@@ -518,15 +544,18 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._zone.unique_id + UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def current_option(self) -> str:
+        """Return the current HVAC mode."""
         r = self._zone.getSystemMode()
         if r == LENNOX_HVAC_HEAT_COOL:
             r = HVACMode.HEAT_COOL
@@ -534,6 +563,7 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
 
     @property
     def options(self) -> list:
+        """Return the available HVAC modes."""
         modes = []
         if self._zone.is_zone_disabled:
             return modes
@@ -549,6 +579,7 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         return modes
 
     async def async_select_option(self, option: str) -> None:
+        """Set the HVAC mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
         if self._zone.is_zone_disabled:
             msg = f"Unable to set hvac_mode as zone [{self._myname}] is disabled"
