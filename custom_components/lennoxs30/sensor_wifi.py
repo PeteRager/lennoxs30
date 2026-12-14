@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor."""
+"""Support for Lennoxs30 WiFi RSSI sensor."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -22,7 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
-    """Class for Lennox S40 WTEnvSensor Sensors."""
+    """WiFi RSSI diagnostic sensor."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the WiFi RSSI sensor."""
@@ -50,7 +50,7 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
-        """Call back to execute on data change."""
+        """Handle a data change from the system."""
         _LOGGER.debug("update_callback WifiRSSISensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
