@@ -21,4 +21,6 @@ jobs:
         run: pip install pre-commit
 
       - name: Run pre-commit
+        env:
+          SKIP: no-commit-to-branch
         run: pre-commit run --all-files
