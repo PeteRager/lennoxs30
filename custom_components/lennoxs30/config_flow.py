@@ -95,7 +95,7 @@ def host_valid(hostport: str) -> bool:
     splits = hostport.split(":")
     host = splits[0]
     try:
-        if ipaddress.ip_address(host).version == (4 or 6):
+        if ipaddress.ip_address(host).version == 4:
             return True
     except ValueError:
         disallowed = re.compile(r"[^a-zA-Z\d\-]")
@@ -220,10 +220,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def create_entry(self) -> ConfigFlowResult:
         """Create the config entry."""
-        if self.config_input[CONF_CLOUD_CONNECTION]:
-            title = redact_email(self.config_input[CONF_EMAIL])
-        else:
-            title = self.config_input[CONF_HOST]
+        title = redact_email(self.config_input[CONF_EMAIL]) if self.config_input[CONF_CLOUD_CONNECTION] else self.config_input[CONF_HOST]
         await self.async_set_unique_id(DOMAIN + "_" + title)
         self._abort_if_unique_id_configured()
         if self.config_input[CONF_LOG_MESSAGES_TO_FILE] is False:
@@ -278,7 +275,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> OptionsFlowHandler:
+    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> OptionsFlowHandler:  # noqa: ARG004
         """Return the options flow handler."""
         return OptionsFlowHandler()
 
