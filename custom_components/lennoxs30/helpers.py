@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-def lennox_uom_to_ha_uom(unit: str) -> str:
+def lennox_uom_to_ha_uom(unit: str) -> str:  # noqa: C901
     """Convert Lennox UOM to a HASS UOM."""
     if unit in ("F", "Fahreheit"):
         return UnitOfTemperature.FAHRENHEIT
