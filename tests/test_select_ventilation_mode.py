@@ -140,16 +140,23 @@ async def test_select_ventilation_mode_async_select_options(hass, manager_mz: Ma
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch.object(system, "set_dehumidificationMode") as set_dehumidificationMode:
+        with (
+            patch.object(system, "ventilation_on") as ventilation_on,
+            patch.object(system, "ventilation_off") as ventilation_off,
+            patch.object(system, "ventilation_installer") as ventilation_installer,
+        ):
             ex: HomeAssistantError = None
             try:
                 await c.async_select_option("bad_value")
             except HomeAssistantError as err:
                 ex = err
             assert ex is not None
-            assert set_dehumidificationMode.call_count == 0
+            assert ventilation_on.call_count == 0
+            assert ventilation_off.call_count == 0
+            assert ventilation_installer.call_count == 0
             msg = str(ex)
             assert "bad_value" in msg
+            assert "unexpected exception" not in msg
 
     await conf_test_exception_handling(system, "ventilation_on", c, c.async_select_option, option=LENNOX_VENTILATION_MODE_ON)
     await conf_test_select_info_async_select_option(system, "ventilation_on", c, caplog)

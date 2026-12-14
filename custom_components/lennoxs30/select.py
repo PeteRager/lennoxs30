@@ -63,8 +63,8 @@ async def async_setup_entry(  # noqa: C901
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the select entity."""
-    _LOGGER.debug("number:async_setup_platform enter")
+    """Set up the select entities."""
+    _LOGGER.debug("select:async_setup_entry enter")
 
     select_list = []
     manager: Manager = hass.data[DOMAIN][entry.unique_id][MANAGER]
@@ -135,7 +135,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def zone_update_callback(self) -> None:
-        """Call for zone updates."""
+        """Call back for zone updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "zone_update_callback HumidityModeSelect myname [%s] humidityMode [%s],",
@@ -145,7 +145,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         self.schedule_update_ha_state()
 
     def system_update_callback(self) -> None:
-        """Call for system updates."""
+        """Call back for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "system_update_callback HumidityModeSelect myname [%s] system zoning mode [%s]",
@@ -166,7 +166,7 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         return self._myname
 
     @property
-    def current_option(self) -> str:
+    def current_option(self) -> str | None:
         """Return the current humidity mode."""
         if self._zone.is_zone_disabled:
             return None
@@ -258,7 +258,7 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         return self._myname
 
     @property
-    def current_option(self) -> str:
+    def current_option(self) -> str | None:
         """Return the current dehumidification mode."""
         if self._system.dehumidificationMode == LENNOX_DEHUMIDIFICATION_MODE_HIGH:
             return "max"
@@ -358,7 +358,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         return self._myname
 
     @property
-    def current_option(self) -> str:
+    def current_option(self) -> str | None:
         """Return the current parameter option."""
         try:
             return self.parameter.radio[int(self.parameter.value)]
@@ -470,16 +470,17 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Set the ventilation mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
-        if option not in (LENNOX_VENTILATION_MODE_ON, LENNOX_VENTILATION_MODE_OFF, LENNOX_VENTILATION_MODE_INSTALLER):
+        if option == LENNOX_VENTILATION_MODE_ON:
+            set_mode = self._system.ventilation_on
+        elif option == LENNOX_VENTILATION_MODE_OFF:
+            set_mode = self._system.ventilation_off
+        elif option == LENNOX_VENTILATION_MODE_INSTALLER:
+            set_mode = self._system.ventilation_installer
+        else:
             msg = f"select_option [{self._myname}] invalid mode [{option}]"
             raise HomeAssistantError(msg)
         try:
-            if option == LENNOX_VENTILATION_MODE_ON:
-                await self._system.ventilation_on()
-            elif option == LENNOX_VENTILATION_MODE_OFF:
-                await self._system.ventilation_off()
-            else:
-                await self._system.ventilation_installer()
+            await set_mode()
         except Exception as ex:
             msg = f"select_option unexpected exception, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
@@ -524,7 +525,7 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         await super().async_added_to_hass()
 
     def zone_update_callback(self) -> None:
-        """Call back for system updates."""
+        """Call back for zone updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
                 "zone_update_callback ZoneModeSelect myname [%s]",
