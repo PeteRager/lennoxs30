@@ -56,6 +56,13 @@ async def test_iaq_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, c
         assert "NOT_A_NUMBER" in caplog.messages[0]
         assert "could not convert" in caplog.messages[0]
 
+    with caplog.at_level(logging.WARNING):
+        caplog.clear()
+        system.iaq_pm25_lta = None
+        assert sensor.native_value is None
+        assert len(caplog.messages) == 1
+        assert sensor.name in caplog.messages[0]
+
     sensor_dict = lennox_iaq_sensors[0]
     sensor = S40IAQSensor(hass, manager, system, ble_device, sensor_dict)
     assert sensor.native_value == system.iaq_mitigation_action
