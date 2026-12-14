@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor."""
+"""Support for Lennoxs30 weather (WT env) sensors."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -143,9 +143,9 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         self._sensor_dict: dict = sensor_dict
         self._myname: str = self._system.name + " " + sensor_dict["name"]
         self._system_attr: str = sensor_dict["input"]
-        self._unavailable_value: str = sensor_dict.get("unavailable_value")
-        self._availability_attribute: str = sensor_dict.get("availability_attribute")
-        self._precision: int = sensor_dict.get("precision")
+        self._unavailable_value: str | None = sensor_dict.get("unavailable_value")
+        self._availability_attribute: str | None = sensor_dict.get("availability_attribute")
+        self._precision: int | None = sensor_dict.get("precision")
         self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
         self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
         self._uom = sensor_dict.get("uom")
@@ -203,7 +203,7 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         return self._state_class
 
     @property
-    def device_class(self) -> SensorDeviceClass:
+    def device_class(self) -> SensorDeviceClass | None:
         """Return the device class."""
         return self._device_class
 
