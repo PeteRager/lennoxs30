@@ -194,8 +194,7 @@ def _create_ble_sensors(hass: HomeAssistant, manager: Manager, system: lennox_sy
     elif ble_device.controlModelNumber == "22V26":
         ble_sensors = lennox_22v26_sensors
     elif ble_device.controlModelNumber == "21P02":
-        for sensor_item in lennox_iaq_sensors:
-            sensor_list.append(S40IAQSensor(hass, manager, system, ble_device, sensor_item))
+        sensor_list.extend(S40IAQSensor(hass, manager, system, ble_device, sensor_item) for sensor_item in lennox_iaq_sensors)
         ble_sensors = lennox_21p02_sensors
     if ble_sensors:
         for sensor_dict in ble_sensors:
