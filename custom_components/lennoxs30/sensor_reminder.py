@@ -33,6 +33,7 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
     )
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, reminder: LennoxReminder) -> None:
+        """Initialize the reminder sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._reminder: LennoxReminder = reminder
@@ -47,12 +48,13 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
-        """Callback to execute on data change."""
+        """Call back to execute on data change."""
         _LOGGER.debug("update_callback S30ReminderSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         return (self._system.unique_id + UNIQUE_ID_SUFFIX_REMINDER + str(self._reminder.reminder_id)).replace("-", "")
 
     @property
@@ -91,24 +93,29 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def native_value(self) -> int | None:
+        """Return the percent of the reminder remaining."""
         if self._reminder.enabled is not True or self._reminder.is_valid is not True:
             return None
         return self._reminder.remaining_pct
 
     @property
     def native_unit_of_measurement(self) -> str:
+        """Return the native unit of measurement."""
         return PERCENTAGE
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {
             "identifiers": {(LENNOX_DOMAIN, self._system.unique_id)},
         }
