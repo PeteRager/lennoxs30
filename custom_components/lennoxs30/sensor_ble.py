@@ -49,6 +49,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         status_value: LennoxBleInput,
         sensor_dict: dict,
     ) -> None:
+        """Initialize the BLE sensor."""
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._myname: str = self._system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
@@ -91,6 +92,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         return helper_create_system_unique_id(
             self._system,
             f"{UNIQUE_ID_SUFFIX_BLE}_{self._ble_device.ble_id}_{self._sensor_value.input_id}",
@@ -98,10 +100,12 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def native_value(self):
+    def native_value(self) -> float | None:
+        """Return the sensor value as a rounded float."""
         try:
             return round(float(self._sensor_value.value), 1)
         except ValueError as e:
@@ -115,10 +119,12 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return self._state_class
 
     @property
     def device_class(self) -> SensorDeviceClass:
+        """Return the device class."""
         return self._device_class
 
     @property
@@ -130,10 +136,12 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         return self._uom
 
     @property
     def available(self) -> bool:
+        """Return entity availability."""
         if self._ble_device.commStatus != LENNOX_BLE_COMMSTATUS_AVAILABLE:
             return False
         if self._status_value is not None and self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
@@ -142,4 +150,5 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def entity_category(self) -> EntityCategory:
+        """Return the entity category."""
         return self._entity_category
