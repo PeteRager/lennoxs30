@@ -24,7 +24,7 @@ _LOGGER = logging.getLogger(__name__)
 class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S40 WTEnvSensor Sensors."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_wifi_rssi"
@@ -48,8 +48,8 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
-        """Callback to execute on data change."""
+    def update_callback(self) -> None:
+        """Call back to execute on data change."""
         _LOGGER.debug("update_callback WifiRSSISensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
@@ -58,7 +58,7 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         return (self._system.unique_id + UNIQUE_ID_SUFFIX_WIFI_RSSI).replace("-", "")
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         attrs: dict[str, Any] = {}
         attrs["macAddr"] = self._system.wifi_macAddr
@@ -72,23 +72,23 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         return attrs
 
     @property
-    def name(self):
+    def name(self) -> str:
         return self._myname
 
     @property
-    def native_value(self):
+    def native_value(self) -> int | None:
         return self._system.wifi_rssi
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> str:
         return SIGNAL_STRENGTH_DECIBELS_MILLIWATT
 
     @property
-    def device_class(self):
+    def device_class(self) -> SensorDeviceClass:
         return SensorDeviceClass.SIGNAL_STRENGTH
 
     @property
-    def state_class(self):
+    def state_class(self) -> SensorStateClass:
         return SensorStateClass.MEASUREMENT
 
     @property
@@ -98,5 +98,5 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         }
 
     @property
-    def entity_category(self):
+    def entity_category(self) -> EntityCategory:
         return EntityCategory.DIAGNOSTIC
