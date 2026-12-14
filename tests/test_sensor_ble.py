@@ -68,6 +68,12 @@ async def test_ble_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, c
         assert "NOT_A_NUMBER" in caplog.messages[0]
         assert "could not convert" in caplog.messages[0]
 
+        caplog.clear()
+        input_sensor.value = None
+        assert sensor.native_value is None
+        assert len(caplog.messages) == 1
+        assert sensor.name in caplog.messages[0]
+
 
 @pytest.mark.asyncio
 async def test_ble_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):

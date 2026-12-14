@@ -1,4 +1,4 @@
-"""Support for Lennoxs30 outdoor temperature sensor."""
+"""Support for Lennox S40 BLE sensors."""
 
 # pylint: disable=global-statement
 # pylint: disable=broad-except
@@ -8,10 +8,13 @@
 import logging
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
+    SensorStateClass,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityCategory
 from lennoxs30api import (
     LENNOX_BLE_COMMSTATUS_AVAILABLE,
     LENNOX_BLE_STATUS_INPUT_AVAILABLE,
@@ -37,7 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 class S40BleSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S40 BLE Sensors."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         hass: HomeAssistant,
         manager: Manager,
@@ -46,7 +49,8 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         sensor_value: LennoxBleInput,
         status_value: LennoxBleInput,
         sensor_dict: dict,
-    ):
+    ) -> None:
+        """Initialize the BLE sensor."""
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._myname: str = self._system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
@@ -55,9 +59,9 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         self._sensor_value: LennoxBleInput = sensor_value
         self._status_value: LennoxBleInput = status_value
         self._uom: str = sensor_dict.get("uom", lennox_uom_to_ha_uom(sensor_value.unit))
-        self._state_class: str = sensor_dict.get("state_class")
-        self._device_class: str = sensor_dict.get("device_class")
-        self._entity_category: str = sensor_dict.get("entity_category")
+        self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
+        self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
+        self._entity_category: EntityCategory | None = sensor_dict.get("entity_category")
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -69,40 +73,43 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
         await super().async_added_to_hass()
 
-    def commstatus_update(self):
-        """Callback to execute on data change."""
+    def commstatus_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("commstatus_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
-    def sensor_value_update(self):
-        """Callback to execute on data change."""
+    def sensor_value_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("sensor_value_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
-    def status_value_update(self):
-        """Callback to execute on data change."""
+    def status_value_update(self) -> None:
+        """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("status_value_update S40BleSensor myname [%s]", self._myname)
         self.schedule_update_ha_state()
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         return helper_create_system_unique_id(
             self._system,
             f"{UNIQUE_ID_SUFFIX_BLE}_{self._ble_device.ble_id}_{self._sensor_value.input_id}",
         )
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def native_value(self):
+    def native_value(self) -> float | None:
+        """Return the sensor value as a rounded float."""
         try:
             return round(float(self._sensor_value.value), 1)
-        except ValueError as e:
+        except (ValueError, TypeError) as e:
             _LOGGER.warning(
                 "native_value myname [%s] sensor value [%s] exception: [%s]",
                 self._myname,
@@ -112,11 +119,13 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         return None
 
     @property
-    def state_class(self):
+    def state_class(self) -> SensorStateClass | None:
+        """Return the state class."""
         return self._state_class
 
     @property
-    def device_class(self):
+    def device_class(self) -> SensorDeviceClass | None:
+        """Return the device class."""
         return self._device_class
 
     @property
@@ -127,18 +136,20 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         }
 
     @property
-    def native_unit_of_measurement(self):
+    def native_unit_of_measurement(self) -> str | None:
+        """Return the native unit of measurement."""
         return self._uom
 
     @property
     def available(self) -> bool:
+        """Return entity availability."""
         if self._ble_device.commStatus != LENNOX_BLE_COMMSTATUS_AVAILABLE:
             return False
-        if self._status_value is not None:
-            if self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
-                return False
+        if self._status_value is not None and self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
+            return False
         return super().available
 
     @property
-    def entity_category(self):
+    def entity_category(self) -> EntityCategory | None:
+        """Return the entity category."""
         return self._entity_category
