@@ -31,7 +31,7 @@ async def test_power_inverter_sensor(hass, manager: Manager, caplog):
     assert s.should_poll == False
     assert s.available == True
     assert s.update() == True
-    assert len(s.extra_state_attributes) == 0
+    assert s.extra_state_attributes is None
 
     system.diagInverterInputCurrent = None
     system.diagInverterInputVoltage = None

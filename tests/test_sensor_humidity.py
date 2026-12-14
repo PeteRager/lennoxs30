@@ -36,7 +36,7 @@ async def test_humidity_sensor(hass, manager: Manager, caplog):
     assert s.should_poll is False
     assert s.available is True
     assert s.update() is True
-    assert len(s.extra_state_attributes) == 0
+    assert s.extra_state_attributes is None
 
     assert s.state == zone.humidity
     assert s.unit_of_measurement == PERCENTAGE

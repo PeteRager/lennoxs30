@@ -31,7 +31,7 @@ async def test_alert_sensor(hass, manager: Manager):
     assert sensor.available is True
     assert sensor.update() is True
     assert sensor.state_class is None
-    assert len(sensor.extra_state_attributes) == 0
+    assert sensor.extra_state_attributes is None
 
     assert sensor.state == system.alert
 

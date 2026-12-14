@@ -36,7 +36,7 @@ async def test_outdoor_temperature_sensor(hass, manager: Manager, caplog):
     assert s.should_poll is False
     assert s.update() is True
     assert s.name == system.name + "_outdoor_temperature"
-    assert len(s.extra_state_attributes) == 0
+    assert s.extra_state_attributes is None
     manager.is_metric = False
     assert s.native_value == system.outdoorTemperature
     assert s.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT

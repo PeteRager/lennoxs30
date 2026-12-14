@@ -144,7 +144,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         sensor_list.append(S30AlertSensor(hass, manager, system))
         sensor_list.append(S30ActiveAlertsList(hass, manager, system))
 
-        sensor_list.append(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
+        sensor_list.extend(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
 
         if manager.api.isLANConnection:
             sensor_list.append(WifiRSSISensor(hass, manager, system))
