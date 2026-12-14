@@ -273,7 +273,7 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         self._system.registerOnUpdateCallback(self.system_update_callback, ["diagLevel"])
         await super().async_added_to_hass()
 
-    def update_callback(self, eid_did, newval) -> None:
+    def update_callback(self, _eid_did: str, newval: object) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback S30DiagSSensor myname [%s] value [%s]", self._myname, newval)
