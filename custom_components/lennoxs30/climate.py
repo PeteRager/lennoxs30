@@ -34,7 +34,6 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from lennoxs30api import (
-    EC_BAD_PARAMETERS,
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
     LENNOX_HUMID_OPERATION_WAITING,
@@ -224,7 +223,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return UnitOfTemperature.FAHRENHEIT
         return UnitOfTemperature.CELSIUS
 
-    # TODO: Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
+    # Compatibility for Home Assistant < 2026.11.0; remove in 2027.3.0.
     @property
     def temperature_unit(self) -> UnitOfTemperature:
         """Return the unit of measurement."""
@@ -296,7 +295,8 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return self._zone.getTargetTemperatureF()
         return self._zone.getTargetTemperatureC()
 
-    # TODO: Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
@@ -322,7 +322,8 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 _LOGGER.debug("climate:native_current_temperature name [%s] temperature [%s] C", self._myname, t)
         return t
 
-    # TODO: Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def current_temperature(self) -> float | None:
         """Return the current temperature."""
@@ -343,7 +344,8 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             _LOGGER.debug("climate:native_target_temperature_high name [%s] temperature [%s] C", self._myname, self._zone.cspC)
         return self._zone.cspC
 
-    # TODO: Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def target_temperature_high(self) -> float | None:
         """Return the highbound target temperature we try to reach."""
@@ -364,7 +366,8 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             _LOGGER.debug("climate:native_target_temperature_low name [%s] temperature [%s] C", self._myname, self._zone.hspC)
         return self._zone.hspC
 
-    # TODO: Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def target_temperature_low(self) -> float | None:
         """Return the lowbound target temperature we try to reach."""
@@ -566,7 +569,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             _LOGGER.debug("climate:preset_modes name[%s] presets[%s]", self._myname, presets)
         return presets
 
-    async def async_set_preset_mode(self, preset_mode: str) -> None:
+    async def async_set_preset_mode(self, preset_mode: str) -> None:  # noqa: C901, PLR0912
         """Set the preset mode."""
         _LOGGER.info("climate:async_set_preset_mode name [%s] preset_mode [%s]", self._myname, preset_mode)
         if self.is_zone_disabled:
@@ -630,7 +633,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return []
         return FAN_MODES
 
-    async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:
+    async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:  # noqa: C901, PLR0912, PLR0915
         """Set new target temperature."""
         if self.is_zone_disabled:
             err = f"Unable to set_temperature as zone [{self._myname}] is disabled"
@@ -678,19 +681,23 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             err = f"climate:async_set_temperature - zone in single setpoint mode must provide [{ATTR_TEMPERATURE}] - zone [{self._myname}]"
             raise HomeAssistantError(err)
 
+        # A single temperature (outside single setpoint mode) only maps to a setpoint in COOL or HEAT;
+        # other modes (HEAT_COOL, OFF, DRY, etc.) are rejected here, before any mode change is made.
+        target_hvac_mode = r_hvac_mode if r_hvac_mode is not None else self.hvac_mode
+        if target_hvac_mode is None or (
+            r_temperature is not None
+            and not self._zone.system.single_setpoint_mode
+            and target_hvac_mode not in (HVACMode.COOL, HVACMode.HEAT)
+        ):
+            err = f"set_temperature [{self._myname}] System Mode is [{target_hvac_mode}] unable to set temperature"
+            raise HomeAssistantError(err)
+
         try:
             # If an HVAC mode is requested; and we are not in that mode, then the first step
             # is to switch the zone into that mode before setting the temperature
             if r_hvac_mode is not None and r_hvac_mode != self.hvac_mode:
                 _LOGGER.debug("climate:async_set_temperature zone [%s] setting hvacMode [%s]", self._myname, r_hvac_mode)
                 await self.async_set_hvac_mode(r_hvac_mode)
-
-            if r_hvac_mode is None:
-                r_hvac_mode = self.hvac_mode
-
-            if r_hvac_mode is None:
-                err = f"set_temperature System Mode is [{r_hvac_mode}] unable to set temperature"
-                raise S30Exception(err, EC_BAD_PARAMETERS, 10)
 
             if r_temperature is not None:
                 if self._zone.system.single_setpoint_mode:
@@ -703,7 +710,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                         await self._zone.perform_setpoint(r_sp=r_temperature)
                     else:
                         await self._zone.perform_setpoint(r_spC=r_temperature)
-                elif r_hvac_mode == HVACMode.COOL:
+                elif target_hvac_mode == HVACMode.COOL:
                     _LOGGER.debug(
                         "climate:async_set_temperature set_temperature system in cool mode - zone [%s] temperature [%s]",
                         self._myname,
@@ -713,7 +720,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                         await self._zone.perform_setpoint(r_csp=r_temperature)
                     else:
                         await self._zone.perform_setpoint(r_cspC=r_temperature)
-                elif r_hvac_mode == HVACMode.HEAT:
+                elif target_hvac_mode == HVACMode.HEAT:
                     _LOGGER.debug(
                         "climate:async_set_temperature set_temperature system in heat mode - zone [%s] sp [%s]",
                         self._myname,
@@ -723,9 +730,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                         await self._zone.perform_setpoint(r_hsp=r_temperature)
                     else:
                         await self._zone.perform_setpoint(r_hspC=r_temperature)
-                else:
-                    err = f"set_temperature System Mode is [{r_hvac_mode}] unable to set temperature"
-                    raise S30Exception(err, EC_BAD_PARAMETERS, 11)
             else:
                 _LOGGER.debug("climate:async_set_temperature zone [%s] csp [%s] hsp [%s]", self._myname, r_csp, r_hsp)
                 if self._manager.is_metric is False:
