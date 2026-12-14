@@ -136,27 +136,33 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_DL").replace("-", "")
 
     @property
     def name(self) -> str:
+        """Return the name."""
         return self._myname
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         return 2
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         return 0
 
     @property
     def native_step(self) -> float:
+        """Return the step size."""
         return 1
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         return self._system.diagLevel
 
     async def async_set_native_value(self, value: float) -> None:
@@ -226,39 +232,46 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_DOC").replace("-", "")
 
     @property
     def name(self) -> str:
+        """Return the name."""
         return self._myname
 
     @property
     def native_unit_of_measurement(self) -> UnitOfTemperature:
+        """Return the unit of measurement."""
         if self._manager.is_metric is False:
             return UnitOfTemperature.FAHRENHEIT
         return UnitOfTemperature.CELSIUS
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         if self._manager.is_metric:
             return self._system.enhancedDehumidificationOvercoolingC_max
         return self._system.enhancedDehumidificationOvercoolingF_max
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         if self._manager.is_metric:
             return self._system.enhancedDehumidificationOvercoolingC_min
         return self._system.enhancedDehumidificationOvercoolingF_min
 
     @property
     def native_step(self) -> float:
+        """Return the step size."""
         if self._manager.is_metric:
             return self._system.enhancedDehumidificationOvercoolingC_inc
         return self._system.enhancedDehumidificationOvercoolingF_inc
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         if self._manager.is_metric:
             return self._system.enhancedDehumidificationOvercoolingC
         return self._system.enhancedDehumidificationOvercoolingF
@@ -313,31 +326,38 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_CIRC_TIME").replace("-", "")
 
     @property
     def name(self) -> str:
+        """Return the name."""
         return self._myname
 
     @property
     def native_unit_of_measurement(self) -> str:
+        """Return the unit of measurement."""
         return PERCENTAGE
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         return LENNOX_CIRCULATE_TIME_MAX
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         return LENNOX_CIRCULATE_TIME_MIN
 
     @property
     def native_step(self) -> float:
+        """Return the step size."""
         return 1.0
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         return self._system.circulateTime
 
     async def async_set_native_value(self, value: float) -> None:
@@ -383,27 +403,33 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + UNIQUE_ID_SUFFIX_TIMED_VENTILATION_NUMBER).replace("-", "")
 
     @property
     def name(self) -> str:
+        """Return the name."""
         return self._myname
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         return 1440
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         return 0
 
     @property
     def native_step(self) -> float:
+        """Return the step size."""
         return 1
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         return int(self._system.ventilationRemainingTime / 60)
 
     async def async_set_native_value(self, value: float) -> None:
@@ -426,6 +452,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def native_unit_of_measurement(self) -> UnitOfTime:
+        """Return the unit of measurement."""
         return UnitOfTime.MINUTES
 
     @property
@@ -518,6 +545,7 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return unique_id."""
         # HA fails with dashes in IDs
         return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER}_{self.equipment.equipment_id}_{self.parameter.pid}").replace(
             "-", ""
@@ -525,22 +553,27 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def name(self) -> str:
+        """Return the name."""
         return self._myname
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         return float(self.parameter.range_max)
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         return float(self.parameter.range_min)
 
     @property
     def native_step(self) -> float:
+        """Return the step size."""
         return float(self.parameter.range_inc)
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         return float(self.parameter.value)
 
     async def async_set_native_value(self, value: float) -> None:
@@ -576,14 +609,17 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def entity_category(self) -> EntityCategory:
+        """Return the entity category."""
         return EntityCategory.CONFIG
 
     @property
     def mode(self) -> NumberMode:
+        """Return the input mode."""
         return NumberMode.BOX
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the extra state attributes."""
         return helper_get_parameter_extra_attributes(self.equipment, self.parameter)
 
     async def async_set_zonetest_parameter(self, value: float, enabled: bool) -> None:
@@ -641,14 +677,17 @@ class HumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         return self._zone.maxHumSp
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         return self._zone.minHumSp
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         return self._zone.husp
 
     async def async_set_native_value(self, value: float) -> None:
@@ -695,14 +734,17 @@ class DehumidifySetpointNumber(S30BaseEntityMixin, NumberEntity):
 
     @property
     def native_max_value(self) -> float:
+        """Return the maximum value."""
         return self._zone.maxDehumSp
 
     @property
     def native_min_value(self) -> float:
+        """Return the minimum value."""
         return self._zone.minDehumSp
 
     @property
     def native_value(self) -> float:
+        """Return the current value."""
         return self._zone.desp
 
     async def async_set_native_value(self, value: float) -> None:
