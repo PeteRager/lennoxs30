@@ -25,6 +25,7 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S40 WTEnvSensor Sensors."""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the WiFi RSSI sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_wifi_rssi"
@@ -55,6 +56,7 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         return (self._system.unique_id + UNIQUE_ID_SUFFIX_WIFI_RSSI).replace("-", "")
 
     @property
@@ -73,30 +75,37 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
 
     @property
     def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
     def native_value(self) -> int | None:
+        """Return the WiFi RSSI value."""
         return self._system.wifi_rssi
 
     @property
     def native_unit_of_measurement(self) -> str:
+        """Return the native unit of measurement."""
         return SIGNAL_STRENGTH_DECIBELS_MILLIWATT
 
     @property
     def device_class(self) -> SensorDeviceClass:
+        """Return the device class."""
         return SensorDeviceClass.SIGNAL_STRENGTH
 
     @property
     def state_class(self) -> SensorStateClass:
+        """Return the state class."""
         return SensorStateClass.MEASUREMENT
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {
             "identifiers": {(LENNOX_DOMAIN, self._system.unique_id)},
         }
 
     @property
     def entity_category(self) -> EntityCategory:
+        """Return the entity category."""
         return EntityCategory.DIAGNOSTIC
