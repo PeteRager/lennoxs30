@@ -53,7 +53,6 @@ class S30ControllerDevice(Device):
 
         device_entry = device_registry.async_get_or_create(
             config_entry_id=self._config_entry.entry_id,
-            #            connections={(dr.CONNECTION_NETWORK_MAC, config.mac)},
             identifiers={(LENNOX_DOMAIN, self.unique_name)},
             manufacturer=LENNOX_MFG,
             suggested_area="basement",
@@ -188,10 +187,7 @@ class S30AuxiliaryUnit(Device):
     def unique_name(self) -> str:
         """Return unique name."""
         # Not sure if every device has a serial number.
-        if self.equipment.unit_serial_number is None:
-            suffix = self.equipment.equipment_id
-        else:
-            suffix = self.equipment.unit_serial_number
+        suffix = self.equipment.equipment_id if self.equipment.unit_serial_number is None else self.equipment.unit_serial_number
         return f"{self._system.unique_id}_{suffix}"
 
     @property
@@ -228,6 +224,7 @@ class S30VentilationUnit(Device):
         system: lennox_system,
         s30_device: S30ControllerDevice,
     ) -> None:
+        """Initialize the object."""
         super().__init__(None)
         self._hass = hass
         self._system = system
