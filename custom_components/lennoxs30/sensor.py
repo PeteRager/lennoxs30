@@ -6,7 +6,7 @@
 # pylint: disable=line-too-long
 # pylint: disable=invalid-name
 import logging
-from typing import Any
+from typing import Any, ClassVar
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -637,7 +637,7 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
     """Base class for zone runtime sensors."""
 
     _attr_entity_registry_enabled_default = False
-    _zone_update_fields: list[str] = []
+    _zone_update_fields: ClassVar[list[str]] = []
     _unique_id_suffix: str = ""
     _name_suffix: str = ""
 
@@ -676,7 +676,7 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
 class S30ZoneHumidityOperationSensor(S30ZoneRuntimeSensor):
     """Zone humidity operation sensor."""
 
-    _zone_update_fields = ["humOperation"]
+    _zone_update_fields: ClassVar[list[str]] = ["humOperation"]
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION
     _name_suffix = "humidity_operation"
 
@@ -692,7 +692,7 @@ class S30ZoneDemandSensor(S30ZoneRuntimeSensor):
 
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _zone_update_fields = ["demand"]
+    _zone_update_fields: ClassVar[list[str]] = ["demand"]
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_DEMAND
     _name_suffix = "demand"
 
