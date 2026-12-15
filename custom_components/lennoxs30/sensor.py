@@ -61,7 +61,7 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "lennoxs30"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:  # noqa: C901
     """Set up the home assistant entities."""
     sensor_list = []
     created_ble_devices: set[tuple[str, int]] = set()
