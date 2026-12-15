@@ -2,17 +2,18 @@
 
 # pylint: disable=line-too-long
 # pylint: disable=invalid-name
-import logging
 from datetime import datetime
+import logging
 from typing import Any
+
+from lennoxs30api import lennox_system
+from lennoxs30api.lennox_reminder import LennoxReminder
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.util import dt as dt_util
-from lennoxs30api import lennox_system
-from lennoxs30api.lennox_reminder import LennoxReminder
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin

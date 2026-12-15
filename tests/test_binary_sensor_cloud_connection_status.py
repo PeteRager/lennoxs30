@@ -1,20 +1,12 @@
 from unittest.mock import patch
 
-import pytest
-from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
-)
-from lennoxs30api.s30api_async import (
-    lennox_system,
-)
-
-from custom_components.lennoxs30 import (
-    DS_CONNECTED,
-    DS_RETRY_WAIT,
-    Manager,
-)
+from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.binary_sensor import S30CloudConnectedStatus
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 
 
 @pytest.mark.asyncio

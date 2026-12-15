@@ -7,7 +7,12 @@
 import logging
 from unittest.mock import patch
 
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from custom_components.lennoxs30.sensor import S30DiagSensor
+from lennoxs30api.s30api_async import lennox_equipment_diagnostic, lennox_system
 import pytest
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     PERCENTAGE,
@@ -20,11 +25,7 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.helpers.entity import EntityCategory
-from lennoxs30api.s30api_async import lennox_equipment_diagnostic, lennox_system
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S30DiagSensor
 from tests.conftest import conftest_base_entity_availability, loadfile
 
 

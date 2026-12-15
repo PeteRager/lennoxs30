@@ -3,7 +3,16 @@
 # pylint: disable=line-too-long
 import logging
 
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from custom_components.lennoxs30.helpers import (
+    helper_create_equipment_entity_name,
+    helper_create_zone_entity_name,
+    helper_get_equipment_device_info,
+    lennox_uom_to_ha_uom,
+)
 import pytest
+
 from homeassistant.const import (
     PERCENTAGE,
     UnitOfElectricCurrent,
@@ -12,15 +21,6 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolumeFlowRate,
-)
-
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.helpers import (
-    helper_create_equipment_entity_name,
-    helper_create_zone_entity_name,
-    helper_get_equipment_device_info,
-    lennox_uom_to_ha_uom,
 )
 
 

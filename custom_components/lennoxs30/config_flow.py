@@ -10,20 +10,14 @@ import logging
 import re
 from typing import Any
 
+from lennoxs30api.s30exception import EC_LOGIN, S30Exception
 import voluptuous as vol
+
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
-from homeassistant.const import (
-    CONF_EMAIL,
-    CONF_HOST,
-    CONF_PASSWORD,
-    CONF_PROTOCOL,
-    CONF_SCAN_INTERVAL,
-    CONF_TIMEOUT,
-)
+from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
-from lennoxs30api.s30exception import EC_LOGIN, S30Exception
 
 from . import Manager
 from .const import (
@@ -275,7 +269,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> OptionsFlowHandler:  # noqa: ARG004
+    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> OptionsFlowHandler:
         """Return the options flow handler."""
         return OptionsFlowHandler()
 

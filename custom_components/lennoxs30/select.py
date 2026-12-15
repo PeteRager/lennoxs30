@@ -9,18 +9,7 @@
 import logging
 from typing import Any
 
-from homeassistant.components.climate.const import HVACMode
-from homeassistant.components.select import SelectEntity
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from lennoxs30api.lennox_equipment import (
-    LENNOX_EQUIPMENT_PARAMETER_FORMAT_RADIO,
-    lennox_equipment,
-    lennox_equipment_parameter,
-)
+from lennoxs30api.lennox_equipment import LENNOX_EQUIPMENT_PARAMETER_FORMAT_RADIO, lennox_equipment, lennox_equipment_parameter
 from lennoxs30api.s30api_async import (
     LENNOX_DEHUMIDIFICATION_MODE_AUTO,
     LENNOX_DEHUMIDIFICATION_MODE_HIGH,
@@ -40,6 +29,14 @@ from lennoxs30api.s30api_async import (
 )
 from lennoxs30api.s30exception import S30Exception
 
+from homeassistant.components.climate.const import HVACMode
+from homeassistant.components.select import SelectEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
 from . import DOMAIN, Manager
 from .base_entity import S30BaseEntityMixin
 from .const import (
@@ -49,16 +46,12 @@ from .const import (
     UNIQUE_ID_SUFFIX_VENTILATION_SELECT,
     UNIQUE_ID_SUFFIX_ZONEMODE_SELECT,
 )
-from .helpers import (
-    helper_create_equipment_entity_name,
-    helper_get_equipment_device_info,
-    helper_get_parameter_extra_attributes,
-)
+from .helpers import helper_create_equipment_entity_name, helper_get_equipment_device_info, helper_get_parameter_extra_attributes
 
 _LOGGER = logging.getLogger(__name__)
 
 
-async def async_setup_entry(  # noqa: C901
+async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
@@ -363,7 +356,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         try:
             return self.parameter.radio[int(self.parameter.value)]
         except (KeyError, TypeError, ValueError):
-            _LOGGER.error(  # noqa: TRY400
+            _LOGGER.error(
                 "EquipmentParameterSelect unable to find current radio option value [%s] pid [%s] radio [%s]",
                 self.parameter.value,
                 self.parameter.pid,

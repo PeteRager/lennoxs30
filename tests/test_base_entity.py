@@ -1,23 +1,18 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-import pytest
+from custom_components.lennoxs30 import DOMAIN, DS_CONNECTED, DS_LOGIN_FAILED, DS_RETRY_WAIT, Manager
+from custom_components.lennoxs30.base_entity import S30BaseEntityMixin
+from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
 from freezegun.api import FrozenDateTimeFactory
+from lennoxs30api import lennox_system
+import pytest
+
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
-from lennoxs30api import lennox_system
 
-from custom_components.lennoxs30 import (
-    DOMAIN,
-    DS_CONNECTED,
-    DS_LOGIN_FAILED,
-    DS_RETRY_WAIT,
-    Manager,
-)
-from custom_components.lennoxs30.base_entity import S30BaseEntityMixin
-from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
 from tests.conftest import LennoxMessageSender, MockLennoxApi, create_lennox_config_entry
 
 # The zone temperature sensor stands in for any entity using S30BaseEntityMixin.

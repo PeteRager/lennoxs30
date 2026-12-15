@@ -7,24 +7,15 @@
 
 from unittest.mock import patch
 
-import pytest
-from homeassistant.const import UnitOfTemperature
-from lennoxs30api.s30api_async import (
-    lennox_system,
-)
-
-from custom_components.lennoxs30 import (
-    Manager,
-)
+from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.number import (
-    DehumidificationOverCooling,
-)
-from tests.conftest import (
-    conf_test_exception_handling,
-    conf_test_number_info_async_set_native_value,
-    conftest_base_entity_availability,
-)
+from custom_components.lennoxs30.number import DehumidificationOverCooling
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.const import UnitOfTemperature
+
+from tests.conftest import conf_test_exception_handling, conf_test_number_info_async_set_native_value, conftest_base_entity_availability
 
 
 @pytest.mark.asyncio

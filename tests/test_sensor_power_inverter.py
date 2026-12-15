@@ -1,20 +1,15 @@
 import logging
 from unittest.mock import patch
 
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from custom_components.lennoxs30.sensor import S30InverterPowerSensor
+from lennoxs30api.s30api_async import lennox_system
 import pytest
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfPower
-from lennoxs30api.s30api_async import (
-    lennox_system,
-)
 
-from custom_components.lennoxs30 import (
-    Manager,
-)
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import (
-    S30InverterPowerSensor,
-)
 from tests.conftest import conftest_base_entity_availability
 
 

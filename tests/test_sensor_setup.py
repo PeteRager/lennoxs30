@@ -3,19 +3,6 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
-from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
-from lennoxs30api.s30api_async import (
-    LENNOX_PRODUCT_TYPE_S40,
-    LENNOX_STATUS_GOOD,
-    LENNOX_STATUS_NOT_EXIST,
-)
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
-from syrupy.assertion import SnapshotAssertion
-
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import (
     CONF_CLOUD_CONNECTION,
@@ -23,6 +10,16 @@ from custom_components.lennoxs30.const import (
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_SENSORS,
 )
+from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, LENNOX_STATUS_GOOD, LENNOX_STATUS_NOT_EXIST
+import pytest
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
+
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
+
 from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
 
 

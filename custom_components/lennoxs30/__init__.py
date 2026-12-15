@@ -6,16 +6,20 @@
 # pylint: disable=invalid-name
 
 import asyncio
+from asyncio.locks import Event
+from collections.abc import Callable
 import contextlib
+from functools import partial
 import logging
 import re
 import time
-from asyncio.locks import Event
-from collections.abc import Callable
-from functools import partial
 from typing import Any
 
+from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception, lennox_system, s30api_async
+from lennoxs30api.lennox_ble import LennoxBle
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT
 import voluptuous as vol
+
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import (
     CONF_EMAIL,
@@ -29,22 +33,10 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
-from lennoxs30api import (
-    EC_HTTP_ERR,
-    EC_LOGIN,
-    EC_UNAUTHORIZED,
-    S30Exception,
-    lennox_system,
-    s30api_async,
-)
-from lennoxs30api.lennox_ble import LennoxBle
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT
 
 from .const import (
     CONF_ALLERGEN_DEFENDER_SWITCH,
@@ -273,7 +265,7 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
 _FIRST_ENTRY_TITLE: str = None
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  # noqa: PLR0915
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up config entry."""
     _LOGGER.debug(
         "async_setup_entry UniqueID [%s] Data [%s]",
@@ -282,7 +274,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  #
     )
 
     # Determine if this is the first entry that gets S30.State.
-    global _FIRST_ENTRY_TITLE  # noqa: PLW0603
+    global _FIRST_ENTRY_TITLE
     index: int = 1
     if _FIRST_ENTRY_TITLE is None:
         _FIRST_ENTRY_TITLE = entry.title
@@ -398,7 +390,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await manager.async_shutdown(None)
         except S30Exception as err:
-            _LOGGER.error(  # noqa: TRY400
+            _LOGGER.error(
                 "async_unload_entry entry [%s] error [%s]",
                 entry.unique_id,
                 err.as_string(),
@@ -413,7 +405,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 class Manager:
     """Manages the connection to cloud or local via API."""
 
-    def __init__(  # noqa: PLR0913
+    def __init__(
         self,
         *,
         hass: HomeAssistant,
@@ -665,7 +657,7 @@ class Manager:
             _LOGGER.info("Committing new device unique ids for connection [%s] [%s] [%s]", self.api.ip, k, v)
             dev_reg.async_update_device(k, new_identifiers={(LENNOX_DOMAIN, v)})
 
-    async def create_devices(self) -> None:  # noqa: C901, PLR0912
+    async def create_devices(self) -> None:
         """Create devices for the discoved lennox equipment."""
         for system in self.api.system_list:
             equip_device_map: dict[int, Device] = self.system_equip_device_map.get(system.sysId)
@@ -756,7 +748,7 @@ class Manager:
             except S30Exception as e:
                 if e.error_code == EC_LOGIN:
                     self.update_state(DS_LOGIN_FAILED)
-                    _LOGGER.error(  # noqa: TRY400
+                    _LOGGER.error(
                         "initialize_retry_task host [%s] %s",
                         self._ip_address,
                         e.as_string(),
@@ -769,7 +761,7 @@ class Manager:
                         self._ip_address,
                     )
                 else:
-                    _LOGGER.error(  # noqa: TRY400
+                    _LOGGER.error(
                         "async_setup host [%s] unexpected error %s",
                         self._ip_address,
                         e.as_string(),
@@ -860,7 +852,7 @@ class Manager:
                 self.update_state(DS_CONNECTED)
                 break
             except S30Exception as e:
-                _LOGGER.error("reinitialize_task host [%s] %s", self._ip_address, e.as_string())  # noqa: TRY400
+                _LOGGER.error("reinitialize_task host [%s] %s", self._ip_address, e.as_string())
                 if e.error_code == EC_LOGIN:
                     msg = f"Lennox30 unable to login host [{self._ip_address}]  - please check credentials and restart Home Assistant"
                     raise HomeAssistantError(msg) from e
@@ -870,7 +862,7 @@ class Manager:
         _LOGGER.debug("reinitialize_task host [%s] - reconnect successful", self._ip_address)
         self._retrieve_task = asyncio.create_task(self.message_pump_task())
 
-    async def event_wait_mp_wakeup(self, timeout: float) -> bool:  # noqa: ASYNC109
+    async def event_wait_mp_wakeup(self, timeout: float) -> bool:
         """Wakes up the message pump."""
         # suppress TimeoutError because we'll return False in case of timeout
         try:
@@ -879,7 +871,7 @@ class Manager:
             return False
         return self.mp_wakeup_event.is_set()
 
-    async def update_cloud_presence(self) -> None:  # noqa: C901
+    async def update_cloud_presence(self) -> None:
         """Update the cloud presense."""
         if self.last_cloud_presence_poll is None:
             self.last_cloud_presence_poll = time.time()
@@ -924,7 +916,7 @@ class Manager:
                         self._reinitialize = True
 
             except S30Exception as e:
-                _LOGGER.error(  # noqa: TRY400
+                _LOGGER.error(
                     "update_cloud_presence sysid [%s] error %s",
                     system.sysId,
                     e.as_string(),
@@ -939,7 +931,7 @@ class Manager:
         """Determine if object is reinitializing."""
         return self._reinitialize
 
-    async def message_pump_task(self) -> None:  # noqa: C901, PLR0912
+    async def message_pump_task(self) -> None:
         """Read and process incoming messages."""
         await self.event_wait_mp_wakeup(self._poll_interval)
         self._reinitialize = False

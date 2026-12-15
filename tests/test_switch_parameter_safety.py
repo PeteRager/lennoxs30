@@ -8,18 +8,15 @@
 import asyncio
 from unittest.mock import patch
 
-import pytest
-from homeassistant.helpers.entity import EntityCategory
-from lennoxs30api.s30api_async import lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH
 from custom_components.lennoxs30.switch import S30ParameterSafetySwitch
-from tests.conftest import (
-    conf_test_switch_info_async_turn_off,
-    conf_test_switch_info_async_turn_on,
-    conftest_base_entity_availability,
-)
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.helpers.entity import EntityCategory
+
+from tests.conftest import conf_test_switch_info_async_turn_off, conf_test_switch_info_async_turn_on, conftest_base_entity_availability
 
 
 @pytest.mark.asyncio

@@ -2,16 +2,14 @@
 
 from unittest.mock import patch
 
-import pytest
-from homeassistant.core import HomeAssistant
-from lennoxs30api.s30api_async import lennox_system, lennox_zone
-
 from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import (
-    LENNOX_DOMAIN,
-    UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION,
-)
+from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION
 from custom_components.lennoxs30.sensor import S30ZoneHumidityOperationSensor
+from lennoxs30api.s30api_async import lennox_system, lennox_zone
+import pytest
+
+from homeassistant.core import HomeAssistant
+
 from tests.conftest import conftest_base_entity_availability
 
 

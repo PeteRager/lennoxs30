@@ -1,20 +1,11 @@
 """Tests binary sensor setup"""
 
 # pylint: disable=protected-access
-import logging
 from collections import Counter
+import logging
 from unittest.mock import Mock
 
-import pytest
-from lennoxs30api.s30api_async import (
-    LENNOX_OUTDOOR_UNIT_AC,
-    LENNOX_OUTDOOR_UNIT_HP,
-    lennox_system,
-)
-
-from custom_components.lennoxs30 import (
-    Manager,
-)
+from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.binary_sensor import (
     S30AuxheatHighAmbientLockout,
     S30CloudConnectedStatus,
@@ -31,6 +22,9 @@ from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor, BleCo
 from custom_components.lennoxs30.ble_device_21p02 import lennox_21p02_binary_sensors
 from custom_components.lennoxs30.ble_device_22v25 import lennox_22v25_binary_sensors
 from custom_components.lennoxs30.const import MANAGER
+from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_AC, LENNOX_OUTDOOR_UNIT_HP, lennox_system
+import pytest
+
 from tests.conftest import loadfile
 
 

@@ -5,15 +5,16 @@
 from datetime import UTC, datetime
 from unittest.mock import Mock, patch
 
-import pytest
-from homeassistant.components.sensor import SensorStateClass
-from homeassistant.const import PERCENTAGE
-from lennoxs30api.s30api_async import lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN, MANAGER
 from custom_components.lennoxs30.sensor import async_setup_entry
 from custom_components.lennoxs30.sensor_reminder import S30ReminderSensor
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.components.sensor import SensorStateClass
+from homeassistant.const import PERCENTAGE
+
 from tests.conftest import conftest_base_entity_availability, loadfile
 
 

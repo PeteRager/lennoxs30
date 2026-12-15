@@ -4,14 +4,15 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import UnitOfDensity, UnitOfRatio
-from lennoxs30api.s30api_async import lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from custom_components.lennoxs30.sensor import S40IAQSensor, lennox_21p02_sensors, lennox_iaq_sensors
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import UnitOfDensity, UnitOfRatio
+
 from tests.conftest import conftest_base_entity_availability
 
 

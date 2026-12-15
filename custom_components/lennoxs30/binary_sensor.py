@@ -9,19 +9,16 @@ from __future__ import annotations
 import logging
 from typing import Any, ClassVar
 
-from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
-    BinarySensorEntity,
-)
+from lennoxs30api import LENNOX_OUTDOOR_UNIT_HP, lennox_system, lennox_zone
+from lennoxs30api.lennox_ble import LennoxBle
+
+from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from lennoxs30api import LENNOX_OUTDOOR_UNIT_HP, lennox_system, lennox_zone
-from lennoxs30api.lennox_ble import LennoxBle
-
-from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin

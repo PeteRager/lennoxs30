@@ -1,12 +1,13 @@
 """Test the diagnostics"""
 
 # pylint: disable=line-too-long
-import pytest
-from homeassistant import config_entries
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import MANAGER
 from custom_components.lennoxs30.diagnostics import async_get_config_entry_diagnostics
+import pytest
+
+from homeassistant import config_entries
+
 from tests.conftest import loadfile
 
 

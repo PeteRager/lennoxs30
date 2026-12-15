@@ -8,11 +8,17 @@
 import logging
 from typing import Any, ClassVar
 
-from homeassistant.components.sensor import (
-    SensorDeviceClass,
-    SensorEntity,
-    SensorStateClass,
+from lennoxs30api import (
+    LENNOX_BAD_STATUS,
+    LENNOX_STATUS_NOT_EXIST,
+    lennox_equipment,
+    lennox_equipment_diagnostic,
+    lennox_system,
+    lennox_zone,
 )
+from lennoxs30api.lennox_ble import LennoxBle
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
@@ -28,15 +34,6 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
-from lennoxs30api import (
-    LENNOX_BAD_STATUS,
-    LENNOX_STATUS_NOT_EXIST,
-    lennox_equipment,
-    lennox_equipment_diagnostic,
-    lennox_system,
-    lennox_zone,
-)
-from lennoxs30api.lennox_ble import LennoxBle
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -64,7 +61,7 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "lennoxs30"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:  # noqa: C901, PLR0912, PLR0915
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:
     """Set up the home assistant entities."""
     sensor_list = []
     created_ble_devices: set[tuple[str, int]] = set()

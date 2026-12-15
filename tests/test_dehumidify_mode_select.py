@@ -8,23 +8,20 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.exceptions import HomeAssistantError
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from custom_components.lennoxs30.select import DehumidificationModeSelect
 from lennoxs30api.s30api_async import (
     LENNOX_DEHUMIDIFICATION_MODE_AUTO,
     LENNOX_DEHUMIDIFICATION_MODE_HIGH,
     LENNOX_DEHUMIDIFICATION_MODE_MEDIUM,
     lennox_system,
 )
+import pytest
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.select import DehumidificationModeSelect
-from tests.conftest import (
-    conf_test_exception_handling,
-    conf_test_select_info_async_select_option,
-    conftest_base_entity_availability,
-)
+from homeassistant.exceptions import HomeAssistantError
+
+from tests.conftest import conf_test_exception_handling, conf_test_select_info_async_select_option, conftest_base_entity_availability
 
 
 @pytest.mark.asyncio

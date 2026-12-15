@@ -1,6 +1,8 @@
 from unittest.mock import patch
 
-import pytest
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.binary_sensor import S30HomeStateBinarySensor
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_SA_SETPOINT_STATE_AWAY,
     LENNOX_SA_SETPOINT_STATE_HOME,
@@ -8,12 +10,8 @@ from lennoxs30api.s30api_async import (
     LENNOX_SA_STATE_ENABLED_ACTIVE,
     lennox_system,
 )
+import pytest
 
-from custom_components.lennoxs30 import (
-    Manager,
-)
-from custom_components.lennoxs30.binary_sensor import S30HomeStateBinarySensor
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from tests.conftest import conftest_base_entity_availability
 
 

@@ -9,14 +9,15 @@ import asyncio
 import logging
 from typing import Any
 
+from lennoxs30api import lennox_system
+from lennoxs30api.s30exception import S30Exception
+
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from lennoxs30api import lennox_system
-from lennoxs30api.s30exception import S30Exception
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -147,7 +148,7 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
             "identifiers": {(DOMAIN, self._system.unique_id)},
         }
 
-    async def async_turn_on(self, **kwargs) -> None:
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn ventilation on."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
@@ -160,7 +161,7 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
             msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs) -> None:
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn ventilation off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
@@ -233,7 +234,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the allergen defender on."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
@@ -246,7 +247,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
             msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the allergen defender off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
@@ -306,7 +307,7 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn manual away mode on."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
@@ -319,7 +320,7 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
             msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn manual away mode off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
@@ -388,7 +389,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable smart away."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
@@ -401,7 +402,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
             msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable smart away."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
@@ -470,7 +471,7 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable zoning."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
@@ -483,7 +484,7 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
             msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable zoning."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
@@ -545,7 +546,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn parameter safety on and cancel any pending rearm."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         self._manager.parameter_safety_turn_on(self._system.sysId)
@@ -554,7 +555,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
             self._rearm_task = None
         self.schedule_update_ha_state()
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn parameter safety off and schedule it to rearm."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         self._manager.parameter_safety_turn_off(self._system.sysId)
