@@ -274,7 +274,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # Determine if this is the first entry that gets S30.State.
-    global _FIRST_ENTRY_TITLE
+    global _FIRST_ENTRY_TITLE  # noqa: PLW0603
     index: int = 1
     if _FIRST_ENTRY_TITLE is None:
         _FIRST_ENTRY_TITLE = entry.title
