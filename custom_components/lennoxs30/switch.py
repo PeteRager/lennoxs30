@@ -187,7 +187,7 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
 class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the allergen defender switch."""
         super().__init__(manager, system)
         self._hass = hass
@@ -264,7 +264,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
 class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the manual away mode switch."""
         super().__init__(manager, system)
         self._hass = hass
@@ -419,7 +419,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
 class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for iHarmony Zoning."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the zoning switch."""
         super().__init__(manager, system)
         self._hass = hass
@@ -507,7 +507,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         manager: Manager,
         system: lennox_system,
         rearm_duration_sec: float = 60.0,
-    ):
+    ) -> None:
         """Initialize the parameter safety switch."""
         super().__init__(manager, system)
         self._hass = hass
