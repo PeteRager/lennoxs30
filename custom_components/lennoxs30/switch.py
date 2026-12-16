@@ -9,14 +9,15 @@ import asyncio
 import logging
 from typing import Any
 
+from lennoxs30api import lennox_system
+from lennoxs30api.s30exception import S30Exception
+
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from lennoxs30api import lennox_system
-from lennoxs30api.s30exception import S30Exception
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -34,7 +35,7 @@ DOMAIN = "lennoxs30"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:
-    """Setup the switch entities."""
+    """Set up the switch entities."""
     _LOGGER.debug("switch:async_setup_platform enter")
 
     switch_list = []
@@ -66,7 +67,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
             switch_list.append(par_safety_switch)
 
     if len(switch_list) != 0:
-        async_add_entities(switch_list, True)
+        async_add_entities(switch_list, update_before_add=True)
         _LOGGER.debug("switch:async_setup_platform  created [%d] switch entitites", len(switch_list))
         return True
     return False
@@ -75,7 +76,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the ventilation switch."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_ventilation"
@@ -93,7 +95,7 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
+    def update_callback(self) -> None:
         """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
@@ -101,11 +103,12 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_VST").replace("-", "")
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         attrs: dict[str, Any] = {}
         attrs["ventilationRemainingTime"] = self._system.ventilationRemainingTime
@@ -116,11 +119,13 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         return attrs
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
+        """Return True if ventilation is on or timed."""
         return self._system.ventilationMode == "on" or self._system.ventilationRemainingTime > 0
 
     @property
@@ -143,17 +148,21 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
             "identifiers": {(DOMAIN, self._system.unique_id)},
         }
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn ventilation on."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
             await self._system.ventilation_on()
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_on [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_on [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn ventilation off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
             called = False
@@ -168,15 +177,18 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
             if called:
                 self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_off [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_off [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the allergen defender switch."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_allergen_defender"
@@ -186,7 +198,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         self._system.registerOnUpdateCallback(self.update_callback, ["allergenDefender"])
         await super().async_added_to_hass()
 
-    def update_callback(self):
+    def update_callback(self) -> None:
         """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
@@ -194,29 +206,27 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_ADST").replace("-", "")
 
-    @property
-    def extra_state_attributes(self):
-        """Return the state attributes."""
-        return {}
-
-    def update(self):
+    def update(self) -> bool:
         """Update data from the thermostat API."""
         return True
 
     @property
-    def should_poll(self):
+    def should_poll(self) -> bool:
         """No polling needed."""
         return False
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
+        """Return True if the allergen defender is on."""
         return self._system.allergenDefender
 
     @property
@@ -224,31 +234,38 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the allergen defender on."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
             await self._system.allergenDefender_on()
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_on [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_on [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn the allergen defender off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
             await self._system.allergenDefender_off()
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_off [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_off [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the manual away mode switch."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_manual_away_mode"
@@ -263,7 +280,7 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
+    def update_callback(self) -> None:
         """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
@@ -271,50 +288,57 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_SW_MA").replace("-", "")
 
     @property
-    def extra_state_attributes(self):
-        return {}
-
-    @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
+        """Return True if manual away mode is on."""
         return self._system.get_manual_away_mode()
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn manual away mode on."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
             await self._system.set_manual_away_mode(True)
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_on [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_on [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn manual away mode off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
             await self._system.set_manual_away_mode(False)
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_off [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_off [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the smart away enable switch."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_smart_away_enable"
@@ -329,7 +353,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
+    def update_callback(self) -> None:
         """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
@@ -337,57 +361,66 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_SW_SAE").replace("-", "")
 
-    @property
-    def extra_state_attributes(self):
-        return {}
-
-    def update(self):
+    def update(self) -> bool:
+        """Return True; state is pushed via callbacks."""
         return True
 
     @property
-    def should_poll(self):
+    def should_poll(self) -> bool:
+        """No polling needed."""
         return False
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
+        """Return True if smart away is enabled."""
         return self._system.sa_enabled
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Enable smart away."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
-            await self._system.enable_smart_away(True)
+            await self._system.enable_smart_away(mode=True)
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_on [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_on [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Disable smart away."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
-            await self._system.enable_smart_away(False)
+            await self._system.enable_smart_away(mode=False)
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_off [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_off [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for iHarmony Zoning."""
 
-    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system):
+    def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
+        """Initialize the zoning switch."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_zoning_enable"
@@ -402,7 +435,7 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
         )
         await super().async_added_to_hass()
 
-    def update_callback(self):
+    def update_callback(self) -> None:
         """Update callback when data changes."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback myname [%s]", self._myname)
@@ -410,51 +443,59 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (self._system.unique_id + "_SW_ZE").replace("-", "")
 
-    @property
-    def extra_state_attributes(self):
-        return {}
-
-    def update(self):
+    def update(self) -> bool:
+        """Return True; state is pushed via callbacks."""
         return True
 
     @property
-    def should_poll(self):
+    def should_poll(self) -> bool:
+        """No polling needed."""
         return False
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
+        """Return True if zoning is enabled."""
         return self._system.centralMode is False
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Enable zoning."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         try:
             await self._system.centralMode_off()
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_on [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_on [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_on unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Disable zoning."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         try:
             await self._system.centralMode_on()
             self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
-            raise HomeAssistantError(f"async_turn_off [{self._myname}] [{ex.as_string()}]") from ex
+            msg = f"async_turn_off [{self._myname}] [{ex.as_string()}]"
+            raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            raise HomeAssistantError(f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]") from ex
+            msg = f"async_turn_off unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            raise HomeAssistantError(msg) from ex
 
 
 class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
@@ -465,8 +506,9 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         hass: HomeAssistant,
         manager: Manager,
         system: lennox_system,
-        rearm_duration_sec=60.0,
-    ):
+        rearm_duration_sec: float = 60.0,
+    ) -> None:
+        """Initialize the parameter safety switch."""
         super().__init__(manager, system)
         self._hass = hass
         self._myname = self._system.name + "_parameter_safety"
@@ -476,34 +518,36 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
 
     @property
     def unique_id(self) -> str:
+        """Return the unique ID."""
         # HA fails with dashes in IDs
         return (f"{self._system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH}").replace("-", "")
 
-    @property
-    def extra_state_attributes(self):
-        return {}
-
-    def update(self):
+    def update(self) -> bool:
+        """Return True; state is pushed via callbacks."""
         return True
 
     @property
-    def should_poll(self):
+    def should_poll(self) -> bool:
+        """No polling needed."""
         return False
 
     @property
-    def name(self):
+    def name(self) -> str:
+        """Return the entity name."""
         return self._myname
 
     @property
-    def is_on(self):
-        res = self._manager.parameter_safety_on(self._system.sysId)
-        return res
+    def is_on(self) -> bool:
+        """Return True if parameter safety is on."""
+        return self._manager.parameter_safety_on(self._system.sysId)
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Return device info."""
         return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn parameter safety on and cancel any pending rearm."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         self._manager.parameter_safety_turn_on(self._system.sysId)
         if self._rearm_task is not None:
@@ -511,7 +555,8 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
             self._rearm_task = None
         self.schedule_update_ha_state()
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn parameter safety off and schedule it to rearm."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         self._manager.parameter_safety_turn_off(self._system.sysId)
         self._rearm_task = asyncio.create_task(self.async_rearm_task())
@@ -524,5 +569,6 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         self.schedule_update_ha_state()
 
     @property
-    def entity_category(self):
+    def entity_category(self) -> EntityCategory:
+        """Return the entity category."""
         return EntityCategory.CONFIG

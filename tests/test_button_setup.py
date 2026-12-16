@@ -2,10 +2,6 @@
 
 from unittest.mock import Mock
 
-import pytest
-from homeassistant.core import HomeAssistant
-from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.button import (
     EquipmentParameterResetButton,
@@ -14,6 +10,10 @@ from custom_components.lennoxs30.button import (
     async_setup_entry,
 )
 from custom_components.lennoxs30.const import MANAGER
+from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER
+import pytest
+
+from homeassistant.core import HomeAssistant
 
 
 @pytest.mark.asyncio

@@ -4,9 +4,6 @@
 
 from unittest.mock import Mock
 
-import pytest
-from lennoxs30api.s30api_async import LENNOX_VENTILATION_2_SPEED_HRV, lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import MANAGER
 from custom_components.lennoxs30.select import (
@@ -17,6 +14,8 @@ from custom_components.lennoxs30.select import (
     ZoneModeSelect,
     async_setup_entry,
 )
+from lennoxs30api.s30api_async import LENNOX_VENTILATION_2_SPEED_HRV, lennox_system
+import pytest
 
 
 @pytest.mark.asyncio

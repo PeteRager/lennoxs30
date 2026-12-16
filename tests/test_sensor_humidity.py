@@ -8,18 +8,15 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import PERCENTAGE
-from lennoxs30api.s30api_async import (
-    LENNOX_BAD_STATUS,
-    lennox_system,
-    lennox_zone,
-)
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from custom_components.lennoxs30.sensor import S30HumiditySensor
+from lennoxs30api.s30api_async import LENNOX_BAD_STATUS, lennox_system, lennox_zone
+import pytest
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import PERCENTAGE
+
 from tests.conftest import conftest_base_entity_availability
 
 

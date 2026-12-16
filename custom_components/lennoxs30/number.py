@@ -8,32 +8,19 @@
 import logging
 from typing import Any, ClassVar
 
+from lennoxs30api import LENNOX_CIRCULATE_TIME_MAX, LENNOX_CIRCULATE_TIME_MIN, lennox_system, lennox_zone
+from lennoxs30api.lennox_equipment import LENNOX_EQUIPMENT_PARAMETER_FORMAT_RANGE, lennox_equipment, lennox_equipment_parameter
+from lennoxs30api.s30exception import S30Exception
 import voluptuous as vol
+
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import (
-    PERCENTAGE,
-    UnitOfTemperature,
-    UnitOfTime,
-)
+from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import entity_platform as ep
+from homeassistant.helpers import config_validation as cv, entity_platform as ep
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from lennoxs30api import (
-    LENNOX_CIRCULATE_TIME_MAX,
-    LENNOX_CIRCULATE_TIME_MIN,
-    lennox_system,
-    lennox_zone,
-)
-from lennoxs30api.lennox_equipment import (
-    LENNOX_EQUIPMENT_PARAMETER_FORMAT_RANGE,
-    lennox_equipment,
-    lennox_equipment_parameter,
-)
-from lennoxs30api.s30exception import S30Exception
 
 from . import DOMAIN, Manager
 from .base_entity import S30BaseEntityMixin
@@ -56,7 +43,7 @@ from .helpers import (
 _LOGGER = logging.getLogger(__name__)
 
 
-async def async_setup_entry(  # noqa: C901, PLR0912
+async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,

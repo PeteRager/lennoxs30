@@ -6,26 +6,16 @@
 
 from unittest.mock import patch
 
-import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from lennoxs30api.s30api_async import (
-    LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER,
-    lennox_equipment,
-    lennox_system,
-)
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.button import EquipmentParameterResetButton
-from custom_components.lennoxs30.const import (
-    LENNOX_DOMAIN,
-    UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON,
-)
-from tests.conftest import (
-    conf_test_button_info_async_press,
-    conf_test_exception_handling,
-    conftest_base_entity_availability,
-)
+from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON
+from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER, lennox_equipment, lennox_system
+import pytest
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+
+from tests.conftest import conf_test_button_info_async_press, conf_test_exception_handling, conftest_base_entity_availability
 
 
 def zoning_controller(system: lennox_system) -> lennox_equipment:

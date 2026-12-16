@@ -8,17 +8,9 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.components.climate import ClimateEntityFeature
-from homeassistant.components.climate.const import (
-    PRESET_AWAY,
-    PRESET_NONE,
-    HVACAction,
-    HVACMode,
-)
-from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
@@ -43,17 +35,14 @@ from lennoxs30api.s30api_async import (
     lennox_system,
     lennox_zone,
 )
+import pytest
 
-from custom_components.lennoxs30 import (
-    Manager,
-)
-from custom_components.lennoxs30.climate import (
-    PRESET_CANCEL_AWAY_MODE,
-    PRESET_CANCEL_HOLD,
-    PRESET_SCHEDULE_OVERRIDE,
-    S30Climate,
-)
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from homeassistant.components.climate import ClimateEntityFeature
+from homeassistant.components.climate.const import PRESET_AWAY, PRESET_NONE, HVACAction, HVACMode
+from homeassistant.const import UnitOfTemperature
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+
 from tests.conftest import conf_test_exception_handling, conftest_base_entity_availability
 
 

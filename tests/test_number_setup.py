@@ -1,14 +1,6 @@
 from unittest.mock import Mock, patch
 
-import pytest
-from lennoxs30api.s30api_async import (
-    LENNOX_VENTILATION_DAMPER,
-    lennox_system,
-)
-
-from custom_components.lennoxs30 import (
-    Manager,
-)
+from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import MANAGER
 from custom_components.lennoxs30.number import (
     CirculateTime,
@@ -20,6 +12,8 @@ from custom_components.lennoxs30.number import (
     TimedVentilationNumber,
     async_setup_entry,
 )
+from lennoxs30api.s30api_async import LENNOX_VENTILATION_DAMPER, lennox_system
+import pytest
 
 
 @pytest.mark.asyncio

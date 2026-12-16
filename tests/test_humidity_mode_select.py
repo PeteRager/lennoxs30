@@ -9,9 +9,9 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from custom_components.lennoxs30.select import HumidityModeSelect
 from lennoxs30api.s30api_async import (
     LENNOX_HUMIDITY_MODE_BOTH,
     LENNOX_HUMIDITY_MODE_DEHUMIDIFY,
@@ -21,15 +21,12 @@ from lennoxs30api.s30api_async import (
     lennox_system,
     lennox_zone,
 )
+import pytest
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.select import HumidityModeSelect
-from tests.conftest import (
-    conf_test_exception_handling,
-    conf_test_select_info_async_select_option,
-    conftest_base_entity_availability,
-)
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+
+from tests.conftest import conf_test_exception_handling, conf_test_select_info_async_select_option, conftest_base_entity_availability
 
 
 @pytest.mark.asyncio

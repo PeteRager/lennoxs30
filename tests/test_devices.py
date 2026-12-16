@@ -9,25 +9,13 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.helpers import device_registry as dr
+from custom_components.lennoxs30 import DOMAIN, Manager
+from custom_components.lennoxs30.const import LENNOX_MFG, VENTILATION_EQUIPMENT_ID
+from custom_components.lennoxs30.device import S30AuxiliaryUnit, S30ControllerDevice, S30IndoorUnit, S30OutdoorUnit, S30VentilationUnit
 from lennoxs30api.s30api_async import LENNOX_NONE_STR, lennox_zone
+import pytest
 
-from custom_components.lennoxs30 import (
-    DOMAIN,
-    Manager,
-)
-from custom_components.lennoxs30.const import (
-    LENNOX_MFG,
-    VENTILATION_EQUIPMENT_ID,
-)
-from custom_components.lennoxs30.device import (
-    S30AuxiliaryUnit,
-    S30ControllerDevice,
-    S30IndoorUnit,
-    S30OutdoorUnit,
-    S30VentilationUnit,
-)
+from homeassistant.helpers import device_registry as dr
 
 
 @pytest.mark.asyncio

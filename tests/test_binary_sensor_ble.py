@@ -4,19 +4,13 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from lennoxs30api.s30api_async import (
-    LENNOX_BLE_COMMSTATUS_AVAILABLE,
-    LENNOX_BLE_STATUS_INPUT_AVAILABLE,
-    lennox_system,
-)
-
-from custom_components.lennoxs30 import (
-    Manager,
-)
+from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.binary_sensor import BleBinarySensor
 from custom_components.lennoxs30.ble_device_22v25 import lennox_22v25_binary_sensors
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from lennoxs30api.s30api_async import LENNOX_BLE_COMMSTATUS_AVAILABLE, LENNOX_BLE_STATUS_INPUT_AVAILABLE, lennox_system
+import pytest
+
 from tests.conftest import conftest_base_entity_availability
 
 

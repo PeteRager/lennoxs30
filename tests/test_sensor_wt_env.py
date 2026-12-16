@@ -4,16 +4,15 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import PERCENTAGE
-from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, lennox_system
-
-from custom_components.lennoxs30 import (
-    Manager,
-)
+from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from custom_components.lennoxs30.sensor import WTEnvSensor, lennox_wt_env_sensors
+from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, lennox_system
+import pytest
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import PERCENTAGE
+
 from tests.conftest import conftest_base_entity_availability, loadfile
 
 

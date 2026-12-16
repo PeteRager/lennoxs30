@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from lennoxs30api.s30api_async import LennoxBle, lennox_equipment, lennox_system, lennox_zone
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
-from lennoxs30api.s30api_async import LennoxBle, lennox_equipment, lennox_system, lennox_zone
 
 from .const import LENNOX_DOMAIN, LENNOX_MFG
 from .helpers import helper_create_zone_entity_name

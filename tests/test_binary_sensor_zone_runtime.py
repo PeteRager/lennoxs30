@@ -2,11 +2,6 @@
 
 from unittest.mock import patch
 
-import pytest
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.core import HomeAssistant
-from lennoxs30api.s30api_async import lennox_system, lennox_zone
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.binary_sensor import (
     S30ZoneAuxiliaryHeatBinarySensor,
@@ -19,6 +14,12 @@ from custom_components.lennoxs30.const import (
     UNIQUE_ID_SUFFIX_ZONE_DEFROST,
     UNIQUE_ID_SUFFIX_ZONE_FAN_RUNNING,
 )
+from lennoxs30api.s30api_async import lennox_system, lennox_zone
+import pytest
+
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.core import HomeAssistant
+
 from tests.conftest import conftest_base_entity_availability
 
 

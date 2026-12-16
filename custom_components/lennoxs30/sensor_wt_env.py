@@ -7,12 +7,13 @@
 # pylint: disable=invalid-name
 import logging
 
+from lennoxs30api import lennox_system
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfSpeed, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.typing import StateType
-from lennoxs30api import lennox_system
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin

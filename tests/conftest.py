@@ -10,53 +10,15 @@
 # pylint: disable=missing-function-docstring
 # pylint: disable=protected-access
 import asyncio
+from collections import deque
+from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 import contextlib
 import json
 import logging
 import os
-from collections import deque
-from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 from unittest.mock import DEFAULT, AsyncMock, patch
 
-import pytest
-from homeassistant import config_entries
-from homeassistant.components.number import NumberEntity
-from homeassistant.components.select import SelectEntity
-from homeassistant.components.switch import SwitchEntity
-from homeassistant.const import (
-    CONF_EMAIL,
-    CONF_HOST,
-    CONF_PASSWORD,
-    CONF_PROTOCOL,
-    CONF_SCAN_INTERVAL,
-    CONF_TIMEOUT,
-)
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr
-from homeassistant.setup import async_setup_component
-from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
-from lennoxs30api.lennox_equipment import (
-    lennox_equipment,
-    lennox_equipment_parameter,
-)
-from lennoxs30api.s30api_async import (
-    lennox_system,
-    s30api_async,
-)
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
-from pytest_homeassistant.common import (
-    MockConfigEntry,
-    assert_setup_component,
-    async_mock_service,
-)
-
-from custom_components.lennoxs30 import (
-    DOMAIN,
-    DS_CONNECTED,
-    DS_RETRY_WAIT,
-    Manager,
-)
+from custom_components.lennoxs30 import DOMAIN, DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.const import (
     CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_APP_ID,
@@ -73,6 +35,22 @@ from custom_components.lennoxs30.const import (
     CONF_MESSAGE_DEBUG_LOGGING,
     CONF_PII_IN_MESSAGE_LOGS,
 )
+from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
+from lennoxs30api.s30api_async import lennox_system, s30api_async
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
+import pytest
+from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_mock_service
+
+from homeassistant import config_entries
+from homeassistant.components.number import NumberEntity
+from homeassistant.components.select import SelectEntity
+from homeassistant.components.switch import SwitchEntity
+from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
+from homeassistant.setup import async_setup_component
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 
 
 def conftest_close_coroutine(coro, *args, **kwargs):

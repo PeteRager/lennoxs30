@@ -7,32 +7,19 @@
 # pylint: disable=invalid-name
 import logging
 
-from homeassistant.components.sensor import (
-    SensorDeviceClass,
-    SensorEntity,
-    SensorStateClass,
-)
+from lennoxs30api import LENNOX_BLE_COMMSTATUS_AVAILABLE, LENNOX_BLE_STATUS_INPUT_AVAILABLE, LennoxBle, lennox_system
+from lennoxs30api.lennox_ble import LennoxBleInput
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityCategory
-from lennoxs30api import (
-    LENNOX_BLE_COMMSTATUS_AVAILABLE,
-    LENNOX_BLE_STATUS_INPUT_AVAILABLE,
-    LennoxBle,
-    lennox_system,
-)
-from lennoxs30api.lennox_ble import LennoxBleInput
 
 from . import DOMAIN, Manager
 from .base_entity import S30BaseEntityMixin
-from .const import (
-    UNIQUE_ID_SUFFIX_BLE,
-)
+from .const import UNIQUE_ID_SUFFIX_BLE
 from .device import helper_create_ble_device_id
-from .helpers import (
-    helper_create_system_unique_id,
-    lennox_uom_to_ha_uom,
-)
+from .helpers import helper_create_system_unique_id, lennox_uom_to_ha_uom
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,7 +27,7 @@ _LOGGER = logging.getLogger(__name__)
 class S40BleSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S40 BLE Sensors."""
 
-    def __init__(  # noqa: PLR0913, PLR0917
+    def __init__(
         self,
         hass: HomeAssistant,
         manager: Manager,

@@ -4,20 +4,15 @@
 
 from unittest.mock import patch
 
-import pytest
-from homeassistant.exceptions import HomeAssistantError
-from lennoxs30api.s30api_async import (
-    lennox_system,
-)
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.button import EquipmentParameterUpdateButton
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from tests.conftest import (
-    conf_test_button_info_async_press,
-    conf_test_exception_handling,
-    conftest_base_entity_availability,
-)
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.exceptions import HomeAssistantError
+
+from tests.conftest import conf_test_button_info_async_press, conf_test_exception_handling, conftest_base_entity_availability
 
 
 @pytest.mark.asyncio

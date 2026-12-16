@@ -6,12 +6,12 @@
 # pylint: disable=line-too-long
 from unittest.mock import patch
 
-import pytest
-from lennoxs30api.s30api_async import LENNOX_VENTILATION_DAMPER, lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN, VENTILATION_EQUIPMENT_ID
 from custom_components.lennoxs30.switch import S30VentilationSwitch
+from lennoxs30api.s30api_async import LENNOX_VENTILATION_DAMPER, lennox_system
+import pytest
+
 from tests.conftest import (
     conf_test_exception_handling,
     conf_test_switch_info_async_turn_off,

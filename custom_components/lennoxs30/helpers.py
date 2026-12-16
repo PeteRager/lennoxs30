@@ -12,6 +12,10 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from lennoxs30api import lennox_system, lennox_zone
+from lennoxs30api.lennox_ble import LennoxBle
+from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
+
 from homeassistant.const import (
     PERCENTAGE,
     UnitOfElectricCurrent,
@@ -21,9 +25,6 @@ from homeassistant.const import (
     UnitOfTime,
     UnitOfVolumeFlowRate,
 )
-from lennoxs30api import lennox_system, lennox_zone
-from lennoxs30api.lennox_ble import LennoxBle
-from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
 
 from .const import LENNOX_DOMAIN
 
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-def lennox_uom_to_ha_uom(unit: str) -> str:  # noqa: C901
+def lennox_uom_to_ha_uom(unit: str) -> str:
     """Convert Lennox UOM to a HASS UOM."""
     if unit in ("F", "Fahreheit"):
         return UnitOfTemperature.FAHRENHEIT

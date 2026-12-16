@@ -7,12 +7,12 @@
 
 from unittest.mock import patch
 
-import pytest
-from lennoxs30api.s30api_async import lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from custom_components.lennoxs30.switch import S30ManualAwayModeSwitch, S30SmartAwayEnableSwitch
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
 from tests.conftest import (
     conf_test_exception_handling,
     conf_test_switch_info_async_turn_off,
@@ -46,7 +46,7 @@ async def test_manual_away_mode_switch(hass, manager: Manager, caplog):
     assert c.unique_id == (system.unique_id + "_SW_MA").replace("-", "")
     assert c.name == system.name + "_manual_away_mode"
     assert c.available is True
-    assert len(c.extra_state_attributes) == 0
+    assert c.extra_state_attributes is None
     assert c.update() is True
     assert c.should_poll is False
 
@@ -104,7 +104,7 @@ async def test_smart_away_enabled_switch(hass, manager: Manager, caplog):
 
     assert c.unique_id == (system.unique_id + "_SW_SAE").replace("-", "")
     assert c.name == system.name + "_smart_away_enable"
-    assert len(c.extra_state_attributes) == 0
+    assert c.extra_state_attributes is None
     assert c.update() is True
     assert c.should_poll is False
 
@@ -122,7 +122,7 @@ async def test_smart_away_enabled_switch(hass, manager: Manager, caplog):
     with patch.object(system, "enable_smart_away") as enable_smart_away:
         await c.async_turn_on()
         assert enable_smart_away.call_count == 1
-        arg0 = enable_smart_away.await_args[0][0]
+        arg0 = enable_smart_away.mock_calls[0].kwargs["mode"]
         assert arg0 is True
 
     await conf_test_exception_handling(system, "enable_smart_away", c, c.async_turn_on)
@@ -130,7 +130,7 @@ async def test_smart_away_enabled_switch(hass, manager: Manager, caplog):
     with patch.object(system, "enable_smart_away") as enable_smart_away:
         await c.async_turn_off()
         assert enable_smart_away.call_count == 1
-        arg0 = enable_smart_away.await_args[0][0]
+        arg0 = enable_smart_away.mock_calls[0].kwargs["mode"]
         assert arg0 is False
 
     await conf_test_exception_handling(system, "enable_smart_away", c, c.async_turn_off)

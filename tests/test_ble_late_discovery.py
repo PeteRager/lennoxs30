@@ -5,11 +5,6 @@
 # pylint: disable=line-too-long
 from unittest.mock import Mock, patch
 
-import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
-from lennoxs30api.s30api_async import lennox_system
-
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.binary_sensor import async_setup_entry as binary_sensor_async_setup_entry
 from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor, BleCommStatusBinarySensor
@@ -17,6 +12,12 @@ from custom_components.lennoxs30.const import MANAGER
 from custom_components.lennoxs30.sensor import async_setup_entry as sensor_async_setup_entry
 from custom_components.lennoxs30.sensor_ble import S40BleSensor
 from custom_components.lennoxs30.sensor_iaq import S40IAQSensor
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+
 from tests.conftest import conftest_close_coroutine, loadfile
 
 BLE_SENSOR_COUNT = 34

@@ -12,22 +12,6 @@ import time
 from unittest import mock
 from unittest.mock import patch
 
-import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
-from lennoxs30api.s30api_async import (
-    lennox_system,
-)
-from lennoxs30api.s30exception import (
-    EC_COMMS_ERROR,
-    EC_CONFIG_TIMEOUT,
-    EC_HTTP_ERR,
-    EC_LOGIN,
-    EC_UNAUTHORIZED,
-    S30Exception,
-)
-
 from custom_components.lennoxs30 import (
     DS_CONNECTED,
     DS_CONNECTING,
@@ -37,6 +21,14 @@ from custom_components.lennoxs30 import (
     RETRY_INTERVAL_SECONDS,
     Manager,
 )
+from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT, EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception
+import pytest
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
+
 from tests.conftest import conftest_close_coroutine
 
 

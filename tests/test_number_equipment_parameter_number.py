@@ -7,22 +7,18 @@
 
 from unittest.mock import patch
 
+from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
+from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER
+from custom_components.lennoxs30.number import EquipmentParameterNumber
+from lennoxs30api.s30api_async import lennox_system
 import pytest
+
 from homeassistant.components.number import NumberDeviceClass
 from homeassistant.const import UnitOfTemperature, UnitOfVolumeFlowRate
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
-from lennoxs30api.s30api_async import lennox_system
 
-from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
-from custom_components.lennoxs30.const import (
-    LENNOX_DOMAIN,
-    UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER,
-)
-from custom_components.lennoxs30.number import (
-    EquipmentParameterNumber,
-)
 from tests.conftest import (
     conf_test_exception_handling,
     conf_test_number_info_async_set_native_value,

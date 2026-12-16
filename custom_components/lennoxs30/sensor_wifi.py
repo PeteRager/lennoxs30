@@ -8,11 +8,12 @@
 import logging
 from typing import Any
 
+from lennoxs30api import lennox_system
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
-from lennoxs30api import lennox_system
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin

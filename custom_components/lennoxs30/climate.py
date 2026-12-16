@@ -11,28 +11,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.components.climate import ClimateEntity, ClimateEntityFeature
-from homeassistant.components.climate.const import (
-    ATTR_HVAC_MODE,
-    ATTR_TARGET_TEMP_HIGH,
-    ATTR_TARGET_TEMP_LOW,
-    FAN_AUTO,
-    FAN_OFF,
-    FAN_ON,
-    PRESET_AWAY,
-    PRESET_NONE,
-    HVACAction,
-    HVACMode,
-)
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import (
-    ATTR_TEMPERATURE,
-    UnitOfTemperature,
-)
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from lennoxs30api import (
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
@@ -52,6 +30,26 @@ from lennoxs30api.s30api_async import (
     LENNOX_HVAC_OFF,
     LENNOX_MANUAL_MODE_SCHEDULE_START_INDEX,
 )
+
+from homeassistant.components.climate import ClimateEntity, ClimateEntityFeature
+from homeassistant.components.climate.const import (
+    ATTR_HVAC_MODE,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
+    FAN_AUTO,
+    FAN_OFF,
+    FAN_ON,
+    PRESET_AWAY,
+    PRESET_NONE,
+    HVACAction,
+    HVACMode,
+)
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -295,7 +293,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return self._zone.getTargetTemperatureF()
         return self._zone.getTargetTemperatureC()
 
-    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def target_temperature(self) -> float | None:
@@ -322,7 +320,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 _LOGGER.debug("climate:native_current_temperature name [%s] temperature [%s] C", self._myname, t)
         return t
 
-    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def current_temperature(self) -> float | None:
@@ -344,7 +342,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             _LOGGER.debug("climate:native_target_temperature_high name [%s] temperature [%s] C", self._myname, self._zone.cspC)
         return self._zone.cspC
 
-    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def target_temperature_high(self) -> float | None:
@@ -366,7 +364,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             _LOGGER.debug("climate:native_target_temperature_low name [%s] temperature [%s] C", self._myname, self._zone.hspC)
         return self._zone.hspC
 
-    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.  # noqa: FIX002
+    # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
     def target_temperature_low(self) -> float | None:
@@ -569,7 +567,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             _LOGGER.debug("climate:preset_modes name[%s] presets[%s]", self._myname, presets)
         return presets
 
-    async def async_set_preset_mode(self, preset_mode: str) -> None:  # noqa: C901, PLR0912
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the preset mode."""
         _LOGGER.info("climate:async_set_preset_mode name [%s] preset_mode [%s]", self._myname, preset_mode)
         if self.is_zone_disabled:
@@ -633,7 +631,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return []
         return FAN_MODES
 
-    async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:  # noqa: C901, PLR0912, PLR0915
+    async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:
         """Set new target temperature."""
         if self.is_zone_disabled:
             err = f"Unable to set_temperature as zone [{self._myname}] is disabled"
@@ -663,17 +661,17 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
         # A temperature must be specified
         if r_temperature is None and r_csp is None and r_hsp is None:
-            err = f"climate:async_set_temperature - no temperature given zone [{self._myname}]] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"  # noqa: E501
+            err = f"climate:async_set_temperature - no temperature given zone [{self._myname}]] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
             raise HomeAssistantError(err)
 
         # Either provide temperature or high/low but not both
         if r_temperature is not None and (r_csp is not None or r_hsp is not None):
-            err = f"climate:async_set_temperature - provide either temperature or temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"  # noqa: E501
+            err = f"climate:async_set_temperature - provide either temperature or temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
             raise HomeAssistantError(err)
 
         # If no temperature, must specify both high and low
         if r_temperature is None and (r_csp is None or r_hsp is None):
-            err = f"climate:async_set_temperature - must provide both temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"  # noqa: E501
+            err = f"climate:async_set_temperature - must provide both temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
             raise HomeAssistantError(err)
 
         # If single setpoint mode, then must specify r_temperature and not high and low

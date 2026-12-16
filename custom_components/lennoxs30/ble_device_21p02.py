@@ -1,11 +1,7 @@
 """Lennox BLE Air Quality Sensor."""
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import (
-    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-    UnitOfDensity,
-    UnitOfRatio,
-)
+from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfDensity, UnitOfRatio
 from homeassistant.helpers.entity import EntityCategory
 
 lennox_21p02_sensors = [

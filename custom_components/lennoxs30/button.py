@@ -7,18 +7,15 @@
 
 import logging
 
+from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER, lennox_equipment, lennox_system
+from lennoxs30api.s30exception import S30Exception
+
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from lennoxs30api.s30api_async import (
-    LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER,
-    lennox_equipment,
-    lennox_system,
-)
-from lennoxs30api.s30exception import S30Exception
 
 from . import DOMAIN, Manager
 from .base_entity import S30BaseEntityMixin
@@ -29,11 +26,7 @@ from .const import (
     UNIQUE_ID_SUFFIX_PARAMETER_UPDATE_BUTTON,
     UNIQUE_ID_SUFFIX_RESET_SMART_HUB,
 )
-from .helpers import (
-    helper_create_equipment_entity_name,
-    helper_create_system_unique_id,
-    helper_get_equipment_device_info,
-)
+from .helpers import helper_create_equipment_entity_name, helper_create_system_unique_id, helper_get_equipment_device_info
 
 _LOGGER = logging.getLogger(__name__)
 

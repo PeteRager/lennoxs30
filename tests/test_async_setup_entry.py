@@ -13,27 +13,16 @@
 import logging
 from unittest.mock import patch
 
+from custom_components.lennoxs30 import DOMAIN, DOMAIN_STATE, DS_LOGIN_FAILED, PLATFORMS, Manager, async_setup_entry, async_unload_entry
+from custom_components.lennoxs30.const import CONF_FAST_POLL_COUNT, LENNOX_DOMAIN, MANAGER
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT, EC_LOGIN, S30Exception
 import pytest
+
 from homeassistant import config_entries
 from homeassistant.const import CONF_TIMEOUT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT, EC_LOGIN, S30Exception
 
-from custom_components.lennoxs30 import (
-    DOMAIN,
-    DOMAIN_STATE,
-    DS_LOGIN_FAILED,
-    PLATFORMS,
-    Manager,
-    async_setup_entry,
-    async_unload_entry,
-)
-from custom_components.lennoxs30.const import (
-    CONF_FAST_POLL_COUNT,
-    LENNOX_DOMAIN,
-    MANAGER,
-)
 from tests.conftest import conftest_close_coroutine
 
 

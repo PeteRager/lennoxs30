@@ -9,14 +9,15 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
-from lennoxs30api.s30api_async import lennox_system
-
 from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from custom_components.lennoxs30.select import EquipmentParameterSelect
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+
 from tests.conftest import (
     conf_test_exception_handling,
     conf_test_select_info_async_select_option,
