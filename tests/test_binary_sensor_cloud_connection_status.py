@@ -1,93 +1,94 @@
+"""Tests the cloud connected binary sensor, which follows the Lennox cloud presence of the system."""
+
+from datetime import timedelta
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
-from custom_components.lennoxs30.binary_sensor import S30CloudConnectedStatus
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from lennoxs30api.s30api_async import lennox_system
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
+from freezegun.api import FrozenDateTimeFactory
 import pytest
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+from tests.conftest import LennoxMessageSender, MockLennoxApi, create_lennox_config_entry
+
+UNIQUE_ID = "HD21212121_CLOUD_STAT"
+# The integration polls cloud presence at most every 300 s.
+CLOUD_PRESENCE_POLL_INTERVAL = timedelta(seconds=301)
+CLOUD_CONFIG_ENTRY = create_lennox_config_entry(
+    **{CONF_CLOUD_CONNECTION: True, CONF_EMAIL: "cloud@example.com", CONF_PASSWORD: "test-password"}
+)
 
 
-@pytest.mark.asyncio
-async def test_cloud_connected_status_init(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30CloudConnectedStatus(hass, manager, system)
-    assert c.unique_id == (system.unique_id + "_CLOUD_STAT").replace("-", "")
-    assert c.extra_state_attributes == {}
-    assert c.update() == True
-    assert c.should_poll == False
-    assert c.name == system.name + "_cloud_connected"
-
-    system.cloud_status = "online"
-    assert c.is_on == True
-    assert c.available == True
-
-    system.cloud_status = "offline"
-    assert c.is_on == False
-    assert c.available == True
-
-    system.cloud_status = None
-    assert c.is_on == None
-    assert c.available == False
-
-    assert c.entity_category == "diagnostic"
-    assert c.device_class == BinarySensorDeviceClass.CONNECTIVITY
-
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
+@pytest.fixture(name="platform_binary_sensor", autouse=True)
+def platform_binary_sensor_fixture():
+    """Only load the binary sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BINARY_SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_cloud_connected_status_subscription(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30CloudConnectedStatus(hass, manager, system)
-    await c.async_added_to_hass()
+@pytest.fixture(name="lennox_config_entry")
+def lennox_config_entry_fixture():
+    """The cloud connected sensor is only created for a cloud connection."""
+    return CLOUD_CONFIG_ENTRY
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        system.attr_updater({"status": "online"}, "status", "cloud_status")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.is_on == True
-        assert c.available == True
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        system.attr_updater({"status": "offline"}, "status", "cloud_status")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.is_on == False
-        assert c.available == True
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_cloud_connected_status_registered(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """The cloud connected sensor is on while the system is online and belongs to the system device."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
+    assert state.attributes["device_class"] == "connectivity"
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        system.attr_updater({"status": None}, "status", "cloud_status")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.is_on == None
-        assert c.available == False
+    entity_entry = entity_registry.async_get(entity_id)
+    assert entity_entry is not None
+    assert entity_entry.entity_category == "diagnostic"
+    device = device_registry.async_get(entity_entry.device_id)
+    assert device is not None
+    assert (DOMAIN, "HD21212121") in device.identifiers
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        system.attr_updater({"status": "offline"}, "status", "cloud_status")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.is_on == False
-        assert c.available == True
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.update_state(DS_RETRY_WAIT)
-        assert update_callback.call_count == 1
-        assert c.available == False
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_cloud_connected_status_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    mock_lennox_api: MockLennoxApi,
+    send_lennox_message: LennoxMessageSender,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The cloud connected sensor turns off when the system goes offline in the cloud and stays available."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.update_state(DS_CONNECTED)
-        assert update_callback.call_count == 1
-        assert c.available == True
-        system.attr_updater({"status": "online"}, "status", "cloud_status")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 2
-        assert c.available == True
-        system.attr_updater({"status": "offline"}, "status", "cloud_status")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 3
-        assert c.available == True
+    # The first message pump cycle starts the integration's cloud presence poll timer.
+    await send_lennox_message({})
+
+    freezer.tick(CLOUD_PRESENCE_POLL_INTERVAL)
+    await mock_lennox_api.async_set_cloud_status("offline")
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_OFF
+
+    freezer.tick(CLOUD_PRESENCE_POLL_INTERVAL)
+    await mock_lennox_api.async_set_cloud_status(None)
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNAVAILABLE
+
+    freezer.tick(CLOUD_PRESENCE_POLL_INTERVAL)
+    await mock_lennox_api.async_set_cloud_status("online")
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON

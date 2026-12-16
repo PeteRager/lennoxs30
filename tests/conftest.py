@@ -279,10 +279,11 @@ class MockLennoxApi:
         self._connected = True
         await asyncio.wait_for(self._subscribed.wait(), timeout)
 
-    async def async_set_cloud_status(self, status: str, timeout: float = 5) -> None:
+    async def async_set_cloud_status(self, status: str | None, timeout: float = 5) -> None:
         """Change the system's Lennox cloud presence and wait until the integration polls it.
 
-        The integration polls presence at most every 300 s, so move time forward before calling this.
+        A status of None models a presence poll with no status. The integration polls presence at most every 300 s,
+        so move time forward before calling this.
         """
         self._cloud_status = status
         self._cloud_status_polled.clear()

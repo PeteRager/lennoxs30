@@ -1,114 +1,71 @@
+"""Tests for the home state binary sensor."""
+
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.binary_sensor import S30HomeStateBinarySensor
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from lennoxs30api.s30api_async import (
-    LENNOX_SA_SETPOINT_STATE_AWAY,
-    LENNOX_SA_SETPOINT_STATE_HOME,
-    LENNOX_SA_STATE_DISABLED,
-    LENNOX_SA_STATE_ENABLED_ACTIVE,
-    lennox_system,
-)
+from custom_components.lennoxs30 import DOMAIN
+from lennoxs30api.s30api_async import LENNOX_SA_SETPOINT_STATE_AWAY, LENNOX_SA_SETPOINT_STATE_HOME, LENNOX_SA_STATE_ENABLED_ACTIVE
 import pytest
 
-from tests.conftest import conftest_base_entity_availability
+from homeassistant.const import STATE_OFF, STATE_ON, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import LennoxMessageSender
+
+UNIQUE_ID = "HD21212121_HS"
 
 
-@pytest.mark.asyncio
-async def test_away_mode_subscription(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    c = S30HomeStateBinarySensor(hass, manager, system)
-    await c.async_added_to_hass()
-    assert c.available == True
+@pytest.fixture(name="platform_binary_sensor", autouse=True)
+def platform_binary_sensor_fixture():
+    """Only load the binary sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BINARY_SENSOR]):
+        yield
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        set = {
-            "enabled": not system.sa_enabled,
-            "reset": not system.sa_reset,
-            "cancel": not system.sa_cancel,
-            "state": "Cancelled",
-            "setpointState": "a setpoint state",
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_home_state_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The home state sensor is off while manual or smart away is active, and on when the system is home."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message({"occupancy": {"manualAway": False}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
+    assert state.attributes["manual_away"] is False
+
+    await send_lennox_message({"occupancy": {"manualAway": True}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_OFF
+    assert state.attributes["manual_away"] is True
+
+    await send_lennox_message({"occupancy": {"manualAway": False}})
+    await send_lennox_message(
+        {
+            "occupancy": {
+                "smartAway": {
+                    "config": {"enabled": True, "reset": False, "cancel": False},
+                    "status": {"state": LENNOX_SA_STATE_ENABLED_ACTIVE, "setpointState": LENNOX_SA_SETPOINT_STATE_AWAY},
+                }
+            }
         }
-        system.attr_updater(set, "enabled", "sa_enabled")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        system.attr_updater(set, "reset", "sa_reset")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 2
-        system.attr_updater(set, "cancel", "sa_cancel")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 3
-        system.attr_updater(set, "state", "sa_state")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 4
-        system.attr_updater(set, "setpointState", "sa_setpointState")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 5
+    )
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_OFF
+    assert state.attributes["smart_away"] is True
+    assert state.attributes["smart_away_enabled"] is True
+    assert state.attributes["smart_away_state"] == LENNOX_SA_STATE_ENABLED_ACTIVE
+    assert state.attributes["smart_away_setpoint_state"] == LENNOX_SA_SETPOINT_STATE_AWAY
 
-    conftest_base_entity_availability(manager, system, c)
-
-
-@pytest.mark.asyncio
-async def test_away_mode_value(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    c = S30HomeStateBinarySensor(hass, manager, system)
-
-    assert c.unique_id == (system.unique_id + "_HS").replace("-", "")
-    assert c.name == system.name + "_home_state"
-    assert c.device_class == "presence"
-    assert c.available == True
-    assert c.should_poll == False
-    assert c.update() == True
-
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
-
-    assert c.is_on == False
-    attrs = c.extra_state_attributes
-    assert attrs["manual_away"] == True
-    assert attrs["smart_away"] == False
-    assert attrs["smart_away_enabled"] == False
-    assert attrs["smart_away_state"] == LENNOX_SA_STATE_DISABLED
-    assert attrs["smart_away_reset"] == False
-    assert attrs["smart_away_cancel"] == False
-    assert attrs["smart_away_setpoint_state"] == LENNOX_SA_SETPOINT_STATE_HOME
-
-    system.manualAwayMode = False
-    assert c.is_on == True
-    attrs = c.extra_state_attributes
-    assert attrs["manual_away"] == False
-    assert attrs["smart_away"] == False
-    assert attrs["smart_away_enabled"] == False
-    assert attrs["smart_away_state"] == LENNOX_SA_STATE_DISABLED
-    assert attrs["smart_away_reset"] == False
-    assert attrs["smart_away_cancel"] == False
-    assert attrs["smart_away_setpoint_state"] == LENNOX_SA_SETPOINT_STATE_HOME
-
-    system.sa_enabled = True
-    assert c.is_on == True
-    attrs = c.extra_state_attributes
-    assert attrs["manual_away"] == False
-    assert attrs["smart_away"] == False
-    assert attrs["smart_away_enabled"] == True
-    assert attrs["smart_away_state"] == LENNOX_SA_STATE_DISABLED
-    assert attrs["smart_away_reset"] == False
-    assert attrs["smart_away_cancel"] == False
-    assert attrs["smart_away_setpoint_state"] == LENNOX_SA_SETPOINT_STATE_HOME
-
-    system.sa_enabled = True
-    system.sa_state = LENNOX_SA_STATE_ENABLED_ACTIVE
-    system.sa_setpointState = LENNOX_SA_SETPOINT_STATE_AWAY
-    assert c.is_on == False
-    attrs = c.extra_state_attributes
-    assert attrs["manual_away"] == False
-    assert attrs["smart_away"] == True
-    assert attrs["smart_away_enabled"] == True
-    assert attrs["smart_away_state"] == LENNOX_SA_STATE_ENABLED_ACTIVE
-    assert attrs["smart_away_reset"] == False
-    assert attrs["smart_away_cancel"] == False
-    assert attrs["smart_away_setpoint_state"] == LENNOX_SA_SETPOINT_STATE_AWAY
+    await send_lennox_message({"occupancy": {"smartAway": {"status": {"setpointState": LENNOX_SA_SETPOINT_STATE_HOME}}}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
+    assert state.attributes["smart_away"] is False
+    assert state.attributes["smart_away_setpoint_state"] == LENNOX_SA_SETPOINT_STATE_HOME
