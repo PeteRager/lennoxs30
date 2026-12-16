@@ -77,11 +77,18 @@ async def test_outdoor_temperature_sensor_bad_status(
         assert badstatus in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("unit_system", "temperature_property", "recovered_value"),
+    [(METRIC_SYSTEM, "outdoorTemperatureC", 26), (US_CUSTOMARY_SYSTEM, "outdoorTemperature", 79)],
+    ids=["metric", "us_customary"],
+)
 @pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_outdoor_temperature_sensor_recovers_from_not_available(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
     send_lennox_message: LennoxMessageSender,
+    temperature_property: str,
+    recovered_value: int,
 ) -> None:
     """The outdoor temperature sensor becomes available again once the S30 reports a good status."""
     entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_OT")
@@ -92,7 +99,9 @@ async def test_outdoor_temperature_sensor_recovers_from_not_available(
     assert state is not None
     assert state.state == STATE_UNAVAILABLE
 
-    await send_lennox_message({"system": {"status": {"outdoorTemperatureStatus": LENNOX_STATUS_GOOD, "outdoorTemperatureC": 26}}})
+    await send_lennox_message(
+        {"system": {"status": {"outdoorTemperatureStatus": LENNOX_STATUS_GOOD, temperature_property: recovered_value}}}
+    )
     state = hass.states.get(entity_id)
     assert state is not None
-    assert state.state == "26"
+    assert state.state == str(recovered_value)
