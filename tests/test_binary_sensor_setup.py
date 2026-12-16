@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
-from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
@@ -15,7 +14,7 @@ from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
+from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, lennox_messages_heat_pump, loadfile
 
 CLOUD_CONFIG_ENTRY = create_lennox_config_entry(
     **{CONF_CLOUD_CONNECTION: True, CONF_EMAIL: "cloud@example.com", CONF_PASSWORD: "test-password"}
@@ -65,7 +64,7 @@ async def test_connection_status_registered(entity_registry: er.EntityRegistry, 
     ("lennox_messages", "expected"),
     [
         (_messages_with(), False),
-        (_messages_with({"system": {"config": {"options": {"outdoorUnitType": LENNOX_OUTDOOR_UNIT_HP}}}}), True),
+        (lennox_messages_heat_pump(), True),
     ],
     ids=["air_conditioner", "heat_pump"],
 )

@@ -4,14 +4,13 @@ from unittest.mock import patch
 
 from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.lennox_errors import LennoxErrorCodes
-from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP
 import pytest
 
 from homeassistant.const import STATE_OFF, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from tests.conftest import LOCAL_SYSTEM_ID, LennoxMessageSender, lennox_messages_with_files
+from tests.conftest import LennoxMessageSender, lennox_messages_heat_pump
 
 UNIQUE_ID = "HD21212121_AUX_HI_AMB_LO"
 AUX_HEAT_LOCKOUT_CODE = LennoxErrorCodes.lx_alarm_id_High_Ambient_Auxiliary_Heat_Lockout.value
@@ -26,13 +25,8 @@ def platform_binary_sensor_fixture():
 
 @pytest.fixture(name="lennox_messages")
 def lennox_messages_heat_pump_fixture() -> list[dict]:
-    """The lockout sensor is only created for a heat pump, so report the outdoor unit as one."""
-    heat_pump_message = {
-        "SenderID": LOCAL_SYSTEM_ID,
-        "MessageType": "PropertyChange",
-        "Data": {"system": {"config": {"options": {"outdoorUnitType": LENNOX_OUTDOOR_UNIT_HP}}}},
-    }
-    return [*lennox_messages_with_files(), heat_pump_message]
+    """The lockout sensor is only created for a heat pump."""
+    return lennox_messages_heat_pump()
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
