@@ -830,32 +830,6 @@ async def conf_test_select_info_async_select_option(target, method_name: str, en
         assert f"{entity.__class__.__name__}::async_select_option" in msg
 
 
-async def conf_test_switch_info_async_turn_on(target, method_name: str, entity: SwitchEntity, caplog):
-    """Assert switch async_turn_on logs an INFO message."""
-    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
-        caplog.clear()
-        with contextlib.suppress(HomeAssistantError):
-            await entity.async_turn_on()
-        assert len(caplog.messages) > 0
-        assert caplog.records[0].levelname == "INFO"
-        msg = caplog.records[0].message
-        assert f"name [{entity._myname}]" in msg
-        assert f"{entity.__class__.__name__}::async_turn_on" in msg
-
-
-async def conf_test_switch_info_async_turn_off(target, method_name: str, entity: SwitchEntity, caplog):
-    """Assert switch async_turn_off logs an INFO message."""
-    with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
-        caplog.clear()
-        with contextlib.suppress(HomeAssistantError):
-            await entity.async_turn_off()
-        assert len(caplog.messages) > 0
-        assert caplog.records[0].levelname == "INFO"
-        msg = caplog.records[0].message
-        assert f"name [{entity._myname}]" in msg
-        assert f"{entity.__class__.__name__}::async_turn_off" in msg
-
-
 async def conf_test_button_info_async_press(target, method_name: str, entity: SwitchEntity, caplog):
     """Assert button async_press logs an INFO message."""
     with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
