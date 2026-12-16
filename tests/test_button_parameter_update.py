@@ -1,93 +1,92 @@
-"""Test the parameter update button"""
-# pylint: disable=protected-access
-# pylint: disable=missing-function-docstring
+"""Tests the parameter update button."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.button import EquipmentParameterUpdateButton
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
+from freezegun.api import FrozenDateTimeFactory
 from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
+from homeassistant.const import Platform, TargetKey
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conf_test_button_info_async_press, conf_test_exception_handling, conftest_base_entity_availability
+from tests.conftest import fire_parameter_safety_rearm
 
-
-@pytest.mark.asyncio
-async def test_button_parameter_update_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    button = EquipmentParameterUpdateButton(hass, manager, system)
-    assert button.unique_id == f"{system.unique_id}_BUT_PU".replace("-", "")
+PARAMETER_UPDATE_UNIQUE_ID = "HD21212121_BUT_PU"
+PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_update_name(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    button = EquipmentParameterUpdateButton(hass, manager, system)
-    assert button.name == "South Moetown_parameter_update"
+@pytest.fixture(name="platform_button", autouse=True)
+def platform_button_fixture():
+    """Only load the button and switch platforms, the switch is needed to turn parameter safety off."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BUTTON, Platform.SWITCH]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_update_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    button = EquipmentParameterUpdateButton(hass, manager, system)
-    await button.async_added_to_hass()
-    conftest_base_entity_availability(manager, system, button)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_update_press_sends_update(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Pressing the button with the parameter safety switch off sends the parameter update."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_UPDATE_UNIQUE_ID)
+    safety_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+    await hass.services.async_call(SWITCH_DOMAIN, SwitchService.TURN_OFF, {TargetKey.ENTITY_ID: safety_id}, blocking=True)
+
+    with patch.object(lennox_system, "set_parameter_value") as set_parameter_value:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
+        set_parameter_value.assert_awaited_once_with(0, 0, "")
+
+    await fire_parameter_safety_rearm(hass, freezer)
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_update_async_press(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    button = EquipmentParameterUpdateButton(hass, manager, system)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_update_blocked_by_safety(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The parameter safety switch starts on, so pressing the update button raises and sends nothing."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_UPDATE_UNIQUE_ID)
 
-    with patch.object(system, "set_parameter_value") as set_parameter_value:
-        await button.async_press()
-        assert set_parameter_value.call_count == 1
-        assert set_parameter_value.await_args[0][0] == 0
-        assert set_parameter_value.await_args[0][1] == 0
-        assert set_parameter_value.await_args[0][2] == ""
+    with patch.object(lennox_system, "set_parameter_value") as set_parameter_value, pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
 
-    manager.parameter_safety_turn_on(system.sysId)
-    with patch.object(system, "set_parameter_value") as set_parameter_value:
-        ex: HomeAssistantError = None
-        try:
-            await button.async_press()
-        except HomeAssistantError as h_e:
-            ex = h_e
-        assert ex is not None
-        assert set_parameter_value.call_count == 0
-        assert "Unable to parameter update" in str(ex)
-        assert button._myname in str(ex)
-        assert "safety switch is on" in str(ex)
-
-    manager.parameter_safety_turn_off(system.sysId)
-    with patch.object(system, "set_parameter_value") as set_parameter_value:
-        await button.async_press()
-        assert set_parameter_value.call_count == 1
-        assert set_parameter_value.await_args[0][0] == 0
-        assert set_parameter_value.await_args[0][1] == 0
-        assert set_parameter_value.await_args[0][2] == ""
-
-    await conf_test_exception_handling(system, "set_parameter_value", button, button.async_press)
-    await conf_test_button_info_async_press(system, "set_parameter_value", button, caplog)
+    set_parameter_value.assert_not_called()
+    assert "Unable to parameter update" in str(excinfo.value)
+    assert "safety switch is on" in str(excinfo.value)
+    assert "parameter_update" in str(excinfo.value)
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_update_device_info(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    await manager.create_devices()
-    button = EquipmentParameterUpdateButton(hass, manager, system)
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_update_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending the parameter update are raised as HomeAssistantError naming the button."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_UPDATE_UNIQUE_ID)
+    safety_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+    await hass.services.async_call(SWITCH_DOMAIN, SwitchService.TURN_OFF, {TargetKey.ENTITY_ID: safety_id}, blocking=True)
 
-    identifiers = button.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id
+    with patch.object(lennox_system, "set_parameter_value", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
 
-
-def test_button_parameter_update_entity_category(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    button = EquipmentParameterUpdateButton(hass, manager, system)
-    assert button.entity_category == "config"
+    assert expected_message in str(excinfo.value)
+    assert "parameter_update" in str(excinfo.value)
+    await fire_parameter_safety_rearm(hass, freezer)

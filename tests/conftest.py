@@ -13,10 +13,18 @@ import asyncio
 from collections import deque
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 import contextlib
+from datetime import timedelta
 import json
 import logging
 import os
 from unittest.mock import DEFAULT, AsyncMock, patch
+
+from freezegun.api import FrozenDateTimeFactory
+from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
+from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP, LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
+import pytest
+from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_fire_time_changed, async_mock_service
 
 from custom_components.lennoxs30 import DOMAIN, DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.const import (
@@ -35,12 +43,6 @@ from custom_components.lennoxs30.const import (
     CONF_MESSAGE_DEBUG_LOGGING,
     CONF_PII_IN_MESSAGE_LOGS,
 )
-from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
-from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP, LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
-import pytest
-from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_mock_service
-
 from homeassistant import config_entries
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
@@ -764,6 +766,16 @@ def conftest_base_entity_availability(manager: Manager, system: lennox_system, c
         system.executeOnUpdateCallbacks()
         assert update_callback.call_count == 3
         assert c.available is False
+
+
+async def fire_parameter_safety_rearm(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Fire the re-arm timer started by turning the parameter safety switch off.
+
+    Tests that turn the safety switch off must call this, or the pending timer fails teardown.
+    """
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
 
 
 async def conf_test_exception_handling(target, method_name: str, entity, async_method, **kwargs):

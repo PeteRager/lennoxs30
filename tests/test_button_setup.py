@@ -1,68 +1,52 @@
-"""Tests button setup"""
+"""Tests the setup of buttons."""
 
-from unittest.mock import Mock
+from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.button import (
-    EquipmentParameterResetButton,
-    EquipmentParameterUpdateButton,
-    ResetSmartHubButton,
-    async_setup_entry,
-)
-from custom_components.lennoxs30.const import MANAGER
-from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER
 import pytest
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import CONF_CREATE_PARAMETERS
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import create_lennox_config_entry
+
+PARAMETER_UPDATE_BUTTON = "HD21212121_BUT_PU"
+PARAMETER_RESET_BUTTON = "HD21212121_BUT_PR_3"
+RESET_SMART_HUB_BUTTON = "HD21212121_RESET_SMART_HUB"
 
 
-@pytest.mark.asyncio
-async def test_async_button_setup_entry(hass, manager: Manager):
-    """Test button setup"""
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
-
-    manager.create_equipment_parameters = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 0
-
-    manager.create_equipment_parameters = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-
-    button_list = async_add_entities.call_args[0][0]
-    assert len(button_list) == 2
-    assert isinstance(button_list[0], EquipmentParameterUpdateButton)
-    assert isinstance(button_list[1], ResetSmartHubButton)
+@pytest.fixture(name="platform_button", autouse=True)
+def platform_button_fixture():
+    """Only load the button platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BUTTON]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_async_button_setup_entry_zoning_controller(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
-    """Test a parameter reset button is created for the zoning controller."""
-    manager = manager_system_04_furn_ac_zoning
-    system = manager.api.system_list[0]
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "expected"),
+    [
+        (create_lennox_config_entry(**{CONF_CREATE_PARAMETERS: False}), False),
+        (create_lennox_config_entry(**{CONF_CREATE_PARAMETERS: True}), True),
+    ],
+    ids=["parameters_off", "parameters_on"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_buttons_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """Parameter update, parameter reset and reset SmartHub buttons are only registered when parameters are enabled."""
+    for unique_id in (PARAMETER_UPDATE_BUTTON, RESET_SMART_HUB_BUTTON, PARAMETER_RESET_BUTTON):
+        assert (entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, unique_id) is not None) is expected
 
-    manager.create_equipment_parameters = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 0
 
-    manager.create_equipment_parameters = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-
-    button_list = async_add_entities.call_args[0][0]
-    assert len(button_list) == 3
-    assert isinstance(button_list[0], EquipmentParameterUpdateButton)
-    assert isinstance(button_list[1], ResetSmartHubButton)
-    assert isinstance(button_list[2], EquipmentParameterResetButton)
-    assert button_list[2].equipment.equipment_id == 3
-    assert button_list[2].equipment.equipType == LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER
-    assert len([eq for eq in system.equipment.values() if eq.equipType != LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER]) == 3
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+async def test_buttons_snapshot(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    snapshot: SnapshotAssertion,
+    lennox_config_entry: MockConfigEntry,
+) -> None:
+    """Test the button entities created for a local S30 with parameter buttons enabled."""
+    await snapshot_platform(hass, entity_registry, snapshot, lennox_config_entry.entry_id)

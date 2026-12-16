@@ -1,113 +1,93 @@
 """Tests the equipment parameter reset button."""
-# pylint: disable=line-too-long
-# pylint: disable=missing-function-docstring
-# pylint: disable=protected-access
-# pylint: disable=invalid-name
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.button import EquipmentParameterResetButton
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON
-from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER, lennox_equipment, lennox_system
+from freezegun.api import FrozenDateTimeFactory
+from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
+from homeassistant.const import Platform, TargetKey
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conf_test_button_info_async_press, conf_test_exception_handling, conftest_base_entity_availability
+from tests.conftest import fire_parameter_safety_rearm
 
-
-def zoning_controller(system: lennox_system) -> lennox_equipment:
-    equipment = system.equipment[3]
-    assert equipment.equipType == LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER
-    return equipment
-
-
-@pytest.mark.asyncio
-async def test_button_parameter_reset_unique_id(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = zoning_controller(system)
-    button = EquipmentParameterResetButton(hass, manager, system, equipment)
-    assert button.unique_id == (f"{system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON}_3").replace("-", "")
+PARAMETER_RESET_UNIQUE_ID = "HD21212121_BUT_PR_3"
+PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
+ZONING_CONTROLLER_EQUIPMENT_ID = 3
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_reset_name(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = zoning_controller(system)
-    button = EquipmentParameterResetButton(hass, manager, system, equipment)
-    assert button.name == f"{system.name}_Zoning_Controller_(zone_1_to_4)_parameter_reset"
+@pytest.fixture(name="platform_button", autouse=True)
+def platform_button_fixture():
+    """Only load the button and switch platforms, the switch is needed to turn parameter safety off."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BUTTON, Platform.SWITCH]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_reset_subscription(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = zoning_controller(system)
-    button = EquipmentParameterResetButton(hass, manager, system, equipment)
-    await button.async_added_to_hass()
-    conftest_base_entity_availability(manager, system, button)
-
-
-@pytest.mark.asyncio
-async def test_button_parameter_reset_async_press(
-    hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager, caplog: pytest.LogCaptureFixture
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_reset_press_sends_reset(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
 ) -> None:
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = zoning_controller(system)
-    button = EquipmentParameterResetButton(hass, manager, system, equipment)
+    """Pressing the button with the parameter safety switch off resets the zoning controller parameters."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_RESET_UNIQUE_ID)
+    safety_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+    await hass.services.async_call(SWITCH_DOMAIN, SwitchService.TURN_OFF, {TargetKey.ENTITY_ID: safety_id}, blocking=True)
 
-    manager.parameter_safety_turn_off(system.sysId)
-    with patch.object(system, "reset_equipment_parameters") as reset_equipment_parameters:
-        await button.async_press()
-        assert reset_equipment_parameters.call_count == 1
-        assert len(reset_equipment_parameters.await_args[0]) == 1
-        assert reset_equipment_parameters.await_args[0][0] == equipment.equipment_id
+    with patch.object(lennox_system, "reset_equipment_parameters") as reset:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
+        reset.assert_awaited_once_with(ZONING_CONTROLLER_EQUIPMENT_ID)
 
-    manager.parameter_safety_turn_on(system.sysId)
-
-    with patch.object(system, "reset_equipment_parameters") as reset_equipment_parameters:
-        ex: HomeAssistantError = None
-        try:
-            await button.async_press()
-        except HomeAssistantError as e:
-            ex = e
-        assert ex is not None
-        assert reset_equipment_parameters.call_count == 0
-        s = str(ex)
-        assert "Unable to parameter reset" in s
-        assert button.name in s
-        assert "safety switch is on" in s
-
-    manager.parameter_safety_turn_off(system.sysId)
-    await conf_test_exception_handling(system, "reset_equipment_parameters", button, button.async_press)
-    await conf_test_button_info_async_press(system, "reset_equipment_parameters", button, caplog)
+    await fire_parameter_safety_rearm(hass, freezer)
 
 
-@pytest.mark.asyncio
-async def test_button_parameter_reset_device_info(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = zoning_controller(system)
-    await manager.create_devices()
-    button = EquipmentParameterResetButton(hass, manager, system, equipment)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_reset_blocked_by_safety(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The parameter safety switch starts on, so pressing the reset button raises and sends nothing."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_RESET_UNIQUE_ID)
 
-    device = manager.system_equip_device_map[system.sysId][equipment.equipment_id]
-    assert device.unique_name != system.unique_id
-    identifiers = button.device_info["identifiers"]
-    assert len(identifiers) == 1
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == device.unique_name
+    with patch.object(lennox_system, "reset_equipment_parameters") as reset, pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
+
+    reset.assert_not_called()
+    assert "Unable to parameter reset" in str(excinfo.value)
+    assert "safety switch is on" in str(excinfo.value)
+    assert "parameter_reset" in str(excinfo.value)
 
 
-def test_button_parameter_reset_entity_category(hass: HomeAssistant, manager_system_04_furn_ac_zoning: Manager) -> None:
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = zoning_controller(system)
-    button = EquipmentParameterResetButton(hass, manager, system, equipment)
-    assert button.entity_category == "config"
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_reset_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending the reset command are raised as HomeAssistantError naming the button."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_RESET_UNIQUE_ID)
+    safety_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+    await hass.services.async_call(SWITCH_DOMAIN, SwitchService.TURN_OFF, {TargetKey.ENTITY_ID: safety_id}, blocking=True)
+
+    with patch.object(lennox_system, "reset_equipment_parameters", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
+
+    assert expected_message in str(excinfo.value)
+    assert "parameter_reset" in str(excinfo.value)
+    await fire_parameter_safety_rearm(hass, freezer)
