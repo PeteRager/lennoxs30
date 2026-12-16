@@ -1,169 +1,173 @@
-"""Tests binary sensor setup"""
+"""Tests the setup of binary sensors."""
 
-# pylint: disable=protected-access
-from collections import Counter
+from collections.abc import Callable
 import logging
-from unittest.mock import Mock
+from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.binary_sensor import (
-    S30AuxheatHighAmbientLockout,
-    S30CloudConnectedStatus,
-    S30HeatpumpLowAmbientLockout,
-    S30HomeStateBinarySensor,
-    S30InternetStatus,
-    S30RelayServerStatus,
-    S30ZoneAuxiliaryHeatBinarySensor,
-    S30ZoneDefrostBinarySensor,
-    S30ZoneFanRunningBinarySensor,
-    async_setup_entry,
-)
-from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor, BleCommStatusBinarySensor
-from custom_components.lennoxs30.ble_device_21p02 import lennox_21p02_binary_sensors
-from custom_components.lennoxs30.ble_device_22v25 import lennox_22v25_binary_sensors
-from custom_components.lennoxs30.const import MANAGER
-from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_AC, LENNOX_OUTDOOR_UNIT_HP, lennox_system
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
+from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP
 import pytest
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
 
-from tests.conftest import loadfile
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
+
+CLOUD_CONFIG_ENTRY = create_lennox_config_entry(
+    **{CONF_CLOUD_CONNECTION: True, CONF_EMAIL: "cloud@example.com", CONF_PASSWORD: "test-password"}
+)
 
 
-def assert_type_counts(sensor_list: list, expected_counts: dict[type, int]) -> Counter[type]:
-    """Assert entity counts by type."""
-    type_counts = Counter(type(entity) for entity in sensor_list)
-    for entity_type, expected_count in expected_counts.items():
-        assert type_counts[entity_type] == expected_count
-    return type_counts
+@pytest.fixture(name="platform_binary_sensor", autouse=True)
+def platform_binary_sensor_fixture():
+    """Only load the binary sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BINARY_SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_async_binary_sensor_setup_entry(hass, manager: Manager, caplog):
-    """Test the binary sensor setup"""
-    system: lennox_system = manager.api.system_list[0]
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
-    active_zones = sum(1 for zone in system.zone_list if zone.is_zone_active())
+def _messages_with(*data: dict) -> list[dict]:
+    """Return the default system messages followed by messages carrying the given data."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    messages.extend({"SenderID": LOCAL_SYSTEM_ID, "MessageType": "PropertyChange", "Data": d} for d in data)
+    return messages
 
-    assert system.outdoorUnitType != LENNOX_OUTDOOR_UNIT_HP
-    manager.api.isLANConnection = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert_type_counts(
-        sensor_list,
-        {
-            S30HomeStateBinarySensor: 1,
-            S30ZoneFanRunningBinarySensor: active_zones,
-            S30ZoneAuxiliaryHeatBinarySensor: active_zones,
-            S30ZoneDefrostBinarySensor: active_zones,
-            S30InternetStatus: 1,
-            S30RelayServerStatus: 1,
-        },
-    )
 
-    manager.api.isLANConnection = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert_type_counts(
-        sensor_list,
-        {
-            S30HomeStateBinarySensor: 1,
-            S30ZoneFanRunningBinarySensor: active_zones,
-            S30ZoneAuxiliaryHeatBinarySensor: active_zones,
-            S30ZoneDefrostBinarySensor: active_zones,
-            S30CloudConnectedStatus: 1,
-        },
-    )
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "unique_id", "expected"),
+    [
+        (create_lennox_config_entry(), "HD21212121_INT_STAT", True),
+        (create_lennox_config_entry(), "HD21212121_REL_STAT", True),
+        (create_lennox_config_entry(), "HD21212121_CLOUD_STAT", False),
+        (CLOUD_CONFIG_ENTRY, "HD21212121_INT_STAT", False),
+        (CLOUD_CONFIG_ENTRY, "HD21212121_REL_STAT", False),
+        (CLOUD_CONFIG_ENTRY, "HD21212121_CLOUD_STAT", True),
+    ],
+    ids=[
+        "local_internet_status",
+        "local_relay_server_status",
+        "local_no_cloud_status",
+        "cloud_no_internet_status",
+        "cloud_no_relay_server_status",
+        "cloud_connected_status",
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_connection_status_registered(entity_registry: er.EntityRegistry, unique_id: str, expected: bool) -> None:
+    """Local entries register the internet and relay server status, cloud entries register the cloud connected status."""
+    assert (entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, unique_id) is not None) is expected
 
-    system.outdoorUnitType = LENNOX_OUTDOOR_UNIT_HP
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert_type_counts(
-        sensor_list,
-        {
-            S30HomeStateBinarySensor: 1,
-            S30ZoneFanRunningBinarySensor: active_zones,
-            S30ZoneAuxiliaryHeatBinarySensor: active_zones,
-            S30ZoneDefrostBinarySensor: active_zones,
-            S30CloudConnectedStatus: 1,
-            S30HeatpumpLowAmbientLockout: 1,
-            S30AuxheatHighAmbientLockout: 1,
-        },
-    )
 
-    # BLE Sensors
-    message = loadfile("system_04_furn_ac_zoning_ble.json", system.sysId)
-    system.processMessage(message)
-    system.outdoorUnitType = LENNOX_OUTDOOR_UNIT_AC
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    non_tstat_ble_devices = sum(1 for ble_device in system.ble_devices.values() if ble_device.deviceType != "tstat")
-    baseline_counts = assert_type_counts(
-        sensor_list,
-        {
-            S30HomeStateBinarySensor: 1,
-            S30ZoneFanRunningBinarySensor: active_zones,
-            S30ZoneAuxiliaryHeatBinarySensor: active_zones,
-            S30ZoneDefrostBinarySensor: active_zones,
-            S30CloudConnectedStatus: 1,
-            BleCommStatusBinarySensor: non_tstat_ble_devices,
-        },
-    )
-    assert baseline_counts[BleBinarySensor] == sum(
-        1
-        for ble_device in system.ble_devices.values()
-        if ble_device.deviceType != "tstat" and ble_device.controlModelNumber in {"22V25", "21P02"}
-        for _ in (lennox_22v25_binary_sensors if ble_device.controlModelNumber == "22V25" else lennox_21p02_binary_sensors)
-    )
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (_messages_with(), False),
+        (_messages_with({"system": {"config": {"options": {"outdoorUnitType": LENNOX_OUTDOOR_UNIT_HP}}}}), True),
+    ],
+    ids=["air_conditioner", "heat_pump"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_heat_pump_lockout_sensors_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The ambient lockout sensors are only registered when the outdoor unit is a heat pump."""
+    for unique_id in ("HD21212121_HP_LOW_AMB_LO", "HD21212121_AUX_HI_AMB_LO"):
+        assert (entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, unique_id) is not None) is expected
 
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        system.ble_devices[512].inputs.pop(4057)
-        system.ble_devices[513].inputs.pop(4056)
-        async_add_entities = Mock()
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
-        error_counts = Counter(type(entity) for entity in sensor_list)
-        assert error_counts[BleCommStatusBinarySensor] == baseline_counts[BleCommStatusBinarySensor]
-        assert error_counts[BleBinarySensor] == baseline_counts[BleBinarySensor] - 2
-        assert len(caplog.records) == 2
 
-        assert system.ble_devices[512].deviceName in caplog.messages[0]
-        assert "4057" in caplog.messages[0]
-        assert "status_id" in caplog.messages[0]
-        assert "occupancy" in caplog.messages[0]
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_runtime_sensors_registered(entity_registry: er.EntityRegistry) -> None:
+    """Fan running, auxiliary heat and defrost sensors are registered for each active zone."""
+    for zone_id in range(3):
+        for suffix in ("ZONE_FAN_RUNNING", "ZONE_AUX_HEAT", "ZONE_DEFROST"):
+            assert entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_{suffix}") is not None
+    # Zone index 3 is not active so never gets the sensors.
+    assert entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, "HD21212121_3_T_ZONE_FAN_RUNNING") is None
 
-        assert system.ble_devices[513].deviceName in caplog.messages[1]
-        assert "4056" in caplog.messages[1]
-        assert "input_id" in caplog.messages[1]
-        assert "occupancy" in caplog.messages[1]
 
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        system.ble_devices[513].controlModelNumber = "SOME_NEW_DEVICE"
-        system.ble_devices.pop(512)
-        async_add_entities = Mock()
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
-        unknown_model_counts = Counter(type(entity) for entity in sensor_list)
-        assert unknown_model_counts[S30HomeStateBinarySensor] == 1
-        assert unknown_model_counts[S30ZoneFanRunningBinarySensor] == active_zones
-        assert unknown_model_counts[S30ZoneAuxiliaryHeatBinarySensor] == active_zones
-        assert unknown_model_counts[S30ZoneDefrostBinarySensor] == active_zones
-        assert unknown_model_counts[S30CloudConnectedStatus] == 1
-        assert unknown_model_counts[BleCommStatusBinarySensor] == 2
-        assert unknown_model_counts[BleBinarySensor] == len(lennox_21p02_binary_sensors)
-        assert len(caplog.records) == 1
+def _messages_with_ble_updates(*updates: tuple[int, Callable[[dict], None]]) -> list[dict]:
+    """Return the default system messages with each update applied to the BLE device with the given wdn."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    ble_message = next(message for message in messages if "ble" in message["Data"])
+    devices = {d["device"]["wdn"]: d["device"] for d in ble_message["Data"]["ble"]["devices"]}
+    for wdn, update in updates:
+        update(devices[wdn])
+    return messages
 
-        assert system.ble_devices[513].deviceName in caplog.messages[0]
-        assert "SOME_NEW_DEVICE" in caplog.messages[0]
+
+def _remove_ble_inputs(*input_ids: int):
+    def _update(device: dict) -> None:
+        inputs_status = device["devStatus"]["inputsStatus"]
+        device["devStatus"]["inputsStatus"] = [s for s in inputs_status if s.get("status", {}).get("vid") not in input_ids]
+
+    return _update
+
+
+def _set_ble_model_number(model_number: str):
+    def _update(device: dict) -> None:
+        for feature in device["config"]["features"]:
+            if feature["feature"]["fid"] == 3000:
+                feature["feature"]["values"][0]["value"] = model_number
+
+    return _update
+
+
+def _binary_sensor_errors(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [
+        record.getMessage()
+        for record in caplog.get_records("setup")
+        if record.name == "custom_components.lennoxs30.binary_sensor" and record.levelno == logging.ERROR
+    ]
+
+
+@pytest.mark.parametrize(
+    "lennox_messages",
+    [_messages_with_ble_updates((512, _remove_ble_inputs(4057)), (513, _remove_ble_inputs(4056)))],
+    ids=["missing_status_and_input"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_binary_sensor_missing_inputs(entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture) -> None:
+    """BLE binary sensors whose input or status is missing are logged and skipped, the comm status sensors are still registered."""
+    errors = _binary_sensor_errors(caplog)
+    assert len(errors) == 2
+    assert "Master Bedroom" in errors[0]
+    assert "4057" in errors[0]
+    assert "status_id" in errors[0]
+    assert "Basement" in errors[1]
+    assert "4056" in errors[1]
+    assert "input_id" in errors[1]
+
+    assert entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, "HD21212121_BLE_COMMSTATUS_512") is not None
+    assert entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, "HD21212121_BLE_COMMSTATUS_513") is not None
+
+
+@pytest.mark.parametrize(
+    "lennox_messages",
+    [_messages_with_ble_updates((513, _set_ble_model_number("SOME_NEW_DEVICE")))],
+    ids=["basement_unknown_model"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_binary_sensor_unknown_model(
+    entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture, lennox_config_entry: MockConfigEntry
+) -> None:
+    """A BLE device with an unknown model number is logged and gets no BLE binary sensors."""
+    errors = _binary_sensor_errors(caplog)
+    assert len(errors) == 1
+    assert "Basement" in errors[0]
+    assert "SOME_NEW_DEVICE" in errors[0]
+
+    unique_ids = {entry.unique_id for entry in er.async_entries_for_config_entry(entity_registry, lennox_config_entry.entry_id)}
+    assert not [unique_id for unique_id in unique_ids if unique_id.startswith("HD21212121_BLE_513_")]
+    assert "HD21212121_BLE_COMMSTATUS_513" in unique_ids
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+async def test_binary_sensors_snapshot(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    snapshot: SnapshotAssertion,
+    lennox_config_entry: MockConfigEntry,
+) -> None:
+    """Test the binary sensor entities created for a local S30."""
+    await snapshot_platform(hass, entity_registry, snapshot, lennox_config_entry.entry_id)
