@@ -2,12 +2,12 @@
 
 from unittest.mock import patch
 
+from custom_components.lennoxs30 import DOMAIN
 from freezegun.api import FrozenDateTimeFactory
 from lennoxs30api.s30api_async import lennox_system
 from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
 from homeassistant.const import Platform, TargetKey
