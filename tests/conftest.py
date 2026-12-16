@@ -36,7 +36,7 @@ from custom_components.lennoxs30.const import (
     CONF_PII_IN_MESSAGE_LOGS,
 )
 from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
-from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
+from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP, LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_mock_service
@@ -62,11 +62,13 @@ def conftest_close_coroutine(coro, *args, **kwargs):
 
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
+    """Enable custom integrations for every test."""
     return
 
 
 @pytest.fixture(autouse=True)
 def disable_device_registry(hass, request):
+    """Stub out device registry creation unless the test loads a config entry."""
     # Tests that load the integration through a config entry need the real device registry.
     if "load_lennox_config_entry" in request.fixturenames:
         yield
@@ -103,7 +105,8 @@ async def caplog_setup_text(caplog):
     return caplog.text
 
 
-def loadfile(name: str, sysId: str = None) -> json:
+def loadfile(name: str, sysId: str | None = None) -> json:
+    """Load a JSON message from tests/messages, optionally overriding its SenderID."""
     script_dir = os.path.dirname(__file__) + "/messages/"
     file_path = os.path.join(script_dir, name)
     with open(file_path) as f:
@@ -180,6 +183,16 @@ def lennox_messages_s40_with_weather() -> list[dict]:
     return [*lennox_messages_with_files(), s40_message, loadfile("weather.json", LOCAL_SYSTEM_ID)]
 
 
+def lennox_messages_heat_pump() -> list[dict]:
+    """Default local system messages with the outdoor unit reported as a heat pump, for use as the lennox_messages parametrization."""
+    heat_pump_message = {
+        "SenderID": LOCAL_SYSTEM_ID,
+        "MessageType": "PropertyChange",
+        "Data": {"system": {"config": {"options": {"outdoorUnitType": LENNOX_OUTDOOR_UNIT_HP}}}},
+    }
+    return [*lennox_messages_with_files(), heat_pump_message]
+
+
 @pytest.fixture(name="lennox_messages")
 def lennox_messages_fixture() -> list[dict]:
     """Messages returned by the mocked S30 message pump, override to change the system configuration."""
@@ -195,6 +208,7 @@ class MockLennoxApi:
     LONG_POLL_TIMEOUT = 5.0
 
     def __init__(self, messages: list[dict]) -> None:
+        """Initialise the mock with the messages returned by the first message pumps."""
         self.pending: deque[dict] = deque(messages)
         self._queued = asyncio.Event()
         self._processed = asyncio.Event()
@@ -207,15 +221,18 @@ class MockLennoxApi:
         self._cloud_status_polled = asyncio.Event()
 
     async def server_connect(self, api: s30api_async) -> None:
+        """Fail with a connection error while disconnected, otherwise set up the local homes."""
         if not self._connected:
             self._connect_failed.set()
             raise S30Exception("Connection refused", EC_COMMS_ERROR, 0)
         api.setup_local_homes()
 
     async def subscribe(self, _api: s30api_async, _system: lennox_system) -> None:
+        """Record that the integration subscribed to the system."""
         self._subscribed.set()
 
     async def request_data(self, _api: s30api_async, _target_id: str, additional_parameters: str) -> dict:
+        """Answer cloud presence polls; any other request type is not supported by the mock."""
         request = json.loads("{" + additional_parameters + "}")
         if request.get("AdditionalParameters", {}).get("publisherpresence") != "true":
             raise NotImplementedError(f"MockLennoxApi does not handle request [{additional_parameters}]")
@@ -226,6 +243,7 @@ class MockLennoxApi:
         return {"message": json.dumps({"presence": presence})}
 
     async def message_pump(self, api: s30api_async) -> bool:
+        """Process queued messages, long-polling when none are queued; return False if none were processed."""
         if not self.pending and not self._closed and not self._fail_next_pump:
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._queued.wait(), self.LONG_POLL_TIMEOUT)
@@ -261,10 +279,11 @@ class MockLennoxApi:
         self._connected = True
         await asyncio.wait_for(self._subscribed.wait(), timeout)
 
-    async def async_set_cloud_status(self, status: str, timeout: float = 5) -> None:
+    async def async_set_cloud_status(self, status: str | None, timeout: float = 5) -> None:
         """Change the system's Lennox cloud presence and wait until the integration polls it.
 
-        The integration polls presence at most every 300 s, so move time forward before calling this.
+        A status of None models a presence poll with no status. The integration polls presence at most every 300 s,
+        so move time forward before calling this.
         """
         self._cloud_status = status
         self._cloud_status_polled.clear()
@@ -354,6 +373,7 @@ def send_lennox_message_fixture(hass: HomeAssistant, mock_lennox_api: MockLennox
 
 @pytest.fixture
 def config_entry_local() -> config_entries.ConfigEntry:
+    """Return a local (non-cloud) config entry."""
     config_entries.UPDATE_ENTRY_CONFIG_ENTRY_ATTRS = {}
     config = config_entries.ConfigEntry(
         version=1,
@@ -395,6 +415,7 @@ def config_entry_local() -> config_entries.ConfigEntry:
 
 @pytest.fixture
 def config_entry_cloud() -> config_entries.ConfigEntry:
+    """Return a cloud config entry."""
     config_entries.UPDATE_ENTRY_CONFIG_ENTRY_ATTRS = {}
     config = config_entries.ConfigEntry(
         version=1,
@@ -430,6 +451,7 @@ def config_entry_cloud() -> config_entries.ConfigEntry:
 
 @pytest.fixture
 def manager(hass: HomeAssistant, config_entry_local) -> Manager:
+    """Return a Manager with a single local system loaded."""
     config = config_entry_local
     hass.config.units = METRIC_SYSTEM
     manager_to_return = Manager(
@@ -474,6 +496,7 @@ def manager(hass: HomeAssistant, config_entry_local) -> Manager:
 
 @pytest.fixture
 def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manager:
+    """Return a Manager using US customary units with a single system loaded."""
     config = config_entry_local
     hass.config.units = US_CUSTOMARY_SYSTEM
     manager_to_return = Manager(
@@ -518,6 +541,7 @@ def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manag
 
 @pytest.fixture
 def manager_2_systems(hass) -> Manager:
+    """Return a Manager with two systems loaded."""
     config = config_entries.ConfigEntry(
         version=1,
         minor_version=0,
@@ -584,6 +608,7 @@ def manager_2_systems(hass) -> Manager:
 
 @pytest.fixture
 def manager_mz(hass) -> Manager:
+    """Return a Manager with a multi-zone system loaded."""
     config = config_entries.ConfigEntry(
         version=1,
         minor_version=0,
@@ -638,6 +663,7 @@ def manager_mz(hass) -> Manager:
 
 @pytest.fixture
 def manager_system_04_furn_ac_zoning(hass) -> Manager:
+    """Return a Manager with a system 04 furnace/AC zoning system loaded."""
     config = config_entries.ConfigEntry(
         version=1,
         minor_version=0,
@@ -699,6 +725,7 @@ def manager_system_04_furn_ac_zoning(hass) -> Manager:
 
 @pytest.fixture
 def manager_system_04_furn_ac_zoning_ble(manager_system_04_furn_ac_zoning: Manager) -> Manager:
+    """Extend the system 04 furnace/AC zoning manager with BLE device data."""
     api = manager_system_04_furn_ac_zoning.api
     data = loadfile("system_04_furn_ac_zoning_ble.json", "0000000-0000-0000-0000-000000000001")
     api.processMessage(data)
@@ -711,6 +738,7 @@ def conftest_parameter_extra_attributes(
     equipment: lennox_equipment,
     parameter: lennox_equipment_parameter,
 ):
+    """Assert the parameter entity's extra state attributes identify its equipment and parameter."""
     assert len(extra_state_attributes) == 3
     assert extra_state_attributes["equipment_id"] == equipment.equipment_id
     assert extra_state_attributes["equipment_type_id"] == equipment.equipType
@@ -718,6 +746,7 @@ def conftest_parameter_extra_attributes(
 
 
 def conftest_base_entity_availability(manager: Manager, system: lennox_system, c):
+    """Assert entity availability follows the connection state and cloud status."""
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_RETRY_WAIT)
         assert update_callback.call_count == 1
@@ -738,6 +767,7 @@ def conftest_base_entity_availability(manager: Manager, system: lennox_system, c
 
 
 async def conf_test_exception_handling(target, method_name: str, entity, async_method, **kwargs):
+    """Assert S30 and unexpected exceptions are raised as HomeAssistantError with the entity name."""
     with patch.object(target, method_name) as set_parameter_value:
         set_parameter_value.side_effect = S30Exception("This is the error", 100, 200)
         ex: HomeAssistantError = None
@@ -761,12 +791,11 @@ async def conf_test_exception_handling(target, method_name: str, entity, async_m
 
 
 async def conf_test_number_info_async_set_native_value(target, method_name: str, entity: NumberEntity, caplog):
+    """Assert number async_set_native_value logs an INFO message."""
     with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
         caplog.clear()
-        try:
+        with contextlib.suppress(HomeAssistantError):
             await entity.async_set_native_value(100)
-        except HomeAssistantError as _:
-            pass
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
@@ -776,12 +805,11 @@ async def conf_test_number_info_async_set_native_value(target, method_name: str,
 
 
 async def conf_test_select_info_async_select_option(target, method_name: str, entity: SelectEntity, caplog):
+    """Assert select async_select_option logs an INFO message."""
     with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
         caplog.clear()
-        try:
+        with contextlib.suppress(HomeAssistantError):
             await entity.async_select_option("Hello")
-        except HomeAssistantError as _:
-            pass
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
@@ -791,12 +819,11 @@ async def conf_test_select_info_async_select_option(target, method_name: str, en
 
 
 async def conf_test_switch_info_async_turn_on(target, method_name: str, entity: SwitchEntity, caplog):
+    """Assert switch async_turn_on logs an INFO message."""
     with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
         caplog.clear()
-        try:
+        with contextlib.suppress(HomeAssistantError):
             await entity.async_turn_on()
-        except HomeAssistantError as _:
-            pass
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
@@ -805,12 +832,11 @@ async def conf_test_switch_info_async_turn_on(target, method_name: str, entity: 
 
 
 async def conf_test_switch_info_async_turn_off(target, method_name: str, entity: SwitchEntity, caplog):
+    """Assert switch async_turn_off logs an INFO message."""
     with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
         caplog.clear()
-        try:
+        with contextlib.suppress(HomeAssistantError):
             await entity.async_turn_off()
-        except HomeAssistantError as _:
-            pass
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
@@ -819,12 +845,11 @@ async def conf_test_switch_info_async_turn_off(target, method_name: str, entity:
 
 
 async def conf_test_button_info_async_press(target, method_name: str, entity: SwitchEntity, caplog):
+    """Assert button async_press logs an INFO message."""
     with patch.object(target, method_name) as _, caplog.at_level(logging.INFO):
         caplog.clear()
-        try:
+        with contextlib.suppress(HomeAssistantError):
             await entity.async_press()
-        except HomeAssistantError as _:
-            pass
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message

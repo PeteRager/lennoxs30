@@ -2,100 +2,74 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.binary_sensor import (
-    S30ZoneAuxiliaryHeatBinarySensor,
-    S30ZoneDefrostBinarySensor,
-    S30ZoneFanRunningBinarySensor,
-)
-from custom_components.lennoxs30.const import (
-    LENNOX_DOMAIN,
-    UNIQUE_ID_SUFFIX_ZONE_AUXILIARY_HEAT,
-    UNIQUE_ID_SUFFIX_ZONE_DEFROST,
-    UNIQUE_ID_SUFFIX_ZONE_FAN_RUNNING,
-)
-from lennoxs30api.s30api_async import lennox_system, lennox_zone
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.binary_sensor import S30ZoneRuntimeBinarySensor
 import pytest
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
 
-
-@pytest.mark.asyncio
-async def test_zone_runtime_binary_sensors_init(hass: HomeAssistant, manager: Manager) -> None:
-    """Test zone runtime binary sensors."""
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
-
-    fan = S30ZoneFanRunningBinarySensor(hass, manager, system, zone)
-    aux = S30ZoneAuxiliaryHeatBinarySensor(hass, manager, system, zone)
-    defrost = S30ZoneDefrostBinarySensor(hass, manager, system, zone)
-
-    assert fan.unique_id == (zone.unique_id + UNIQUE_ID_SUFFIX_ZONE_FAN_RUNNING).replace("-", "")
-    assert aux.unique_id == (zone.unique_id + UNIQUE_ID_SUFFIX_ZONE_AUXILIARY_HEAT).replace("-", "")
-    assert defrost.unique_id == (zone.unique_id + UNIQUE_ID_SUFFIX_ZONE_DEFROST).replace("-", "")
-
-    assert fan.entity_category is None
-    assert aux.entity_category is None
-    assert defrost.entity_category is None
-    assert fan.entity_registry_enabled_default is False
-    assert aux.entity_registry_enabled_default is False
-    assert defrost.entity_registry_enabled_default is False
-    assert fan.device_class == BinarySensorDeviceClass.RUNNING
-    assert aux.device_class == BinarySensorDeviceClass.HEAT
-    assert defrost.icon == "mdi:radiobox-blank"
-
-    zone.fan = "on"
-    zone.aux = True
-    zone.defrost = False
-    assert fan.is_on is True
-    assert aux.is_on is True
-    assert defrost.is_on is False
-    assert defrost.icon == "mdi:radiobox-blank"
-
-    zone.fan = "unexpected"
-    zone.aux = None
-    zone.defrost = None
-    assert fan.is_on is None
-    assert aux.is_on is None
-    assert defrost.is_on is None
-
-    identifiers = fan.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == zone.unique_id
+ZONE_UNIQUE_ID = "HD21212121_0_T"
 
 
-@pytest.mark.asyncio
-async def test_zone_runtime_binary_sensors_subscription(hass: HomeAssistant, manager: Manager) -> None:
-    """Test zone runtime sensor subscriptions."""
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
+@pytest.fixture(name="platform_binary_sensor", autouse=True)
+def platform_binary_sensor_fixture():
+    """Only load the binary sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BINARY_SENSOR]):
+        yield
 
-    fan = S30ZoneFanRunningBinarySensor(hass, manager, system, zone)
-    await fan.async_added_to_hass()
-    with patch.object(fan, "schedule_update_ha_state") as update_callback:
-        zone.attr_updater({"fan": "off"}, "fan")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert fan.is_on is False
 
-    aux = S30ZoneAuxiliaryHeatBinarySensor(hass, manager, system, zone)
-    await aux.async_added_to_hass()
-    with patch.object(aux, "schedule_update_ha_state") as update_callback:
-        zone.attr_updater({"aux": True}, "aux")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert aux.is_on is True
+@pytest.fixture(name="zone_runtime_enabled", autouse=True)
+def zone_runtime_enabled_fixture():
+    """Zone runtime sensors are disabled by default, enable them so the state is created at setup."""
+    with patch.object(S30ZoneRuntimeBinarySensor, "_attr_entity_registry_enabled_default", True):
+        yield
 
-    defrost = S30ZoneDefrostBinarySensor(hass, manager, system, zone)
-    await defrost.async_added_to_hass()
-    with patch.object(defrost, "schedule_update_ha_state") as update_callback:
-        zone.attr_updater({"defrost": True}, "defrost")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert defrost.is_on is True
 
-    conftest_base_entity_availability(manager, system, defrost)
+@pytest.mark.parametrize(
+    ("suffix", "field", "values"),
+    [
+        ("ZONE_FAN_RUNNING", "fan", [("on", STATE_ON), ("off", STATE_OFF), ("unexpected", STATE_UNKNOWN)]),
+        ("ZONE_AUX_HEAT", "aux", [(True, STATE_ON), (False, STATE_OFF), (None, STATE_UNKNOWN)]),
+        ("ZONE_DEFROST", "defrost", [(True, STATE_ON), (False, STATE_OFF), (None, STATE_UNKNOWN)]),
+    ],
+    ids=["fan_running", "auxiliary_heat", "defrost"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_runtime_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    suffix: str,
+    field: str,
+    values: list[tuple[object, str]],
+) -> None:
+    """The zone runtime sensor follows the zone status as the S30 reports it, and is unknown for unrecognised values."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, f"{ZONE_UNIQUE_ID}_{suffix}")
+    assert entity_id is not None
+
+    for value, expected in values:
+        await send_lennox_message({"zones": [{"id": 0, "status": {field: value}}]})
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == expected
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_defrost_icon_follows_state(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The defrost sensor shows a snowflake icon while defrost is active and a radio button icon otherwise."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, f"{ZONE_UNIQUE_ID}_ZONE_DEFROST")
+    assert entity_id is not None
+
+    for defrost, icon in [(True, "mdi:snowflake-melt"), (False, "mdi:radiobox-blank")]:
+        await send_lennox_message({"zones": [{"id": 0, "status": {"defrost": defrost}}]})
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.attributes.get("icon") == icon

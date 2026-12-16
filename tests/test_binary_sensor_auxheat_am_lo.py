@@ -1,66 +1,70 @@
-"""Test the ambinet lockout binary sensor"""
-# pylint: disable=line-too-long
-# pylint: disable=missing-function-docstring
+"""Tests for the high ambient auxiliary heat lockout binary sensor."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.binary_sensor import S30AuxheatHighAmbientLockout
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_AUX_HI_AMBIENT_LOCKOUT
-from lennoxs30api.s30api_async import lennox_system
+from custom_components.lennoxs30 import DOMAIN
+from lennoxs30api.lennox_errors import LennoxErrorCodes
 import pytest
 
-from tests.conftest import conftest_base_entity_availability
+from homeassistant.const import STATE_OFF, STATE_ON, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+from tests.conftest import LennoxMessageSender, lennox_messages_heat_pump
+
+UNIQUE_ID = "HD21212121_AUX_HI_AMB_LO"
+AUX_HEAT_LOCKOUT_CODE = LennoxErrorCodes.lx_alarm_id_High_Ambient_Auxiliary_Heat_Lockout.value
 
 
-@pytest.mark.asyncio
-async def test_auxheat_lockout_init(hass, manager: Manager):
-    """Test the binary sensor"""
-    system: lennox_system = manager.api.system_list[0]
-    sensor = S30AuxheatHighAmbientLockout(hass, manager, system)
-    assert sensor.unique_id == (system.unique_id + UNIQUE_ID_SUFFIX_AUX_HI_AMBIENT_LOCKOUT).replace("-", "")
-    assert sensor.extra_state_attributes is None
-    assert sensor.update() is True
-    assert sensor.should_poll is False
-    assert sensor.name == system.name + "_auxheat_hi_ambient_lockout"
-    assert sensor.available is True
-    system.aux_heat_high_ambient_lockout = False
-    assert sensor.state == "off"
-    assert sensor.is_on is False
-    system.aux_heat_high_ambient_lockout = True
-    assert sensor.state == "on"
-    assert sensor.is_on is True
-
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id
+@pytest.fixture(name="platform_binary_sensor", autouse=True)
+def platform_binary_sensor_fixture():
+    """Only load the binary sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BINARY_SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_hauxheat_lockout_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    sensor = S30AuxheatHighAmbientLockout(hass, manager, system)
-    await sensor.async_added_to_hass()
+@pytest.fixture(name="lennox_messages")
+def lennox_messages_heat_pump_fixture() -> list[dict]:
+    """The lockout sensor is only created for a heat pump."""
+    return lennox_messages_heat_pump()
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        update_set = {
-            "aux_heat_high_ambient_lockout": True,
-        }
-        system.attr_updater(update_set, "aux_heat_high_ambient_lockout", "aux_heat_high_ambient_lockout")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert sensor.is_on is True
-        assert sensor.available is True
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        update_set = {
-            "aux_heat_high_ambient_lockout": False,
-        }
-        system.attr_updater(update_set, "aux_heat_high_ambient_lockout", "aux_heat_high_ambient_lockout")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert sensor.is_on is False
-        assert sensor.available is True
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_auxheat_lockout_registered(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """The lockout sensor is off when no lockout alert is active and belongs to the system device."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_OFF
 
-    conftest_base_entity_availability(manager, system, sensor)
+    entity_entry = entity_registry.async_get(entity_id)
+    assert entity_entry is not None
+    device = device_registry.async_get(entity_entry.device_id)
+    assert device is not None
+    assert (DOMAIN, "HD21212121") in device.identifiers
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_auxheat_lockout_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The lockout sensor turns on and off as the S30 reports the lockout alert becoming active and cleared."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message({"alerts": {"active": [{"alert": {"code": AUX_HEAT_LOCKOUT_CODE, "isStillActive": True}}]}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
+
+    await send_lennox_message({"alerts": {"active": [{"alert": {"code": AUX_HEAT_LOCKOUT_CODE, "isStillActive": False}}]}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_OFF

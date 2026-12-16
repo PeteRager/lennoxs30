@@ -1,4 +1,4 @@
-"""Tests the setup of sensors"""
+"""Tests the setup of sensors."""
 
 import logging
 from unittest.mock import patch
