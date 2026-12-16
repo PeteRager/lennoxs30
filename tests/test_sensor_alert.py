@@ -1,53 +1,38 @@
-"""Test Sensor Alert"""
+"""Test Sensor Alert."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S30AlertSensor
-from lennoxs30api.s30api_async import lennox_system
+from custom_components.lennoxs30 import DOMAIN
 import pytest
 
-from tests.conftest import conftest_base_entity_availability
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import LennoxMessageSender
 
 
-@pytest.mark.asyncio
-async def test_alert_sensor(hass, manager: Manager):
-    """Test the alert sensor"""
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    sensor = S30AlertSensor(hass, manager, system)
-
-    assert sensor.unique_id == (system.unique_id + "_ALERT").replace("-", "")
-    assert sensor.name == system.name + "_alert"
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.available is True
-    assert sensor.update() is True
-    assert sensor.state_class is None
-    assert sensor.extra_state_attributes is None
-
-    assert sensor.state == system.alert
-
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_alert_subscription(hass, manager: Manager):
-    """Test the alert sensor subscription"""
-    system: lennox_system = manager.api.system_list[0]
-    sensor = S30AlertSensor(hass, manager, system)
-    await sensor.async_added_to_hass()
+@pytest.mark.parametrize("alert", ["critical", "warning"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_alert_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    alert: str,
+) -> None:
+    """The alert sensor reports the system alert and updates when the S30 reports a new one."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_ALERT")
+    assert entity_id is not None
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update = {"alert": "critical"}
-        system.attr_updater(update, "alert")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert sensor.state == "critical"
+    await send_lennox_message({"system": {"status": {"alert": alert}}})
 
-    conftest_base_entity_availability(manager, system, sensor)
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == alert

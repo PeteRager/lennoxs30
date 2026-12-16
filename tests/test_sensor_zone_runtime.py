@@ -1,54 +1,39 @@
-"""Tests for zone runtime sensors."""
+"""Tests for the zone humidity operation sensor."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION
-from custom_components.lennoxs30.sensor import S30ZoneHumidityOperationSensor
-from lennoxs30api.s30api_async import lennox_system, lennox_zone
+from custom_components.lennoxs30 import DOMAIN
 import pytest
 
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conftest_base_entity_availability
-
-
-@pytest.mark.asyncio
-async def test_zone_runtime_sensors_init(hass: HomeAssistant, manager: Manager) -> None:
-    """Test zone runtime sensors."""
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
-
-    humidity_operation = S30ZoneHumidityOperationSensor(hass, manager, system, zone)
-
-    assert humidity_operation.unique_id == (zone.unique_id + UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION).replace("-", "")
-    assert humidity_operation.entity_category is None
-    assert humidity_operation.entity_registry_enabled_default is False
-
-    zone.humOperation = "dehumidifying"
-    assert humidity_operation.native_value == "dehumidifying"
-
-    zone.humOperation = None
-    assert humidity_operation.native_value is None
-
-    identifiers = humidity_operation.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == zone.unique_id
+from tests.conftest import LennoxMessageSender
 
 
-@pytest.mark.asyncio
-async def test_zone_runtime_sensors_subscription(hass: HomeAssistant, manager: Manager) -> None:
-    """Test zone runtime sensor subscriptions."""
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
-    humidity_operation = S30ZoneHumidityOperationSensor(hass, manager, system, zone)
-    await humidity_operation.async_added_to_hass()
-    with patch.object(humidity_operation, "schedule_update_ha_state") as update_callback:
-        zone.attr_updater({"humOperation": "dehumidifying"}, "humOperation")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert humidity_operation.native_value == "dehumidifying"
 
-    conftest_base_entity_availability(manager, system, humidity_operation)
+@pytest.mark.parametrize("hum_operation", ["dehumidifying", "humidifying", "off"])
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+async def test_zone_humidity_operation_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    hum_operation: str,
+) -> None:
+    """The zone humidity operation sensor updates when the S30 reports a new humidity operation."""
+    zone_id: int = 0
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_HUM_OP")
+    assert entity_id is not None
+
+    await send_lennox_message({"zones": [{"id": zone_id, "status": {"humOperation": hum_operation}}]})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == hum_operation

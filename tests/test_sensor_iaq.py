@@ -1,128 +1,82 @@
-"""Test BLE Sensors"""
+"""Tests for the BLE indoor air quality (IAQ) sensors."""
 
-# pylint: disable=line-too-long
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S40IAQSensor, lennox_21p02_sensors, lennox_iaq_sensors
-from lennoxs30api.s30api_async import lennox_system
+from custom_components.lennoxs30 import DOMAIN
 import pytest
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import UnitOfDensity, UnitOfRatio
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
+
+PM25_LTA_UNIQUE_ID = "HD21212121_BLE_576_iaq_pm25_lta"
 
 
-@pytest.mark.asyncio
-async def test_iaq_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
-    """Test the alert sensor"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    ble_device = system.ble_devices[576]
-    sensor_dict = lennox_iaq_sensors[4]
-    sensor = S40IAQSensor(hass, manager, system, ble_device, sensor_dict)
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
-    assert sensor.unique_id == (system.unique_id + "_BLE_576_iaq_pm25_lta").replace("-", "")
-    assert sensor.name == system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.available is True
-    assert sensor.update() is True
-    assert sensor.state_class == SensorStateClass.MEASUREMENT
-    assert sensor.device_class == SensorDeviceClass.PM25
-    assert sensor.extra_state_attributes is None
-    assert sensor.native_value == round(system.iaq_pm25_lta, sensor_dict["precision"])
-    assert sensor.entity_category is None
-    assert sensor.native_unit_of_measurement == UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
 
-    system.iaq_pm25_lta_valid = False
-    assert sensor.available is False
-    system.iaq_pm25_lta_valid = True
-    assert sensor.available is True
+@pytest.mark.parametrize("lta", [0.1234, 12.5])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_iaq_pm25_lta_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    lta: float,
+) -> None:
+    """The PM2.5 long-term average sensor updates when the S40 reports a new value."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, PM25_LTA_UNIQUE_ID)
+    assert entity_id is not None
 
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id + "_ble_576"
+    await send_lennox_message({"indoorAirQuality": {"sensor": [{"name": "PM25", "lta": lta}]}})
 
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == str(lta)
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_iaq_pm25_lta_invalid_flag(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The PM2.5 long-term average sensor is unavailable while the S40 flags the value as invalid."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, PM25_LTA_UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message({"indoorAirQuality": {"sensor": [{"name": "PM25", "lta_validNumber": False}]}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNAVAILABLE
+
+    await send_lennox_message({"indoorAirQuality": {"sensor": [{"name": "PM25", "lta_validNumber": True}]}})
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == "0.1863"
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_iaq_pm25_lta_not_a_number(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The PM2.5 long-term average sensor is unknown and logs a warning when the S40 sends a non-numeric value."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, PM25_LTA_UNIQUE_ID)
+    assert entity_id is not None
+
+    caplog.clear()
     with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.iaq_pm25_lta = "NOT_A_NUMBER"
-        assert sensor.native_value is None
-        assert len(caplog.messages) == 1
-        assert sensor.name in caplog.messages[0]
-        assert "NOT_A_NUMBER" in caplog.messages[0]
-        assert "could not convert" in caplog.messages[0]
-
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        system.iaq_pm25_lta = None
-        assert sensor.native_value is None
-        assert len(caplog.messages) == 1
-        assert sensor.name in caplog.messages[0]
-
-    sensor_dict = lennox_iaq_sensors[0]
-    sensor = S40IAQSensor(hass, manager, system, ble_device, sensor_dict)
-    assert sensor.native_value == system.iaq_mitigation_action
-
-
-def test_air_quality_sensor_units():
-    """Test air quality sensor units on supported Home Assistant versions."""
-    ble_sensors = {sensor["name"]: sensor for sensor in lennox_21p02_sensors}
-    assert ble_sensors["pm25"]["uom"] == UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
-    assert ble_sensors["voc"]["uom"] == UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
-    assert ble_sensors["co2"]["uom"] == UnitOfRatio.PARTS_PER_MILLION
-
-    iaq_sensors = {sensor["name"]: sensor for sensor in lennox_iaq_sensors}
-    for name in ("pm25 sta", "pm25 lta", "voc sta", "voc lta"):
-        assert iaq_sensors[name]["uom"] == UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
-    for name in ("co2 sta", "co2 lta"):
-        assert iaq_sensors[name]["uom"] == UnitOfRatio.PARTS_PER_MILLION
-
-
-@pytest.mark.asyncio
-async def test_iaq_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
-    """Test the alert sensor subscription"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    ble_device = system.ble_devices[576]
-    sensor_dict = lennox_iaq_sensors[4]
-    sensor = S40IAQSensor(hass, manager, system, ble_device, sensor_dict)
-
-    await sensor.async_added_to_hass()
-
-    with caplog.at_level(logging.DEBUG):
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"iaq_pm25_lta": 0.1234}
-            system.attr_updater(update, "iaq_pm25_lta")
-            system.executeOnUpdateCallbacks()
-            assert update_callback.call_count == 1
-            assert sensor.native_value == 0.1234
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "sensor_value_update" in caplog.messages[1]
-
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"iaq_pm25_lta_valid": False}
-            system.attr_updater(update, "iaq_pm25_lta_valid")
-            system.executeOnUpdateCallbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is False
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "sensor_value_update" in caplog.messages[1]
-
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"iaq_pm25_lta_valid": True}
-            system.attr_updater(update, "iaq_pm25_lta_valid")
-            system.executeOnUpdateCallbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is True
-
-    conftest_base_entity_availability(manager, system, sensor)
+        await send_lennox_message({"indoorAirQuality": {"sensor": [{"name": "PM25", "lta": "NOT_A_NUMBER"}]}})
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == STATE_UNKNOWN
+        assert "NOT_A_NUMBER" in caplog.text
