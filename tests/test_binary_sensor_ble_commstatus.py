@@ -1,90 +1,76 @@
-"""Test for BLE device commstatus"""
+"""Tests for the BLE device comm status binary sensor."""
 
-# pylint: disable=line-too-long
-import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
-from custom_components.lennoxs30.binary_sensor import BleCommStatusBinarySensor
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from lennoxs30api.s30api_async import LENNOX_BLE_COMMSTATUS_AVAILABLE, LennoxBle, lennox_system
+from custom_components.lennoxs30 import DOMAIN
+from lennoxs30api.s30api_async import LENNOX_BLE_COMMSTATUS_AVAILABLE
 import pytest
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.const import STATE_OFF, STATE_ON, EntityCategory, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from tests.conftest import conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
 
-
-@pytest.mark.asyncio
-async def test_binary_sensor_ble_commstatus(hass, manager_system_04_furn_ac_zoning_ble: Manager):
-    """Test the binary sensor properties"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    ble_device: LennoxBle = system.ble_devices[513]
-
-    sensor = BleCommStatusBinarySensor(hass, manager, system, ble_device)
-    assert sensor.name == f"{system.name} {ble_device.deviceName} comm_status"
-    assert sensor.unique_id == (system.unique_id + "_BLE_COMMSTATUS_513").replace("-", "")
-    assert sensor.update() is True
-    assert sensor.should_poll is False
-    attrs = sensor.extra_state_attributes
-    assert len(attrs) == 1
-    assert attrs["commStatus"] == LENNOX_BLE_COMMSTATUS_AVAILABLE
-
-    assert sensor.is_on is True
-    assert sensor.available is True
-
-    ble_device.commStatus = "BAD_STATUS"
-    assert sensor.is_on is False
-    assert sensor.available is True
-    attrs = sensor.extra_state_attributes
-    assert len(attrs) == 1
-    assert attrs["commStatus"] == "BAD_STATUS"
-
-    assert sensor.entity_category == "diagnostic"
-    assert sensor.device_class == BinarySensorDeviceClass.CONNECTIVITY
-
-    identifiers = sensor.device_info["identifiers"]
-    for element in identifiers:
-        assert element[0] == LENNOX_DOMAIN
-        assert element[1] == system.unique_id + "_ble_513"
+UNIQUE_ID = "HD21212121_BLE_COMMSTATUS_513"
+BLE_DEVICE_IDENTIFIER = "HD21212121_ble_513"
+BLE_ID = 513
 
 
-@pytest.mark.asyncio
-async def test_binary_sensor_ble_commstatus_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
-    """Tests the binary sensor subscription"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    ble_device: LennoxBle = system.ble_devices[513]
+@pytest.fixture(name="platform_binary_sensor", autouse=True)
+def platform_binary_sensor_fixture():
+    """Only load the binary sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BINARY_SENSOR]):
+        yield
 
-    sensor = BleCommStatusBinarySensor(hass, manager, system, ble_device)
-    await sensor.async_added_to_hass()
 
-    with caplog.at_level(logging.DEBUG):
-        caplog.clear()
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            ble_device.attr_updater({"commStatus": "offline"}, "commStatus")
-            ble_device.execute_on_update_callbacks()
-            assert update_callback.call_count == 1
-            assert sensor.is_on is False
-            assert sensor.available is True
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "update_callback" in caplog.messages[1]
+def ble_comm_status_message(comm_status: str) -> dict:
+    """PropertyChange data reporting the comm status of the BLE device."""
+    return {"ble": {"devices": [{"device": {"wdn": BLE_ID, "devStatus": {"commStatus": comm_status}}}]}}
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        ble_device.attr_updater({"commStatus": LENNOX_BLE_COMMSTATUS_AVAILABLE}, "commStatus")
-        ble_device.execute_on_update_callbacks()
-        assert update_callback.call_count == 1
-        assert sensor.is_on is True
-        assert sensor.available is True
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        manager.update_state(DS_RETRY_WAIT)
-        assert update_callback.call_count == 1
-        assert sensor.available is False
-        manager.update_state(DS_CONNECTED)
-        assert update_callback.call_count == 2
-        assert sensor.available is True
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_commstatus_registered(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """The comm status sensor is on when the BLE device reports an active comm status and belongs to the BLE device."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
+    assert state.attributes["commStatus"] == LENNOX_BLE_COMMSTATUS_AVAILABLE
 
-    conftest_base_entity_availability(manager, system, sensor)
+    entity_entry = entity_registry.async_get(entity_id)
+    assert entity_entry is not None
+    assert entity_entry.entity_category == EntityCategory.DIAGNOSTIC
+    device = device_registry.async_get(entity_entry.device_id)
+    assert device is not None
+    assert (DOMAIN, BLE_DEVICE_IDENTIFIER) in device.identifiers
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.parametrize("comm_status", ["offline", "BAD_STATUS"])
+async def test_ble_commstatus_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    comm_status: str,
+) -> None:
+    """The comm status sensor is off while the BLE device reports a status other than active, and on again when it recovers."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message(ble_comm_status_message(comm_status))
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_OFF
+    assert state.attributes["commStatus"] == comm_status
+
+    await send_lennox_message(ble_comm_status_message(LENNOX_BLE_COMMSTATUS_AVAILABLE))
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
+    assert state.attributes["commStatus"] == LENNOX_BLE_COMMSTATUS_AVAILABLE
