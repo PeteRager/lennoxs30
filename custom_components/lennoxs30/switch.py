@@ -5,7 +5,7 @@
 # pylint: disable=line-too-long
 # pylint: disable=invalid-name
 
-import asyncio
+from datetime import datetime
 import logging
 from typing import Any
 
@@ -14,10 +14,11 @@ from lennoxs30api.s30exception import S30Exception
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -513,7 +514,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         self._hass = hass
         self._myname = self._system.name + "_parameter_safety"
         self._rearm_duration_sec = rearm_duration_sec
-        self._rearm_task = None
+        self._rearm_cancel: CALLBACK_TYPE | None = None
         manager.parameter_safety_turn_on(self._system.sysId)
 
     @property
@@ -550,21 +551,27 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         """Turn parameter safety on and cancel any pending rearm."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self._myname)
         self._manager.parameter_safety_turn_on(self._system.sysId)
-        if self._rearm_task is not None:
-            self._rearm_task.cancel()
-            self._rearm_task = None
+        self._cancel_rearm()
         self.schedule_update_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn parameter safety off and schedule it to rearm."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self._myname)
         self._manager.parameter_safety_turn_off(self._system.sysId)
-        self._rearm_task = asyncio.create_task(self.async_rearm_task())
+        self._cancel_rearm()
+        self._rearm_cancel = async_call_later(self._hass, self._rearm_duration_sec, self._async_rearm)
         self.schedule_update_ha_state()
 
-    async def async_rearm_task(self):
+    def _cancel_rearm(self) -> None:
+        """Cancel a pending rearm, if any."""
+        if self._rearm_cancel is not None:
+            self._rearm_cancel()
+            self._rearm_cancel = None
+
+    @callback
+    def _async_rearm(self, _now: datetime) -> None:
         """Rearms the safety switch."""
-        await asyncio.sleep(self._rearm_duration_sec)
+        self._rearm_cancel = None
         self._manager.parameter_safety_turn_on(self._system.sysId)
         self.schedule_update_ha_state()
 

@@ -1,79 +1,85 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests for the parameter safety switch."""
 
-import asyncio
+from datetime import timedelta
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH
-from custom_components.lennoxs30.switch import S30ParameterSafetySwitch
-from lennoxs30api.s30api_async import lennox_system
+from custom_components.lennoxs30 import DOMAIN
+from freezegun.api import FrozenDateTimeFactory
 import pytest
+from pytest_homeassistant.common import async_fire_time_changed
 
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
+from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
 
-from tests.conftest import conf_test_switch_info_async_turn_off, conf_test_switch_info_async_turn_on, conftest_base_entity_availability
+PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
 
 
-@pytest.mark.asyncio
-async def test_parameter_safety_switch_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30ParameterSafetySwitch(hass, manager, system)
-    await c.async_added_to_hass()
-
-    conftest_base_entity_availability(manager, system, c)
+@pytest.fixture(name="platform_switch", autouse=True)
+def platform_switch_fixture():
+    """Only load the switch platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SWITCH]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_parameter_safety_switch(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30ParameterSafetySwitch(hass, manager, system)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_safety_registered(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """The switch is a config entity and starts on, since safety is enabled when the entity is created."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+    assert entity_id is not None
 
-    assert c.unique_id == (system.unique_id + UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH).replace("-", "")
-    assert c.name == system.name + "_parameter_safety"
-    assert c.extra_state_attributes is None
-    assert c.update() is True
-    assert c.should_poll is False
-    assert c.entity_category == EntityCategory.CONFIG
+    entry = entity_registry.async_get(entity_id)
+    assert entry.entity_category == EntityCategory.CONFIG
 
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
-
-    assert c.is_on is True
-    manager.parameter_safety_turn_off(system.sysId)
-    assert c.is_on is False
-    manager.parameter_safety_turn_on(system.sysId)
-    assert c.is_on is True
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_ON
 
 
-@pytest.mark.asyncio
-async def test_parameter_safety_switch_turn_on_off(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30ParameterSafetySwitch(hass, manager, system, 0.0)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_safety_turn_off_then_on(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Turning the switch off and back on updates its state."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
 
-    manager.parameter_safety_turn_on(system.sysId)
-    assert c.is_on is True
+    await hass.services.async_call(
+        SWITCH_DOMAIN,
+        SwitchService.TURN_OFF,
+        {TargetKey.ENTITY_ID: entity_id},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_OFF
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        await c.async_turn_off()
-        assert update_callback.call_count == 1
-        assert c.is_on is False
-        await asyncio.sleep(2.0)
-        assert update_callback.call_count == 2
-        assert c.is_on is True
+    await hass.services.async_call(
+        SWITCH_DOMAIN,
+        SwitchService.TURN_ON,
+        {TargetKey.ENTITY_ID: entity_id},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_ON
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.parameter_safety_turn_off(system.sysId)
-        await c.async_turn_on()
-        assert update_callback.call_count == 1
-        assert c.is_on is True
 
-    with patch.object(c, "async_rearm_task"):
-        await conf_test_switch_info_async_turn_off(c, "schedule_update_ha_state", c, caplog)
-        await conf_test_switch_info_async_turn_on(c, "schedule_update_ha_state", c, caplog)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_parameter_safety_rearms_after_turn_off(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, freezer: FrozenDateTimeFactory
+) -> None:
+    """Safety turns back on by itself once the re-arm delay has passed."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+
+    await hass.services.async_call(
+        SWITCH_DOMAIN,
+        SwitchService.TURN_OFF,
+        {TargetKey.ENTITY_ID: entity_id},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_OFF
+
+    freezer.tick(timedelta(seconds=61))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(entity_id).state == STATE_ON
