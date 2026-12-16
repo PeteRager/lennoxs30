@@ -1,15 +1,8 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the zone emergency heat mode select."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
-from custom_components.lennoxs30.select import ZoneModeSelect
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_HVAC_COOL,
     LENNOX_HVAC_EMERGENCY_HEAT,
@@ -17,169 +10,204 @@ from lennoxs30api.s30api_async import (
     LENNOX_HVAC_HEAT_COOL,
     LENNOX_HVAC_OFF,
     LENNOX_ZONING_MODE_CENTRAL,
-    lennox_system,
     lennox_zone,
 )
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
 from homeassistant.components.climate.const import HVACMode
+from homeassistant.components.select import ATTR_OPTION, DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
+from homeassistant.const import STATE_UNKNOWN, Platform, TargetKey
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conf_test_exception_handling, conf_test_select_info_async_select_option, conftest_base_entity_availability
+from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, LennoxMessageSender, loadfile
 
-
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = ZoneModeSelect(hass, manager, system, zone)
-    assert c.unique_id == zone.unique_id + UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
+ZONE_0_MODE_SELECT = "HD21212121_0_T_ZONE_MODE_SELECT"
+ZONE_1_MODE_SELECT = "HD21212121_1_T_ZONE_MODE_SELECT"
 
 
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_name(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = ZoneModeSelect(hass, manager, system, zone)
-    assert c.name == system.name + "_" + zone.name + "_hvac_mode"
+@pytest.fixture(name="platform_select", autouse=True)
+def platform_select_fixture():
+    """Only load the select platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SELECT]):
+        yield
+
+
+def _messages_with(*data: dict) -> list[dict]:
+    """Return the default system messages followed by messages carrying the given data."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    messages.extend({"SenderID": LOCAL_SYSTEM_ID, "MessageType": "PropertyChange", "Data": d} for d in data)
+    return messages
+
+
+def _zone_config(zone_id: int, **config: bool) -> dict:
+    """Return a message overriding the given zone config options."""
+    return {"zones": [{"id": zone_id, "config": config}]}
+
+
+# The zone mode select is only created for an active zone with emergency heat, so zone 0 opts in.
+ZONE_0_ALL_MODES = _messages_with(_zone_config(0, heatingOption=True, coolingOption=True, emergencyHeatingOption=True))
 
 
 @pytest.mark.parametrize(
-    "lennox_mode,ha_mode",
+    ("system_mode", "expected"),
     [
-        (LENNOX_HVAC_HEAT, HVACMode.HEAT),
-        (LENNOX_HVAC_COOL, HVACMode.COOL),
+        (LENNOX_HVAC_COOL, LENNOX_HVAC_COOL),
+        (LENNOX_HVAC_HEAT, LENNOX_HVAC_HEAT),
         (LENNOX_HVAC_HEAT_COOL, HVACMode.HEAT_COOL),
-        (LENNOX_HVAC_OFF, HVACMode.OFF),
+        (LENNOX_HVAC_OFF, LENNOX_HVAC_OFF),
         (LENNOX_HVAC_EMERGENCY_HEAT, LENNOX_HVAC_EMERGENCY_HEAT),
     ],
+    ids=["cool", "heat", "heat_cool", "off", "emergency_heat"],
 )
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_current_option(hass, manager_mz: Manager, lennox_mode: str, ha_mode):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = ZoneModeSelect(hass, manager, system, zone)
+@pytest.mark.parametrize("lennox_messages", [ZONE_0_ALL_MODES])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_mode_state_follows_zone_system_mode(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    system_mode: str,
+    expected: str,
+) -> None:
+    """The select shows the zone's system mode, with Lennox heat and cool shown as HA heat_cool."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, ZONE_0_MODE_SELECT)
+    assert entity_id is not None
 
-    zone.systemMode = lennox_mode
-    assert c.current_option == ha_mode
+    await send_lennox_message({"zones": [{"id": 0, "status": {"period": {"systemMode": system_mode}}}]})
 
-
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_subscription(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    system.dehumidificationMode = None
-    zone: lennox_zone = system.zone_list[0]
-    c = ZoneModeSelect(hass, manager, system, zone)
-    await c.async_added_to_hass()
-
-    for mode in (LENNOX_HVAC_COOL, LENNOX_HVAC_HEAT, LENNOX_HVAC_EMERGENCY_HEAT, LENNOX_HVAC_OFF):
-        with patch.object(c, "schedule_update_ha_state") as update_callback:
-            update_set = {"systemMode": mode}
-            zone.attr_updater(update_set, "systemMode")
-            zone.executeOnUpdateCallbacks()
-            assert update_callback.call_count == 1
-            assert c.current_option == mode
-            assert c.available is True
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"systemMode": LENNOX_HVAC_HEAT_COOL}
-        zone.attr_updater(update_set, "systemMode")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.current_option == HVACMode.HEAT_COOL
-        assert c.available is True
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}
-        system.attr_updater(update_set, "zoningMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.available is True
-
-    conftest_base_entity_availability(manager, system, c)
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected
 
 
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_options(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = ZoneModeSelect(hass, manager, system, zone)
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (
+            _messages_with(_zone_config(0, heatingOption=True, coolingOption=False, emergencyHeatingOption=True)),
+            {HVACMode.OFF, HVACMode.HEAT, LENNOX_HVAC_EMERGENCY_HEAT},
+        ),
+        (
+            _messages_with(_zone_config(0, heatingOption=False, coolingOption=True, emergencyHeatingOption=True)),
+            {HVACMode.OFF, HVACMode.COOL, LENNOX_HVAC_EMERGENCY_HEAT},
+        ),
+        (
+            _messages_with(_zone_config(0, heatingOption=True, coolingOption=True, emergencyHeatingOption=True)),
+            {HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL, HVACMode.HEAT_COOL, LENNOX_HVAC_EMERGENCY_HEAT},
+        ),
+        (
+            _messages_with(_zone_config(0, heatingOption=False, coolingOption=False, emergencyHeatingOption=True)),
+            {HVACMode.OFF, LENNOX_HVAC_EMERGENCY_HEAT},
+        ),
+    ],
+    ids=["heat", "cool", "heat_cool", "emergency_only"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_mode_options_follow_zone_config(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    expected: set[str],
+) -> None:
+    """The options reflect the heating and cooling options the zone supports."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, ZONE_0_MODE_SELECT)
 
-    zone.heatingOption = True
-    zone.coolingOption = False
-    zone.emergencyHeatingOption = False
-    opt = c.options
-    assert len(opt) == 2
-    assert HVACMode.HEAT in opt
-    assert HVACMode.OFF in opt
-
-    zone.heatingOption = False
-    zone.coolingOption = False
-    zone.emergencyHeatingOption = True
-    opt = c.options
-    assert len(opt) == 2
-    assert LENNOX_HVAC_EMERGENCY_HEAT in opt
-    assert HVACMode.OFF in opt
-
-    zone.heatingOption = False
-    zone.coolingOption = True
-    zone.emergencyHeatingOption = False
-    opt = c.options
-    assert len(opt) == 2
-    assert HVACMode.COOL in opt
-    assert HVACMode.OFF in opt
-
-    zone.heatingOption = True
-    zone.coolingOption = True
-    zone.emergencyHeatingOption = False
-    opt = c.options
-    assert len(opt) == 4
-    assert HVACMode.HEAT in opt
-    assert HVACMode.HEAT_COOL in opt
-    assert HVACMode.COOL in opt
-    assert HVACMode.OFF in opt
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert set(state.attributes["options"]) == expected
 
 
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_async_select_options(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[1]
-    c = ZoneModeSelect(hass, manager, system, zone)
+@pytest.mark.parametrize(
+    ("option", "lennox_mode"),
+    [
+        (HVACMode.HEAT, LENNOX_HVAC_HEAT),
+        (HVACMode.HEAT_COOL, LENNOX_HVAC_HEAT_COOL),
+        (HVACMode.OFF, LENNOX_HVAC_OFF),
+        (LENNOX_HVAC_EMERGENCY_HEAT, LENNOX_HVAC_EMERGENCY_HEAT),
+    ],
+    ids=["heat", "heat_cool", "off", "emergency_heat"],
+)
+@pytest.mark.parametrize("lennox_messages", [ZONE_0_ALL_MODES])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_mode_select_option_sends_command(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    option: str,
+    lennox_mode: str,
+) -> None:
+    """Selecting an option sends the matching Lennox mode to the zone, with HA heat_cool mapped to Lennox heat and cool."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, ZONE_0_MODE_SELECT)
 
-    with patch.object(zone, "setHVACMode") as set_hvac_mode:
-        await c.async_select_option(HVACMode.HEAT)
-        assert set_hvac_mode.call_count == 1
-        set_hvac_mode.assert_called_once_with(LENNOX_HVAC_HEAT)
+    with patch.object(lennox_zone, "setHVACMode") as set_hvac_mode:
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            SERVICE_SELECT_OPTION,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_OPTION: option},
+            blocking=True,
+        )
 
-    with patch.object(zone, "setHVACMode") as set_hvac_mode:
-        await c.async_select_option(HVACMode.HEAT_COOL)
-        assert set_hvac_mode.call_count == 1
-        set_hvac_mode.assert_called_once_with(LENNOX_HVAC_HEAT_COOL)
-
-    await conf_test_exception_handling(zone, "setHVACMode", c, c.async_select_option, option=LENNOX_HVAC_HEAT_COOL)
-    await conf_test_select_info_async_select_option(zone, "setHVACMode", c, caplog)
-
-    with patch.object(zone, "setHVACMode") as set_hvac_mode:
-        system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-        with pytest.raises(HomeAssistantError) as hae:
-            await c.async_select_option(HVACMode.HEAT_COOL)
-        assert set_hvac_mode.call_count == 0
-        assert "is disabled" in str(hae.value)
+    set_hvac_mode.assert_awaited_once_with(lennox_mode)
 
 
-@pytest.mark.asyncio
-async def test_zone_mode_select_mode_device_info(hass, manager_mz: Manager):
-    manager = manager_mz
-    await manager.create_devices()
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = ZoneModeSelect(hass, manager, system, zone)
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.parametrize("lennox_messages", [ZONE_0_ALL_MODES])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_mode_select_option_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending the mode command are raised as HomeAssistantError naming the select."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, ZONE_0_MODE_SELECT)
 
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == zone.unique_id
+    with patch.object(lennox_zone, "setHVACMode", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            SERVICE_SELECT_OPTION,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_OPTION: HVACMode.HEAT},
+            blocking=True,
+        )
+
+    assert expected_message in str(excinfo.value)
+    assert "hvac_mode" in str(excinfo.value)
+
+
+@pytest.mark.parametrize("lennox_messages", [_messages_with(_zone_config(1, emergencyHeatingOption=True))])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_mode_select_disabled_when_zoning_central(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """Zone 1 is disabled in central mode, so it offers no options and cannot be set."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, ZONE_1_MODE_SELECT)
+    assert entity_id is not None
+    before = hass.states.get(entity_id)
+    assert before is not None
+    assert before.attributes["options"] != []
+
+    await send_lennox_message({"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["options"] == []
+
+    with patch.object(lennox_zone, "setHVACMode") as set_hvac_mode, pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            SERVICE_SELECT_OPTION,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_OPTION: HVACMode.HEAT},
+            blocking=True,
+        )
+
+    set_hvac_mode.assert_not_awaited()
