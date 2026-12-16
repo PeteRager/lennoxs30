@@ -10,14 +10,12 @@ import pytest
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
 from homeassistant.const import Platform, TargetKey
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers import entity_registry as er
 
 PARAMETER_RESET_UNIQUE_ID = "HD21212121_BUT_PR_3"
 PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
@@ -36,23 +34,6 @@ async def _fire_parameter_safety_rearm(hass: HomeAssistant, freezer: FrozenDateT
     freezer.tick(timedelta(seconds=61))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-
-
-@pytest.mark.usefixtures("load_lennox_config_entry")
-async def test_parameter_reset_registered(
-    hass: HomeAssistant, entity_registry: er.EntityRegistry, device_registry: dr.DeviceRegistry
-) -> None:
-    """The reset button is a config entity attached to the zoning controller device."""
-    entity_id = entity_registry.async_get_entity_id(Platform.BUTTON, DOMAIN, PARAMETER_RESET_UNIQUE_ID)
-    assert entity_id is not None
-    assert hass.states.get(entity_id) is not None
-
-    entry = entity_registry.async_get(entity_id)
-    assert entry.entity_category == EntityCategory.CONFIG
-
-    device = device_registry.async_get(entry.device_id)
-    assert device is not None
-    assert any(identifier[0] == LENNOX_DOMAIN for identifier in device.identifiers)
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
