@@ -414,6 +414,11 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
     def available(self) -> bool:
         """Return availability of the outdoor temperature sensor."""
         if self._system.outdoorTemperatureStatus in LENNOX_BAD_STATUS:
+            _LOGGER.warning(
+                "S30OutdoorTempSensor [%s] has bad data quality [%s] returning Not Available",
+                self._myname,
+                self._system.outdoorTemperatureStatus,
+            )
             return False
         return super().available
 
@@ -421,11 +426,6 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
     def native_value(self) -> StateType:
         """Return the outdoor temperature."""
         if self._system.outdoorTemperatureStatus in LENNOX_BAD_STATUS:
-            _LOGGER.warning(
-                "S30OutdoorTempSensor [%s] has bad data quality [%s] returning None",
-                self._myname,
-                self._system.outdoorTemperatureStatus,
-            )
             return None
         if self._manager.is_metric is False:
             return self._system.outdoorTemperature
