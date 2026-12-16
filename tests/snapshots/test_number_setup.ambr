@@ -1,0 +1,4141 @@
+# serializer version: 1
+# name: test_numbers_snapshot[number.10_0_0_1_system_zone_4_hum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_3_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.10_0_0_1_system_zone_4_hum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Zone 4_hum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Zone 4_hum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_3_T_HUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.10_0_0_1_system_zone_4_hum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '10.0.0.1 System_Zone 4_hum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.10_0_0_1_system_zone_4_hum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_continuous_indoor_blower_airflow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_continuous_indoor_blower_airflow',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Continuous_Indoor_Blower_Airflow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Continuous_Indoor_Blower_Airflow',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_19',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_continuous_indoor_blower_airflow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Continuous_Indoor_Blower_Airflow',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 19,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_continuous_indoor_blower_airflow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '500.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_cooling_indoor_blower_off_delay-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 2.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_cooling_indoor_blower_off_delay',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Cooling_Indoor_Blower_OFF_Delay',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Cooling_Indoor_Blower_OFF_Delay',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_3',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_cooling_indoor_blower_off_delay-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Cooling_Indoor_Blower_OFF_Delay',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 3,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 2.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_cooling_indoor_blower_off_delay',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '20.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_cooling_indoor_blower_on_delay-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_cooling_indoor_blower_on_delay',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Cooling_Indoor_Blower_ON_Delay',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Cooling_Indoor_Blower_ON_Delay',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_4',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_cooling_indoor_blower_on_delay-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Cooling_Indoor_Blower_ON_Delay',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 4,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_cooling_indoor_blower_on_delay',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_heating_indoor_blower_off_delay-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 90.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 10.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_heating_indoor_blower_off_delay',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Heating_Indoor_Blower_OFF_Delay',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Heating_Indoor_Blower_OFF_Delay',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_1',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_heating_indoor_blower_off_delay-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Heating_Indoor_Blower_OFF_Delay',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 90.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 1,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 10.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_heating_indoor_blower_off_delay',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '210.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_heating_indoor_blower_on_delay-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_heating_indoor_blower_on_delay',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Heating_Indoor_Blower_ON_Delay',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Heating_Indoor_Blower_ON_Delay',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_2',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_heating_indoor_blower_on_delay-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Heating_Indoor_Blower_ON_Delay',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 2,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_heating_indoor_blower_on_delay',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '15.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_high_heating_airflow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2050.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1500.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_high_heating_airflow',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_High_Heating_Airflow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_High_Heating_Airflow',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_9',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_high_heating_airflow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_High_Heating_Airflow',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2050.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1500.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 9,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_high_heating_airflow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1775.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_humidification_airflow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_humidification_airflow',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Humidification_Airflow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Humidification_Airflow',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_20',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_humidification_airflow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Humidification_Airflow',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 20,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_humidification_airflow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '500.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_low_heating_airflow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 800.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 575.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_low_heating_airflow',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_iu_Low_Heating_Airflow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_iu_Low_Heating_Airflow',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_2_8',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_furnace_system_par_iu_low_heating_airflow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Low_Heating_Airflow',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 800.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 575.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 8,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_furnace_system_par_iu_low_heating_airflow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '675.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_circulate_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.basement_system_system_circulate_time',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_circulate_time',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_circulate_time',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_CIRC_TIME',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_circulate_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_circulate_time',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_circulate_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '37',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_dehumidification_overcooling-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.basement_system_system_dehumidification_overcooling',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_dehumidification_overcooling',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_dehumidification_overcooling',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_DOC',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_dehumidification_overcooling-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_dehumidification_overcooling',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_dehumidification_overcooling',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.5',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_diagnostic_level-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.basement_system_system_diagnostic_level',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_diagnostic_level',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_diagnostic_level',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_DL',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_diagnostic_level-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_diagnostic_level',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_diagnostic_level',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ashrae_house_floor_area_serviced_by_this_ventilator-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 5000.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 500.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 100.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ashrae_house_floor_area_serviced_by_this_ventilator',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ASHRAE_House_Floor_Area_Serviced_by_This_Ventilator',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ASHRAE_House_Floor_Area_Serviced_by_This_Ventilator',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_331',
+    'unit_of_measurement': 'sqft',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ashrae_house_floor_area_serviced_by_this_ventilator-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_ASHRAE_House_Floor_Area_Serviced_by_This_Ventilator',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 5000.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 500.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 331,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 100.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'sqft',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ashrae_house_floor_area_serviced_by_this_ventilator',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '3500.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ashrae_infiltration_credit-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ashrae_infiltration_credit',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ASHRAE_Infiltration_Credit',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ASHRAE_Infiltration_Credit',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_330',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ashrae_infiltration_credit-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_ASHRAE_Infiltration_Credit',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 330,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ashrae_infiltration_credit',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ashrae_number_of_bedrooms-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ashrae_number_of_bedrooms',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ASHRAE_Number_of_Bedrooms',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ASHRAE_Number_of_Bedrooms',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_332',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ashrae_number_of_bedrooms-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_ASHRAE_Number_of_Bedrooms',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 332,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ashrae_number_of_bedrooms',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '4.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_auto_changeover_humidif_deadband-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_auto_changeover_humidif_deadband',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Auto_Changeover_Humidif_Deadband',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Auto_Changeover_Humidif_Deadband',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_101',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_auto_changeover_humidif_deadband-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Auto_Changeover_Humidif_Deadband',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 101,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_auto_changeover_humidif_deadband',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '5.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_auto_changeover_temp_deadband-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 9.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 3.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_auto_changeover_temp_deadband',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Auto_Changeover_Temp_Deadband',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Auto_Changeover_Temp_Deadband',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_104',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_auto_changeover_temp_deadband-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Auto_Changeover_Temp_Deadband',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 9.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 3.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 104,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_auto_changeover_temp_deadband',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '3.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_auto_dehumidification_overcooling_threshold-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_auto_dehumidification_overcooling_threshold',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Auto_Dehumidification_Overcooling_Threshold',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Auto_Dehumidification_Overcooling_Threshold',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_219',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_auto_dehumidification_overcooling_threshold-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Auto_Dehumidification_Overcooling_Threshold',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 219,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_auto_dehumidification_overcooling_threshold',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '4.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_freezing_alert_temperature-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -1.2,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_freezing_alert_temperature',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Freezing_Alert_Temperature',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Freezing_Alert_Temperature',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_195',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_freezing_alert_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Freezing_Alert_Temperature',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -1.2,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 195,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_freezing_alert_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '8.2292',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_heat_alert_temperature-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 37.8,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 26.6,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_heat_alert_temperature',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Heat_Alert_Temperature',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Heat_Alert_Temperature',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_194',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_heat_alert_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Heat_Alert_Temperature',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 37.8,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 26.6,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 194,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_heat_alert_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '32.014',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_humidity_reading_calibration-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_humidity_reading_calibration',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Humidity_Reading_Calibration',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Humidity_Reading_Calibration',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_73',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_humidity_reading_calibration-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Humidity_Reading_Calibration',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 73,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_humidity_reading_calibration',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_max_heat_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 32.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 4.4,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_max_heat_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Max_Heat_Setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Max_Heat_Setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_105',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_max_heat_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Max_Heat_Setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 32.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 4.4,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 105,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_max_heat_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '30.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_max_humidification_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_max_humidification_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Max_Humidification_Setpoint',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Max_Humidification_Setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_102',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_max_humidification_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Max_Humidification_Setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 102,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_max_humidification_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '45.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_min_cool_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 37.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_min_cool_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Min_Cool_Setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Min_Cool_Setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_106',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_min_cool_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Min_Cool_Setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 37.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 106,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_min_cool_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '16.1',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_min_dehumidification_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_min_dehumidification_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Min_Dehumidification_Setpoint',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Min_Dehumidification_Setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_103',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_min_dehumidification_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Min_Dehumidification_Setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 103,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_min_dehumidification_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '40.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_minimum_gas_heating_off_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_minimum_gas_heating_off_time',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Minimum_Gas_Heating_Off_Time',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Minimum_Gas_Heating_Off_Time',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_114',
+    'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_minimum_gas_heating_off_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Minimum_Gas_Heating_Off_Time',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 114,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.MINUTES: 'min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_minimum_gas_heating_off_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1.5',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_modulating_cooling_cycles_per_hour-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 6.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 3.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_modulating_cooling_cycles_per_hour',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Modulating_Cooling_Cycles_Per_Hour',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Modulating_Cooling_Cycles_Per_Hour',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_189',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_modulating_cooling_cycles_per_hour-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Modulating_Cooling_Cycles_Per_Hour',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 6.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 3.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 189,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_modulating_cooling_cycles_per_hour',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '4.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_modulating_gas_heating_cycles_per_hour-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 4.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_modulating_gas_heating_cycles_per_hour',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Modulating_Gas_Heating_Cycles_Per_Hour',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Modulating_Gas_Heating_Cycles_Per_Hour',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_188',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_modulating_gas_heating_cycles_per_hour-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Modulating_Gas_Heating_Cycles_Per_Hour',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 4.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 188,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_modulating_gas_heating_cycles_per_hour',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '6.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_outdoor_temperature_reading_calibration-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_outdoor_temperature_reading_calibration',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Outdoor_Temperature_Reading_Calibration',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Outdoor_Temperature_Reading_Calibration',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_167',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_outdoor_temperature_reading_calibration-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Outdoor_Temperature_Reading_Calibration',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 167,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_outdoor_temperature_reading_calibration',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_temp_reading_calibration-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 5.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_temp_reading_calibration',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Temp_Reading_Calibration',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Temp_Reading_Calibration',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_72',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_temp_reading_calibration-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Temp_Reading_Calibration',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 5.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 72,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_temp_reading_calibration',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_high_outdoor_dew_point_limit-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 26.7,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 7.2,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ventilation_high_outdoor_dew_point_limit',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Ventilation_High_Outdoor_Dew_Point_Limit',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Ventilation_High_Outdoor_Dew_Point_Limit',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_328',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_high_outdoor_dew_point_limit-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_High_Outdoor_Dew_Point_Limit',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 26.7,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 7.2,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 328,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ventilation_high_outdoor_dew_point_limit',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '12.8',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_high_outdoor_temperature_limit-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 46.2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ventilation_high_outdoor_temperature_limit',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Ventilation_High_Outdoor_Temperature_Limit',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Ventilation_High_Outdoor_Temperature_Limit',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_326',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_high_outdoor_temperature_limit-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_High_Outdoor_Temperature_Limit',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 46.2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 326,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ventilation_high_outdoor_temperature_limit',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '32.2',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_low_outdoor_temperature_limit-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 12.8,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -28.9,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ventilation_low_outdoor_temperature_limit',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Ventilation_Low_Outdoor_Temperature_Limit',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Ventilation_Low_Outdoor_Temperature_Limit',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_327',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_low_outdoor_temperature_limit-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_Low_Outdoor_Temperature_Limit',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 12.8,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -28.9,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 327,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ventilation_low_outdoor_temperature_limit',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '-15.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_rate_for_high_speed_hrv_erv-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 20.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ventilation_rate_for_high_speed_hrv_erv',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Ventilation_Rate_for_High_Speed_HRV/ERV',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Ventilation_Rate_for_High_Speed_HRV/ERV',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_324',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_rate_for_high_speed_hrv_erv-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_Rate_for_High_Speed_HRV/ERV',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 20.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 324,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ventilation_rate_for_high_speed_hrv_erv',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '185.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_rate_for_low_speed_hrv_erv-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_ventilation_rate_for_low_speed_hrv_erv',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Ventilation_Rate_for_Low_Speed_HRV/ERV',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Ventilation_Rate_for_Low_Speed_HRV/ERV',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_323',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_ventilation_rate_for_low_speed_hrv_erv-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_Rate_for_Low_Speed_HRV/ERV',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 323,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_ventilation_rate_for_low_speed_hrv_erv',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '55.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_continuous_blower_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_1_continuous_blower_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_1_Continuous_Blower_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_1_Continuous_Blower_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_256',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_continuous_blower_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_1_Continuous_Blower_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 256,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_1_continuous_blower_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '200.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_cooling_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_1_cooling_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_1_Cooling_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_1_Cooling_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_264',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_cooling_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_1_Cooling_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 264,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_1_cooling_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '750.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_first_stage_differential-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 3.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_1_first_stage_differential',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_1_First_Stage_Differential',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_1_First_Stage_Differential',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_288',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_first_stage_differential-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_1_First_Stage_Differential',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 3.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 288,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_1_first_stage_differential',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_heating_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1775.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_1_heating_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_1_Heating_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_1_Heating_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_272',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_1_heating_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_1_Heating_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1775.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 272,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_1_heating_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '480.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_continuous_blower_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_2_continuous_blower_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_2_Continuous_Blower_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_2_Continuous_Blower_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_257',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_continuous_blower_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_2_Continuous_Blower_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 257,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_2_continuous_blower_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '200.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_cooling_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_2_cooling_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_2_Cooling_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_2_Cooling_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_265',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_cooling_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_2_Cooling_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 265,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_2_cooling_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '850.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_first_stage_differential-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 3.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_2_first_stage_differential',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_2_First_Stage_Differential',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_2_First_Stage_Differential',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_289',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_first_stage_differential-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_2_First_Stage_Differential',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 3.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 289,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_2_first_stage_differential',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_heating_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1775.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_2_heating_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_2_Heating_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_2_Heating_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_273',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_2_heating_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_2_Heating_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1775.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 273,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_2_heating_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '250.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_continuous_blower_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_3_continuous_blower_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_3_Continuous_Blower_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_3_Continuous_Blower_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_258',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_continuous_blower_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_3_Continuous_Blower_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 500.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 258,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_3_continuous_blower_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '200.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_cooling_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_3_cooling_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_3_Cooling_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_3_Cooling_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_266',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_cooling_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_3_Cooling_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1210.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 266,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_3_cooling_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '500.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_first_stage_differential-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 3.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_3_first_stage_differential',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_3_First_Stage_Differential',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_3_First_Stage_Differential',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_290',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_first_stage_differential-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_3_First_Stage_Differential',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 3.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 290,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_3_first_stage_differential',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_heating_cfm-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1775.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zone_3_heating_cfm',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zone_3_Heating_CFM',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zone_3_Heating_CFM',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_274',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zone_3_heating_cfm-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zone_3_Heating_CFM',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1775.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 274,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zone_3_heating_cfm',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '650.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_anticipated_discharge_air_temperature_adjustment-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 120.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_anticipated_discharge_air_temperature_adjustment',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Anticipated_Discharge_Air_Temperature_Adjustment',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Anticipated_Discharge_Air_Temperature_Adjustment',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_305',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_anticipated_discharge_air_temperature_adjustment-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Anticipated_Discharge_Air_Temperature_Adjustment',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 120.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 305,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_anticipated_discharge_air_temperature_adjustment',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_gas_heating_dat_cooldown_target-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 32.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 26.6,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_gas_heating_dat_cooldown_target',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Gas_Heating_DAT_Cooldown_Target',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Gas_Heating_DAT_Cooldown_Target',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_179',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_gas_heating_dat_cooldown_target-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Gas_Heating_DAT_Cooldown_Target',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 32.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 26.6,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 179,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_gas_heating_dat_cooldown_target',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '31.7',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_initial_staging_hold_time_for_gas_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 8.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 3.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_initial_staging_hold_time_for_gas_heating',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Initial_Staging_Hold_Time_for_Gas_Heating',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Initial_Staging_Hold_Time_for_Gas_Heating',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_309',
+    'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_initial_staging_hold_time_for_gas_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Initial_Staging_Hold_Time_for_Gas_Heating',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 8.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 3.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 309,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.MINUTES: 'min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_initial_staging_hold_time_for_gas_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '5.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_minimum_zone_run_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 600.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 90.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 30.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_minimum_zone_run_time',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Minimum_Zone_Run_Time',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Minimum_Zone_Run_Time',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_308',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_minimum_zone_run_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Minimum_Zone_Run_Time',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 600.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 90.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 308,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 30.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_minimum_zone_run_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '120.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_supply_air_temp_limit_for_cooling-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 7.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.6,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_supply_air_temp_limit_for_cooling',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Supply_Air_Temp_Limit_for_Cooling',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Supply_Air_Temp_Limit_for_Cooling',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_300',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_supply_air_temp_limit_for_cooling-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Supply_Air_Temp_Limit_for_Cooling',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 7.3,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.6,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 300,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_supply_air_temp_limit_for_cooling',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '5.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_supply_air_temp_limit_for_gas_electric_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 71.2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 48.8,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_supply_air_temp_limit_for_gas_electric_heating',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Supply_Air_Temp_Limit_for_Gas/Electric_Heating',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Supply_Air_Temp_Limit_for_Gas/Electric_Heating',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_301',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_supply_air_temp_limit_for_gas_electric_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Supply_Air_Temp_Limit_for_Gas/Electric_Heating',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 71.2,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 48.8,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 301,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_supply_air_temp_limit_for_gas_electric_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '65.6',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_target_supply_air_temp_for_cooling-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 15.6,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 4.4,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_target_supply_air_temp_for_cooling',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Target_Supply_Air_Temp_for_Cooling',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Target_Supply_Air_Temp_for_Cooling',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_297',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_target_supply_air_temp_for_cooling-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Target_Supply_Air_Temp_for_Cooling',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 15.6,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 4.4,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 297,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_target_supply_air_temp_for_cooling',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '10.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_target_supply_air_temp_for_gas_electric_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 54.5,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 37.7,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.basement_system_system_par_zoning_target_supply_air_temp_for_gas_electric_heating',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_Zoning_Target_Supply_Air_Temp_for_Gas/Electric_Heating',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': None,
+    'original_name': 'System_par_Zoning_Target_Supply_Air_Temp_for_Gas/Electric_Heating',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_0_298',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_system_par_zoning_target_supply_air_temp_for_gas_electric_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
+      'equipment_id': 0,
+      'equipment_type_id': 0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Zoning_Target_Supply_Air_Temp_for_Gas/Electric_Heating',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 54.5,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 37.7,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 298,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_system_par_zoning_target_supply_air_temp_for_gas_electric_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '37.8',
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_ventilator_system_ventilate_now-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1440,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ventilation')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.basement_system_ventilator_system_ventilate_now',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_ventilate_now',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_ventilate_now',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_TIMED_VENT',
+    'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.basement_system_ventilator_system_ventilate_now-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Ventilator System_ventilate_now',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 1440,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.MINUTES: 'min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.basement_system_ventilator_system_ventilate_now',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_compressor_short_cycle_delay-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 300.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 180.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 60.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ou')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_compressor_short_cycle_delay',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ou_Compressor_Short_Cycle_Delay',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ou_Compressor_Short_Cycle_Delay',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_1_40',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_compressor_short_cycle_delay-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 1,
+      'equipment_type_id': 18,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Air Conditioner System_par_ou_Compressor_Short_Cycle_Delay',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 300.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 180.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 40,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 60.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_compressor_short_cycle_delay',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '180.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_dehum_airflow_adjustment_adder-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ou')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_dehum_airflow_adjustment_adder',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ou_Dehum_Airflow_Adjustment_Adder',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ou_Dehum_Airflow_Adjustment_Adder',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_1_24',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_dehum_airflow_adjustment_adder-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 1,
+      'equipment_type_id': 18,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Air Conditioner System_par_ou_Dehum_Airflow_Adjustment_Adder',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 24,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_dehum_airflow_adjustment_adder',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_high_normal_cooling_airflow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ou')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_high_normal_cooling_airflow',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ou_High_Normal_Cooling_Airflow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ou_High_Normal_Cooling_Airflow',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_1_44',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_high_normal_cooling_airflow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 1,
+      'equipment_type_id': 18,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Air Conditioner System_par_ou_High_Normal_Cooling_Airflow',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 44,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_high_normal_cooling_airflow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1210.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_low_normal_cooling_airflow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ou')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_low_normal_cooling_airflow',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_par_ou_Low_Normal_Cooling_Airflow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_par_ou_Low_Normal_Cooling_Airflow',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPN_1_45',
+    'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+  })
+# ---
+# name: test_numbers_snapshot[number.outside_system_air_conditioner_system_par_ou_low_normal_cooling_airflow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 1,
+      'equipment_type_id': 18,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Air Conditioner System_par_ou_Low_Normal_Cooling_Airflow',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 2200.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 450.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      'parameter_id': 45,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 25.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.outside_system_air_conditioner_system_par_ou_low_normal_cooling_airflow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '490.0',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_basement_system_basement_dehum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_2_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.system_basement_system_basement_dehum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Basement_dehum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Basement_dehum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_2_T_DEHUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_basement_system_basement_dehum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement System_Basement_dehum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.system_basement_system_basement_dehum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '44',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_basement_system_basement_hum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_2_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.system_basement_system_basement_hum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Basement_hum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Basement_hum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_2_T_HUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_basement_system_basement_hum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement System_Basement_hum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.system_basement_system_basement_hum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '32',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_main_floor_system_main_floor_dehum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_0_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.system_main_floor_system_main_floor_dehum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Main Floor_dehum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Main Floor_dehum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_0_T_DEHUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_main_floor_system_main_floor_dehum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor System_Main Floor_dehum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.system_main_floor_system_main_floor_dehum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '44',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_main_floor_system_main_floor_hum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_0_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.system_main_floor_system_main_floor_hum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Main Floor_hum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Main Floor_hum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_0_T_HUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_main_floor_system_main_floor_hum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor System_Main Floor_hum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.system_main_floor_system_main_floor_hum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '32',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_upper_floor_system_upper_floor_dehum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_1_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.system_upper_floor_system_upper_floor_dehum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Upper Floor_dehum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Upper Floor_dehum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_1_T_DEHUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_upper_floor_system_upper_floor_dehum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor System_Upper Floor_dehum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.system_upper_floor_system_upper_floor_dehum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '44',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_upper_floor_system_upper_floor_hum_setpoint-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_1_T')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.system_upper_floor_system_upper_floor_hum_setpoint',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Upper Floor_hum_setpoint',
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.HUMIDITY: 'humidity'>,
+    'original_icon': None,
+    'original_name': 'System_Upper Floor_hum_setpoint',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_1_T_HUM_SETPOINT',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_numbers_snapshot[number.system_upper_floor_system_upper_floor_hum_setpoint-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor System_Upper Floor_hum_setpoint',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.system_upper_floor_system_upper_floor_hum_setpoint',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '32',
+  })
+# ---

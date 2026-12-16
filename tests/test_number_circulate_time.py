@@ -1,116 +1,96 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the circulate time number."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.number import CirculateTime
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import LENNOX_CIRCULATE_TIME_MAX, LENNOX_CIRCULATE_TIME_MIN, lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from homeassistant.const import PERCENTAGE
+from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
+from homeassistant.const import PERCENTAGE, Platform, TargetKey
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conf_test_exception_handling, conf_test_number_info_async_set_native_value, conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
 
-
-@pytest.mark.asyncio
-async def test_circulate_time_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = CirculateTime(hass, manager, system)
-
-    assert c.unique_id == (system.unique_id + "_CIRC_TIME").replace("-", "")
+CIRCULATE_TIME_UNIQUE_ID = "HD21212121_CIRC_TIME"
 
 
-@pytest.mark.asyncio
-async def test_circulate_time_name(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = CirculateTime(hass, manager, system)
-
-    assert c.name == system.name + "_circulate_time"
-
-
-@pytest.mark.asyncio
-async def test_circulate_time_unit_of_measure(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = CirculateTime(hass, manager, system)
-    assert c.unit_of_measurement == PERCENTAGE
+@pytest.fixture(name="platform_number", autouse=True)
+def platform_number_fixture():
+    """Only load the number platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.NUMBER]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_circulate_time_max_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = CirculateTime(hass, manager, system)
-    assert c.max_value == LENNOX_CIRCULATE_TIME_MAX
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_circulate_time_state(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """The entity reports the system circulate time with its range, step and unit."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CIRCULATE_TIME_UNIQUE_ID)
+    state = hass.states.get(entity_id)
+
+    assert state.state == "37"
+    assert state.attributes["unit_of_measurement"] == PERCENTAGE
+    assert state.attributes["min"] == LENNOX_CIRCULATE_TIME_MIN
+    assert state.attributes["max"] == LENNOX_CIRCULATE_TIME_MAX
+    assert state.attributes["step"] == 1.0
 
 
-@pytest.mark.asyncio
-async def test_circulate_time_min_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = CirculateTime(hass, manager, system)
-    assert c.min_value == LENNOX_CIRCULATE_TIME_MIN
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_circulate_time_set_value(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Setting the number sends the circulate time to the system."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CIRCULATE_TIME_UNIQUE_ID)
+
+    with patch.object(lennox_system, "set_circulateTime") as set_circulateTime:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 22},
+            blocking=True,
+        )
+        set_circulateTime.assert_awaited_once_with(22.0)
 
 
-@pytest.mark.asyncio
-async def test_circulate_time_step(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = CirculateTime(hass, manager, system)
-    assert c.step == 1.0
+@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.parametrize(
+    ("side_effect", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+)
+async def test_circulate_time_set_value_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    side_effect: Exception,
+    expected_message: str,
+) -> None:
+    """S30 and unexpected errors are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CIRCULATE_TIME_UNIQUE_ID)
+
+    with (
+        patch.object(lennox_system, "set_circulateTime", side_effect=side_effect),
+        pytest.raises(HomeAssistantError, match=expected_message),
+    ):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 22},
+            blocking=True,
+        )
 
 
-@pytest.mark.asyncio
-async def test_circulate_time_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    c = CirculateTime(hass, manager, system)
-    assert c.value == system.circulateTime
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_circulate_time_updates_from_system(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A circulate time update from the S30 is reflected in the entity state."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CIRCULATE_TIME_UNIQUE_ID)
 
+    await send_lennox_message({"system": {"config": {"circulateTime": 40}}})
 
-@pytest.mark.asyncio
-async def test_circulate_time_set_value(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    c = CirculateTime(hass, manager, system)
-
-    manager.is_metric = True
-    with patch.object(system, "set_circulateTime") as set_circulateTime:
-        await c.async_set_native_value(22.0)
-        assert set_circulateTime.call_count == 1
-        arg0 = set_circulateTime.await_args[0][0]
-        assert arg0 == 22.0
-
-    await conf_test_exception_handling(system, "set_circulateTime", c, c.async_set_native_value, value=101)
-    await conf_test_number_info_async_set_native_value(system, "set_circulateTime", c, caplog)
-
-
-@pytest.mark.asyncio
-async def test_circulate_time_device_info(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    c = CirculateTime(hass, manager, system)
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
-
-
-@pytest.mark.asyncio
-async def test_circulate_time_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    c = CirculateTime(hass, manager, system)
-    await c.async_added_to_hass()
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {
-            "circulateTime": system.circulateTime + 1.0,
-        }
-        system.attr_updater(update_set, "circulateTime")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-
-    conftest_base_entity_availability(manager, system, c)
+    assert hass.states.get(entity_id).state == "40"

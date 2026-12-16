@@ -1,120 +1,131 @@
-"""Tests the zone number humidity setpoint."""
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the zone humidify setpoint number."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.number import HumidifySetpointNumber
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from homeassistant.const import PERCENTAGE
+from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
+from homeassistant.const import Platform, TargetKey
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from tests.conftest import conf_test_exception_handling, conf_test_number_info_async_set_native_value, conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
 
-
-@pytest.mark.asyncio
-async def test_zone_hum_unique_id(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-    assert c.unique_id == (zone.unique_id + "_HUM_SETPOINT").replace("-", "")
+UPPER_FLOOR_ZONE_ID = 1
+UPPER_FLOOR_UNIQUE_ID = "HD21212121_1_T_HUM_SETPOINT"
+MAIN_FLOOR_UNIQUE_ID = "HD21212121_0_T_HUM_SETPOINT"
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_name(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-
-    assert c.name == system.name + "_" + zone.name + "_hum_setpoint"
+@pytest.fixture(name="platform_number", autouse=True)
+def platform_number_fixture():
+    """Only load the number platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.NUMBER]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_unit_of_measure(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-    assert c.unit_of_measurement == PERCENTAGE
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_state(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """The entity reports the zone humidify setpoint as a humidity percentage, with its range and step."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, MAIN_FLOOR_UNIQUE_ID)
+    state = hass.states.get(entity_id)
+
+    assert state.state == "32"
+    assert state.attributes["unit_of_measurement"] == "%"
+    assert state.attributes["device_class"] == "humidity"
+    assert state.attributes["min"] == 15
+    assert state.attributes["max"] == 45
+    assert state.attributes["step"] == 1
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_max_value(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_device(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, device_registry: dr.DeviceRegistry
+) -> None:
+    """The entity belongs to its zone's device."""
+    entity = entity_registry.async_get(entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, UPPER_FLOOR_UNIQUE_ID))
+    device = device_registry.async_get(entity.device_id)
 
-    assert c.max_value == zone.maxHumSp
-
-
-@pytest.mark.asyncio
-async def test_zone_hum_min_value(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-
-    assert c.min_value == zone.minHumSp
+    assert (DOMAIN, "HD21212121_1_T") in device.identifiers
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_step(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-    assert c.step == 1.0
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_set_value(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Setting the number sends the humidify setpoint for its zone."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, UPPER_FLOOR_UNIQUE_ID)
+
+    with patch.object(lennox_system, "perform_schedule_setpoint") as perform_schedule_setpoint:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 40},
+            blocking=True,
+        )
+
+    perform_schedule_setpoint.assert_awaited_once()
+    assert perform_schedule_setpoint.await_args.kwargs["zoneId"] == UPPER_FLOOR_ZONE_ID
+    assert perform_schedule_setpoint.await_args.kwargs["husp"] == 40
+    assert perform_schedule_setpoint.await_args.kwargs["desp"] is None
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_value(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-    assert c.value == zone.husp
+@pytest.mark.parametrize(
+    ("side_effect", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_set_value_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    side_effect: Exception,
+    expected_message: str,
+) -> None:
+    """S30 and unexpected errors are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, UPPER_FLOOR_UNIQUE_ID)
+
+    with (
+        patch.object(lennox_system, "perform_schedule_setpoint", side_effect=side_effect),
+        pytest.raises(HomeAssistantError, match=expected_message),
+    ):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 40},
+            blocking=True,
+        )
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_set_value(hass: HomeAssistant, manager: Manager, caplog: pytest.LogCaptureFixture) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_set_value_out_of_range(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Values above the zone maximum of 45 percent are rejected before reaching the system."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, UPPER_FLOOR_UNIQUE_ID)
 
-    with patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-        await c.async_set_native_value(22.0)
-        assert perform_humidify_setpoint.call_count == 1
-        assert perform_humidify_setpoint.call_args.kwargs["r_husp"] == 22.0
+    with patch.object(lennox_system, "perform_schedule_setpoint") as perform_schedule_setpoint, pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 50},
+            blocking=True,
+        )
 
-    await conf_test_exception_handling(zone, "perform_humidify_setpoint", c, c.async_set_native_value, value=101)
-    await conf_test_number_info_async_set_native_value(zone, "perform_humidify_setpoint", c, caplog)
-
-
-@pytest.mark.asyncio
-async def test_zone_hum_device_info(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == zone.unique_id
+    perform_schedule_setpoint.assert_not_called()
 
 
-@pytest.mark.asyncio
-async def test_zone_hum_subscription(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    zone = system.zone_list[0]
-    c = HumidifySetpointNumber(hass, manager, system, zone)
-    await c.async_added_to_hass()
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_s30_update(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A humidify setpoint change reported by the S30 updates the entity."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, MAIN_FLOOR_UNIQUE_ID)
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        zone._dirty = True
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
+    await send_lennox_message({"zones": [{"id": 0, "status": {"period": {"husp": 35}}}]})
 
-    conftest_base_entity_availability(manager, system, c)
+    assert hass.states.get(entity_id).state == "35"

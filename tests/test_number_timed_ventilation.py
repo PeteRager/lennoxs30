@@ -1,176 +1,150 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the timed ventilation number."""
 
-import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_TIMED_VENTILATION_NUMBER, VENTILATION_EQUIPMENT_ID
-from custom_components.lennoxs30.number import TimedVentilationNumber
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from homeassistant.const import UnitOfTime
+from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
+from homeassistant.const import Platform, TargetKey
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from tests.conftest import conf_test_exception_handling, conf_test_number_info_async_set_native_value, conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
 
-
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.unique_id == (system.unique_id + UNIQUE_ID_SUFFIX_TIMED_VENTILATION_NUMBER).replace("-", "")
+TIMED_VENTILATION_UNIQUE_ID = "HD21212121_TIMED_VENT"
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_name(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.name == system.name + "_ventilate_now"
+@pytest.fixture(name="platform_number", autouse=True)
+def platform_number_fixture():
+    """Only load the number platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.NUMBER]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_unit_of_measure(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.unit_of_measurement == UnitOfTime.MINUTES
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_state(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """The entity reports the remaining ventilation time in minutes, with its range and step."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
+    state = hass.states.get(entity_id)
+
+    assert state.state == "0"
+    assert state.attributes["unit_of_measurement"] == "min"
+    assert state.attributes["min"] == 0
+    assert state.attributes["max"] == 1440
+    assert state.attributes["step"] == 1
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_max_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.max_value == 1440
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_device(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, device_registry: dr.DeviceRegistry
+) -> None:
+    """The entity belongs to the ventilation equipment device."""
+    entity = entity_registry.async_get(entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID))
+    device = device_registry.async_get(entity.device_id)
+
+    assert device.name == "System Ventilator"
+    assert (DOMAIN, "HD21212121_ventilation") in device.identifiers
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_min_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.min_value == 0
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_set_value(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """The value is sent to the system in seconds."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
+
+    with patch.object(lennox_system, "ventilation_timed") as ventilation_timed:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 60},
+            blocking=True,
+        )
+        ventilation_timed.assert_awaited_once_with(3600)
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_step(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.step == 1.0
+@pytest.mark.parametrize(
+    ("value", "expected_seconds"),
+    [(0, 0), (1, 60), (1.5, 60)],
+    ids=["zero", "one_minute", "fractional_truncated"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_set_value_conversion(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    value: float,
+    expected_seconds: int,
+) -> None:
+    """Minutes are converted to whole seconds, fractional minutes are truncated."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
+
+    with patch.object(lennox_system, "ventilation_timed") as ventilation_timed:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: value},
+            blocking=True,
+        )
+        ventilation_timed.assert_awaited_once_with(expected_seconds)
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = TimedVentilationNumber(hass, manager, system)
-    assert c.value == int(system.ventilationRemainingTime / 60)
-    system.ventilationRemainingTime = 60
-    assert c.value == 1
+@pytest.mark.parametrize(
+    ("side_effect", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_set_value_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    side_effect: Exception,
+    expected_message: str,
+) -> None:
+    """S30 and unexpected errors are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
 
-    system.ventilationRemainingTime = 600
-    assert c.value == 10
-
-    system.ventilationRemainingTime = 601
-    assert c.value == 10
-
-
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_set_value(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    c = TimedVentilationNumber(hass, manager, system)
-
-    with patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_set_native_value(60.0)
-        assert ventilation_timed.call_count == 1
-        arg0 = ventilation_timed.await_args[0][0]
-        assert arg0 == 3600
-
-    with patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_set_native_value(0)
-        assert ventilation_timed.call_count == 1
-        arg0 = ventilation_timed.await_args[0][0]
-        assert arg0 == 0
-
-    with patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_set_native_value(1)
-        assert ventilation_timed.call_count == 1
-        arg0 = ventilation_timed.await_args[0][0]
-        assert arg0 == 60
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_native_value("abc")
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "invalid value" in str(ex)
-        assert "abc" in str(ex)
-
-    await conf_test_exception_handling(system, "ventilation_timed", c, c.async_set_native_value, value=101)
-    await conf_test_number_info_async_set_native_value(system, "ventilation_timed", c, caplog)
+    with (
+        patch.object(lennox_system, "ventilation_timed", side_effect=side_effect),
+        pytest.raises(HomeAssistantError, match=expected_message),
+    ):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 60},
+            blocking=True,
+        )
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_device_info(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    system.ventilationUnitType = "ventilation"
-    await manager.create_devices()
-    manager.is_metric = True
-    c = TimedVentilationNumber(hass, manager, system)
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == manager.system_equip_device_map[system.sysId][VENTILATION_EQUIPMENT_ID].unique_name
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_set_value_out_of_range(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Values above the maximum of 1440 minutes are rejected before reaching the system."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
 
-    system.ventilationUnitType = None
-    manager.system_equip_device_map = {}
-    await manager.create_devices()
-    manager.is_metric = True
-    c = TimedVentilationNumber(hass, manager, system)
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        identifiers = c.device_info["identifiers"]
-        for x in identifiers:
-            assert x[0] == LENNOX_DOMAIN
-            assert x[1] == system.unique_id
-        assert len(caplog.records) == 1
-        assert "Unable to find" in caplog.messages[0]
-        assert str(VENTILATION_EQUIPMENT_ID) in caplog.messages[0]
-        assert caplog.records[0].levelname == "WARNING"
+    with patch.object(lennox_system, "ventilation_timed") as ventilation_timed, pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 1441},
+            blocking=True,
+        )
 
-    system.ventilationUnitType = None
-    manager.system_equip_device_map = {}
-    manager.is_metric = True
-    c = TimedVentilationNumber(hass, manager, system)
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        identifiers = c.device_info["identifiers"]
-        for x in identifiers:
-            assert x[0] == LENNOX_DOMAIN
-            assert x[1] == system.unique_id
-        assert len(caplog.records) == 1
-        assert "No equipment device map found for sysId" in caplog.messages[0]
-        assert caplog.records[0].levelname == "ERROR"
+    ventilation_timed.assert_not_called()
 
 
-@pytest.mark.asyncio
-async def test_timed_ventilation_time_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    c = TimedVentilationNumber(hass, manager, system)
-    await c.async_added_to_hass()
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_s30_update(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The remaining time reported by the S30 is shown in whole minutes."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {
-            "ventilationRemainingTime": system.ventilationRemainingTime + 1,
-        }
-        system.attr_updater(update_set, "ventilationRemainingTime")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
+    await send_lennox_message({"system": {"status": {"ventilationRemainingTime": 630}}})
 
-    conftest_base_entity_availability(manager, system, c)
+    assert hass.states.get(entity_id).state == "10"

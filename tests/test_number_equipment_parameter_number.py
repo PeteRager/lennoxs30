@@ -1,301 +1,231 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the equipment parameter numbers."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DS_CONNECTED, DS_RETRY_WAIT, Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER
-from custom_components.lennoxs30.number import EquipmentParameterNumber
+from custom_components.lennoxs30 import DOMAIN
+from freezegun.api import FrozenDateTimeFactory
 from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from homeassistant.components.number import NumberDeviceClass
-from homeassistant.const import UnitOfTemperature, UnitOfVolumeFlowRate
+from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
+from homeassistant.const import EntityCategory, Platform, TargetKey
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
-from tests.conftest import (
-    conf_test_exception_handling,
-    conf_test_number_info_async_set_native_value,
-    conftest_base_entity_availability,
-    conftest_parameter_extra_attributes,
+from tests.conftest import LennoxMessageSender, fire_parameter_safety_rearm
+
+# Equipment 0 is the zoning controller, pid 72 is the temperature reading calibration (degrees F).
+CALIBRATION_UNIQUE_ID = "HD21212121_EPN_0_72"
+# Pid 105 is an absolute temperature, it is shown in the system unit.
+MAX_HEAT_SETPOINT_UNIQUE_ID = "HD21212121_EPN_0_105"
+# Pid 256 is a zone test parameter on equipment 0.
+ZONE_TEST_UNIQUE_ID = "HD21212121_EPN_0_256"
+# Equipment 2 is not the zoning controller, so zone test parameters are not valid on it.
+INDOOR_BLOWER_UNIQUE_ID = "HD21212121_EPN_2_19"
+PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
+
+
+@pytest.fixture(name="platform_number", autouse=True)
+def platform_number_fixture():
+    """Load the number and switch platforms, the switch is needed to turn parameter safety off."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.NUMBER, Platform.SWITCH]):
+        yield
+
+
+async def _turn_parameter_safety_off(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Turn the parameter safety switch off so parameters can be set."""
+    safety_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, PARAMETER_SAFETY_UNIQUE_ID)
+    await hass.services.async_call(SWITCH_DOMAIN, SwitchService.TURN_OFF, {TargetKey.ENTITY_ID: safety_id}, blocking=True)
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_state(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """The parameter reports its value, range, step and unit, and is a config entity in box mode."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CALIBRATION_UNIQUE_ID)
+    state = hass.states.get(entity_id)
+
+    assert state.state == "0.0"
+    assert state.attributes["unit_of_measurement"] == "°F"
+    assert state.attributes["min"] == -5.0
+    assert state.attributes["max"] == 5.0
+    assert state.attributes["step"] == 0.5
+    assert "device_class" not in state.attributes
+    assert state.attributes["mode"] == "box"
+    assert entity_registry.async_get(entity_id).entity_category == EntityCategory.CONFIG
+
+
+@pytest.mark.parametrize(
+    ("unit_system", "expected_state", "expected_unit"),
+    [
+        (METRIC_SYSTEM, "30.0", "°C"),
+        (US_CUSTOMARY_SYSTEM, "86.0", "°F"),
+    ],
+    ids=["metric", "us_customary"],
 )
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_absolute_temperature(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    expected_state: str,
+    expected_unit: str,
+) -> None:
+    """Absolute temperature parameters are converted to the system unit and have the temperature device class."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, MAX_HEAT_SETPOINT_UNIQUE_ID)
+    state = hass.states.get(entity_id)
+
+    assert state.state == expected_state
+    assert state.attributes["unit_of_measurement"] == expected_unit
+    assert state.attributes["device_class"] == "temperature"
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    assert c.unique_id == (f"{system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER}_0_72").replace("-", "")
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_set_value(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """With parameter safety off, setting the number sends the value for its equipment and pid."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CALIBRATION_UNIQUE_ID)
+    await _turn_parameter_safety_off(hass, entity_registry)
+
+    with patch.object(lennox_system, "set_equipment_parameter_value") as set_value:
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 1.5},
+            blocking=True,
+        )
+        set_value.assert_awaited_once_with(0, 72, 1.5)
+
+    await fire_parameter_safety_rearm(hass, freezer)
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_name(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    assert c.name == f"{system.name}_par_{parameter.name}".replace(" ", "_")
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_set_value_blocked_by_safety(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The parameter safety switch starts on, so setting the number raises and sends nothing."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CALIBRATION_UNIQUE_ID)
+
+    with (
+        patch.object(lennox_system, "set_equipment_parameter_value") as set_value,
+        pytest.raises(HomeAssistantError, match="safety switch is on"),
+    ):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 1.5},
+            blocking=True,
+        )
+
+    set_value.assert_not_called()
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_uom_device_class(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
+@pytest.mark.parametrize(
+    ("side_effect", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_set_value_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+    side_effect: Exception,
+    expected_message: str,
+) -> None:
+    """S30 and unexpected errors are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CALIBRATION_UNIQUE_ID)
+    await _turn_parameter_safety_off(hass, entity_registry)
 
-    # Parameters 72 is not an absolute temperature, so there should be no
-    # unit conversion
-    hass.config.units = METRIC_SYSTEM
-    assert c.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    assert c.unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    assert c.device_class is None
+    with (
+        patch.object(lennox_system, "set_equipment_parameter_value", side_effect=side_effect),
+        pytest.raises(HomeAssistantError, match=expected_message),
+    ):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: 1.5},
+            blocking=True,
+        )
 
-    hass.config.units = US_CUSTOMARY_SYSTEM
-    assert c.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    assert c.unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-
-    # Parameters 292 is an absolute temperature, so there should be
-    # unit conversion
-    hass.config.units = METRIC_SYSTEM
-    parameter = equipment.parameters[202]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
-    assert c.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    assert c.unit_of_measurement == UnitOfTemperature.CELSIUS
-    assert c.device_class == NumberDeviceClass.TEMPERATURE
-
-    hass.config.units = US_CUSTOMARY_SYSTEM
-    assert c.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    assert c.unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-
-    equipment = system.equipment[2]
-    parameter = equipment.parameters[19]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
-    assert c.native_unit_of_measurement == UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE
-    assert c.unit_of_measurement == UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE
-    assert c.device_class is None
+    await fire_parameter_safety_rearm(hass, freezer)
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_max_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
-    hass.config.units = US_CUSTOMARY_SYSTEM
-    assert c.max_value == float(parameter.range_max)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_zonetest_service(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The set_zonetest_parameter service sends the zone test value and enabled flag for the parameter."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, ZONE_TEST_UNIQUE_ID)
+
+    with patch.object(lennox_system, "set_zone_test_parameter_value") as set_zone_test:
+        await hass.services.async_call(
+            DOMAIN,
+            "set_zonetest_parameter",
+            {TargetKey.ENTITY_ID: entity_id, "value": 60.0, "enabled": True},
+            blocking=True,
+        )
+        set_zone_test.assert_awaited_once_with(256, 60.0, True)
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_min_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
-    hass.config.units = US_CUSTOMARY_SYSTEM
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_zonetest_service_invalid_equipment(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Zone test parameters are only valid on the zoning controller, equipment 0."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, INDOOR_BLOWER_UNIQUE_ID)
 
-    assert c.min_value == float(parameter.range_min)
+    with (
+        patch.object(lennox_system, "set_zone_test_parameter_value") as set_zone_test,
+        pytest.raises(HomeAssistantError, match="invalid equipment for zoneTest"),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_zonetest_parameter",
+            {TargetKey.ENTITY_ID: entity_id, "value": 60.0, "enabled": True},
+            blocking=True,
+        )
 
-
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_step(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    assert c.step == float(parameter.range_inc)
-
-
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_value(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
-
-    # Parameters 72 is not an absolute temperature, so there should be no
-    # unit conversion
-    hass.config.units = US_CUSTOMARY_SYSTEM
-    assert c.value == float(parameter.value)
-    hass.config.units = METRIC_SYSTEM
-    assert c.value == float(parameter.value)
-
-    # Parameters 202 is an absolute temperature, so there should be conversion
-    parameter = equipment.parameters[202]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    c.hass = hass
-    assert c.value == 21.1
+    set_zone_test.assert_not_called()
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_set_value(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_s30_update(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """An update from the S30 changes the reported value."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CALIBRATION_UNIQUE_ID)
 
-    with patch.object(system, "set_equipment_parameter_value") as set_equipment_parameter_value:
-        await c.async_set_native_value(60.0)
-        assert set_equipment_parameter_value.call_count == 1
-        assert set_equipment_parameter_value.await_args[0][0] == equipment.equipment_id
-        assert set_equipment_parameter_value.await_args[0][1] == parameter.pid
-        assert set_equipment_parameter_value.await_args[0][2] == 60.0
+    await send_lennox_message({"equipments": [{"id": 0, "equipment": {"parameters": [{"parameter": {"pid": 72, "value": "3"}}]}}]})
 
-    manager.parameter_safety_turn_on(system.sysId)
-    with patch.object(system, "set_equipment_parameter_value") as set_equipment_parameter_value:
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_native_value(60.0)
-        except HomeAssistantError as e:
-            ex = e
-        assert ex is not None
-        assert set_equipment_parameter_value.call_count == 0
-        s = str(ex)
-        assert "Unable to set parameter" in s
-        assert c._myname in s
-        assert "safety switch is on" in s
-
-    manager.parameter_safety_turn_off(system.sysId)
-    with patch.object(system, "set_equipment_parameter_value") as set_equipment_parameter_value:
-        await c.async_set_native_value(60.0)
-        assert set_equipment_parameter_value.call_count == 1
-        assert set_equipment_parameter_value.await_args[0][0] == equipment.equipment_id
-        assert set_equipment_parameter_value.await_args[0][1] == parameter.pid
-        assert set_equipment_parameter_value.await_args[0][2] == 60.0
-
-    await conf_test_exception_handling(system, "set_equipment_parameter_value", c, c.async_set_native_value, value=101)
-    await conf_test_number_info_async_set_native_value(system, "set_equipment_parameter_value", c, caplog)
+    assert hass.states.get(entity_id).state == "3.0"
 
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_device_info(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    await manager.create_devices()
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == manager.system_equip_device_map[system.sysId][0].unique_name
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_availability(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A parameter that the S30 reports as disabled is unavailable until it is enabled again."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CALIBRATION_UNIQUE_ID)
 
+    await send_lennox_message({"equipments": [{"id": 0, "equipment": {"parameters": [{"parameter": {"pid": 72, "enabled": False}}]}}]})
+    assert hass.states.get(entity_id).state == "unavailable"
 
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    await c.async_added_to_hass()
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        system.executeOnUpdateCallbacksEqParameters("0_72")
-        assert update_callback.call_count == 1
-        assert c.available is True
-
-    conftest_base_entity_availability(manager, system, c)
-
-
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_available_parameter_enabled(hass: HomeAssistant, manager: Manager) -> None:
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    await c.async_added_to_hass()
-    assert parameter.enabled is True
-    assert c.available is True
-
-    # The S30 reports the parameter as disabled, the entity becomes unavailable
-    message = {
-        "SenderID": system.sysId,
-        "Data": {"equipments": [{"id": 0, "equipment": {"parameters": [{"parameter": {"pid": 72, "enabled": False}}]}}]},
-    }
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.api.processMessage(message)
-        assert update_callback.call_count == 1
-        assert parameter.enabled is False
-        assert c.available is False
-
-    # The S30 reports the parameter as enabled again, the entity becomes available
-    message["Data"]["equipments"][0]["equipment"]["parameters"][0]["parameter"]["enabled"] = True
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        manager.api.processMessage(message)
-        assert update_callback.call_count == 1
-        assert parameter.enabled is True
-        assert c.available is True
-
-    # A disabled parameter stays unavailable when the connection is lost and restored
-    parameter.enabled = False
-    with patch.object(c, "schedule_update_ha_state"):
-        manager.update_state(DS_RETRY_WAIT)
-        assert c.available is False
-        manager.update_state(DS_CONNECTED)
-        assert c.available is False
-    parameter.enabled = True
-    assert c.available is True
-
-
-def test_equipment_parameter_number_entity_category(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    assert c.entity_category == "config"
-
-
-def test_equipment_parameter_number_mode(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    assert c.mode == "box"
-
-
-def test_equipment_parameter_select_extra_attributes(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[72]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-    conftest_parameter_extra_attributes(c.extra_state_attributes, equipment, parameter)
-
-
-@pytest.mark.asyncio
-async def test_equipment_parameter_number_set_zonetest_parameter(hass, manager_system_04_furn_ac_zoning: Manager):
-    manager = manager_system_04_furn_ac_zoning
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    parameter = equipment.parameters[256]
-    c = EquipmentParameterNumber(hass, manager, system, equipment, parameter)
-
-    with patch.object(system, "set_zone_test_parameter_value") as set_zone_test_parameter_value:
-        await c.async_set_zonetest_parameter(60.0, True)
-        assert set_zone_test_parameter_value.call_count == 1
-        assert set_zone_test_parameter_value.await_args[0][0] == parameter.pid
-        assert set_zone_test_parameter_value.await_args[0][1] == 60.0
-        assert set_zone_test_parameter_value.await_args[0][2] is True
-
-    with patch.object(system, "set_zone_test_parameter_value") as set_zone_test_parameter_value:
-        await c.async_set_zonetest_parameter(70.0, False)
-        assert set_zone_test_parameter_value.call_count == 1
-        assert set_zone_test_parameter_value.await_args[0][0] == parameter.pid
-        assert set_zone_test_parameter_value.await_args[0][1] == 70.0
-        assert set_zone_test_parameter_value.await_args[0][2] is False
-
-    await conf_test_exception_handling(
-        system, "set_zone_test_parameter_value", c, c.async_set_zonetest_parameter, value=70.0, enabled=False
-    )
+    await send_lennox_message({"equipments": [{"id": 0, "equipment": {"parameters": [{"parameter": {"pid": 72, "enabled": True}}]}}]})
+    assert hass.states.get(entity_id).state == "0.0"
