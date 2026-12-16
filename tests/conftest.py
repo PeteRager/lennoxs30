@@ -36,7 +36,7 @@ from custom_components.lennoxs30.const import (
     CONF_PII_IN_MESSAGE_LOGS,
 )
 from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
-from lennoxs30api.s30api_async import lennox_system, s30api_async
+from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_mock_service
@@ -165,10 +165,25 @@ def lennox_config_entry_fixture() -> MockConfigEntry:
     return create_lennox_config_entry()
 
 
+def lennox_messages_with_files(*names: str) -> list[dict]:
+    """Default local system messages followed by the given message files, for use as the lennox_messages parametrization."""
+    return [loadfile(name, LOCAL_SYSTEM_ID) for name in (*LOCAL_SYSTEM_MESSAGE_FILES, *names)]
+
+
+def lennox_messages_s40_with_weather() -> list[dict]:
+    """Default local system messages as an S40 that reports weather, for use as the lennox_messages parametrization."""
+    s40_message = {
+        "SenderID": LOCAL_SYSTEM_ID,
+        "MessageType": "PropertyChange",
+        "Data": {"system": {"config": {"options": {"productType": LENNOX_PRODUCT_TYPE_S40}}}},
+    }
+    return [*lennox_messages_with_files(), s40_message, loadfile("weather.json", LOCAL_SYSTEM_ID)]
+
+
 @pytest.fixture(name="lennox_messages")
 def lennox_messages_fixture() -> list[dict]:
     """Messages returned by the mocked S30 message pump, override to change the system configuration."""
-    return [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    return lennox_messages_with_files()
 
 
 class MockLennoxApi:

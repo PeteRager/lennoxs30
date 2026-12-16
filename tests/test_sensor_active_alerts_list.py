@@ -1,109 +1,75 @@
-"""Test Sensor Alert"""
+"""Test Sensor Alert."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S30ActiveAlertsList
-from lennoxs30api.s30api_async import lennox_system
+from custom_components.lennoxs30 import DOMAIN
 import pytest
+from syrupy.assertion import SnapshotAssertion
 
-from tests.conftest import conftest_base_entity_availability, loadfile
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-
-@pytest.mark.asyncio
-async def test_active_alerts_sensor(hass, manager: Manager):
-    """Test the alert sensor"""
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    message = loadfile("alert_lockouts_2_active.json", sysId=system.sysId)
-    manager.api.processMessage(message)
-    sensor = S30ActiveAlertsList(hass, manager, system)
-
-    assert sensor.unique_id == (system.unique_id + "_ACTIVE_ALERTS").replace("-", "")
-    assert sensor.name == system.name + "_active_alerts"
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.available is True
-    assert sensor.update() is True
-    assert sensor.state_class == "measurement"
-    assert sensor.state == 2
-    attrs = sensor.extra_state_attributes
-    assert len(attrs) == 4
-
-    alert = attrs["alert_list"][0]
-    assert alert["code"] == 19
-    assert alert["message"] == "High Ambient Auxiliary Heat Lockout"
-    assert alert["isStillActive"] is True
-    assert alert["priority"] == "info"
-
-    alert = attrs["alert_list"][1]
-    assert alert["code"] == 18
-    assert alert["message"] == "Low Ambient HP Heat Lockout"
-    assert alert["isStillActive"] is True
-    assert alert["priority"] == "info"
-
-    assert sensor.state == system.alerts_num_active
-    assert attrs["alerts_num_cleared"] == 46
-    assert attrs["alerts_last_cleared_id"] == 45
-    assert attrs["alerts_num_in_active_array"] == 2
-
-    system.active_alerts = []
-    assert sensor.state == 0
-    system.active_alerts = None
-    assert sensor.state == 0
-
-    system.alerts_num_cleared = None
-    assert sensor.extra_state_attributes["alerts_num_cleared"] == 0
-    system.alerts_num_cleared = 46
-    system.alerts_last_cleared_id = None
-    assert sensor.extra_state_attributes["alerts_last_cleared_id"] == 0
-    system.alerts_last_cleared_id = 45
-    system.alerts_num_in_active_array = None
-    assert sensor.extra_state_attributes["alerts_num_in_active_array"] == 0
-
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id
+from tests.conftest import LennoxMessageSender, lennox_messages_with_files
 
 
-@pytest.mark.asyncio
-async def test_active_alerts_subscription(hass, manager: Manager):
-    """Test the alert sensor subscription"""
-    system: lennox_system = manager.api.system_list[0]
-    sensor = S30ActiveAlertsList(hass, manager, system)
-    await sensor.async_added_to_hass()
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update = {"active_alerts": ["a", "b", "c", "d"]}
-        system.attr_updater(update, "active_alerts")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert sensor.state == 4
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update = {"alerts_num_cleared": 2}
-        system.attr_updater(update, "alerts_num_cleared")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert sensor.extra_state_attributes["alerts_num_cleared"] == 2
+@pytest.mark.parametrize(
+    "lennox_messages",
+    [lennox_messages_with_files("alert_lockouts_2_active.json")],
+    ids=["alert_lockouts_2_active"],
+)
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+async def test_active_alerts_sensor_new(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    snapshot: SnapshotAssertion,
+) -> None:
+    """Test the active alerts sensor attributes after two lockout alerts are received."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_ACTIVE_ALERTS")
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state.state == "2"
+    assert dict(state.attributes) == snapshot
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update = {"alerts_last_cleared_id": 19}
-        system.attr_updater(update, "alerts_last_cleared_id")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert sensor.extra_state_attributes["alerts_last_cleared_id"] == 19
 
-    with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-        update = {"alerts_last_cleared_id": 19}
-        message = loadfile("alert_lockouts_2_active.json", sysId=system.sysId)
-        manager.api.processMessage(message)
-        assert update_callback.call_count == 1
-        assert len(sensor.extra_state_attributes["alert_list"]) == 2
+@pytest.mark.parametrize(
+    "lennox_messages",
+    [lennox_messages_with_files("alert_lockouts_2_active.json")],
+    ids=["alert_lockouts_2_active"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.parametrize(
+    ("data", "expected_state", "expected_attributes"),
+    [
+        ({"alerts": {"active": []}}, "0", {}),
+        ({"alerts": {"meta": {"numClearedAlerts": 2}}}, "2", {"alerts_num_cleared": 2}),
+        ({"alerts": {"meta": {"lastClearedAlertId": 19}}}, "2", {"alerts_last_cleared_id": 19}),
+    ],
+    ids=["active_cleared", "num_cleared", "last_cleared_id"],
+)
+async def test_active_alerts_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    data: dict,
+    expected_state: str,
+    expected_attributes: dict,
+) -> None:
+    """The active alerts sensor updates when the S30 reports alert changes."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_ACTIVE_ALERTS")
+    assert entity_id is not None
+    assert hass.states.get(entity_id).state == "2"
 
-    conftest_base_entity_availability(manager, system, sensor)
+    await send_lennox_message(data)
+
+    state = hass.states.get(entity_id)
+    assert state.state == expected_state
+    for attribute, value in expected_attributes.items():
+        assert state.attributes[attribute] == value

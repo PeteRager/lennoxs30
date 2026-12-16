@@ -1,151 +1,95 @@
-"""Test BLE Sensors"""
+"""Tests for the wt_env (weather) sensors on an S40."""
 
-# pylint: disable=line-too-long
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import WTEnvSensor, lennox_wt_env_sensors
-from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, lennox_system
+from custom_components.lennoxs30 import DOMAIN
 import pytest
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conftest_base_entity_availability, loadfile
+from tests.conftest import LennoxMessageSender, lennox_messages_s40_with_weather
 
-
-@pytest.mark.asyncio
-async def test_wt_env_sensor_text(hass, manager_system_04_furn_ac_zoning_ble: Manager):
-    """Test the alert sensor"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    system.productType = LENNOX_PRODUCT_TYPE_S40
-
-    sensor_dict = lennox_wt_env_sensors[0]
-    sensor = WTEnvSensor(hass, manager, system, sensor_dict)
-    assert sensor.available is False
-    assert sensor.native_value is None
-
-    data = loadfile("weather.json", system.sysId)
-    manager.api.processMessage(data)
-
-    sensor = WTEnvSensor(hass, manager, system, sensor_dict)
-
-    assert sensor.unique_id == (system.unique_id + "wt_env_airQuality").replace("-", "")
-    assert sensor.name == system.name + " " + sensor_dict["name"]
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.update() is True
-    assert sensor.state_class is None
-    assert sensor.device_class is None
-    assert sensor.extra_state_attributes is None
-    assert sensor.native_value == "good"
-    assert sensor.entity_category is None
-    assert sensor.native_unit_of_measurement is None
-
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id
-
-    system.wt_env_airQuality = "error"
-    assert sensor.available is False
-
-    system.wt_env_airQuality = "moderate"
-    assert sensor.available is True
-    assert sensor.native_value == "moderate"
-
-    system.wt_is_valid = False
-    assert sensor.available is False
+S40_UNIQUE_ID = "KL20H56000"
 
 
-@pytest.mark.asyncio
-async def test_wt_env_sensor_humidity(hass, manager_system_04_furn_ac_zoning_ble: Manager):
-    """Test the wt_env sensosr"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    system.productType = LENNOX_PRODUCT_TYPE_S40
-
-    sensor_dict = lennox_wt_env_sensors[6]
-    sensor = WTEnvSensor(hass, manager, system, sensor_dict)
-    assert sensor.available is False
-    assert sensor.native_value is None
-
-    system.wt_env_humidity = "not an integer"
-    assert sensor.native_value is None
-    assert sensor.available is False
-
-    data = loadfile("weather.json", system.sysId)
-    manager.api.processMessage(data)
-
-    sensor_dict = lennox_wt_env_sensors[6]
-    sensor = WTEnvSensor(hass, manager, system, sensor_dict)
-
-    assert sensor.unique_id == (system.unique_id + "wt_env_humidity").replace("-", "")
-    assert sensor.name == system.name + " " + sensor_dict["name"]
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.update() is True
-    assert sensor.state_class == SensorStateClass.MEASUREMENT
-    assert sensor.device_class == SensorDeviceClass.HUMIDITY
-    assert sensor.extra_state_attributes is None
-    assert sensor.native_value == 84
-    assert sensor.native_unit_of_measurement == PERCENTAGE
-
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id
-
-    system.wt_env_humidity = "error"
-    assert sensor.native_value is None
-
-    system.wt_env_humidity = 86
-    assert sensor.native_value == 86
-
-    system.wt_is_valid = False
-    assert sensor.available is False
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_wt_env_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
-    """Test the alert sensor subscription"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    system.productType = LENNOX_PRODUCT_TYPE_S40
-    data = loadfile("weather.json", system.sysId)
-    manager.api.processMessage(data)
+@pytest.mark.parametrize("lennox_messages", [lennox_messages_s40_with_weather()], ids=["s40_weather"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.parametrize(
+    ("env", "expected_state"),
+    [({"humidity": 65.4}, "65.0"), ({"humidity": 86}, "86.0")],
+    ids=["fractional", "integer"],
+)
+async def test_wt_env_humidity_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    env: dict,
+    expected_state: str,
+) -> None:
+    """The weather humidity sensor updates when the S30 reports a new humidity."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{S40_UNIQUE_ID}wt_env_humidity")
+    assert entity_id is not None
 
-    sensor_dict = lennox_wt_env_sensors[6]
-    sensor = WTEnvSensor(hass, manager, system, sensor_dict)
-    await sensor.async_added_to_hass()
+    await send_lennox_message({"weather": {"status": {"env": env}}})
 
-    with caplog.at_level(logging.DEBUG):
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"value": "65.4"}
-            system.attr_updater(update, "value", "wt_env_humidity")
-            system.executeOnUpdateCallbacks()
-            assert update_callback.call_count == 1
-            assert sensor.native_value == 65.0
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "sensor_value_update" in caplog.messages[1]
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected_state
 
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"value": False}
-            system.attr_updater(update, "value", "wt_is_valid")
-            system.executeOnUpdateCallbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is False
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "sensor_value_update" in caplog.messages[1]
 
-    update = {"value": True}
-    system.attr_updater(update, "value", "wt_is_valid")
-    system.executeOnUpdateCallbacks()
-    conftest_base_entity_availability(manager, system, sensor)
+@pytest.mark.parametrize("lennox_messages", [lennox_messages_s40_with_weather()], ids=["s40_weather"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.parametrize(
+    "status",
+    [
+        {"env": {"humidity": "error"}},
+        {"isValid": False},
+    ],
+    ids=["error_value", "invalid_weather"],
+)
+async def test_wt_env_humidity_unavailable(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    status: dict,
+) -> None:
+    """The weather humidity sensor is unavailable when the value is an error or the weather is invalid."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{S40_UNIQUE_ID}wt_env_humidity")
+    assert entity_id is not None
+
+    await send_lennox_message({"weather": {"status": status}})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNAVAILABLE
+
+
+@pytest.mark.parametrize("lennox_messages", [lennox_messages_s40_with_weather()], ids=["s40_weather"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_wt_env_humidity_not_an_integer(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A humidity that is not a number has no state and logs a warning."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"{S40_UNIQUE_ID}wt_env_humidity")
+    assert entity_id is not None
+
+    with caplog.at_level(logging.WARNING):
+        await send_lennox_message({"weather": {"status": {"env": {"humidity": "not an integer"}}}})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNKNOWN
+    assert "not an integer" in caplog.text

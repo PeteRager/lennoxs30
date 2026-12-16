@@ -1,161 +1,120 @@
-"""Test BLE Sensors"""
+"""Test BLE Sensors."""
 
-# pylint: disable=line-too-long
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S40BleSensor, lennox_22v25_sensors
-from lennoxs30api.s30api_async import LENNOX_BLE_COMMSTATUS_AVAILABLE, LENNOX_BLE_STATUS_INPUT_AVAILABLE, lennox_system
+from custom_components.lennoxs30 import DOMAIN
+from lennoxs30api.s30api_async import LENNOX_BLE_COMMSTATUS_AVAILABLE, LENNOX_BLE_STATUS_INPUT_AVAILABLE
 import pytest
 
-from homeassistant.const import UnitOfTemperature
+from homeassistant.const import STATE_UNAVAILABLE, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from tests.conftest import conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
+
+BASEMENT_BLE_TEMPERATURE_UNIQUE_ID = "HD21212121_BLE_513_4050"
+BASEMENT_BLE_TEMPERATURE_STATUS_INPUT_ID = 4051
 
 
-@pytest.mark.asyncio
-async def test_ble_sensor(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
-    """Test the alert sensor"""
-    manager = manager_system_04_furn_ac_zoning_ble
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
-    system: lennox_system = manager.api.system_list[0]
-    ble_device = system.ble_devices[513]
-    sensor_dict = lennox_22v25_sensors[3]
-    input_sensor = ble_device.inputs[sensor_dict["input_id"]]
-    status_sensor = ble_device.inputs[sensor_dict["status_id"]]
-    sensor = S40BleSensor(hass, manager, system, ble_device, input_sensor, status_sensor, sensor_dict)
 
-    assert sensor.unique_id == (system.unique_id + "_BLE_513_4050").replace("-", "")
-    assert sensor.name == system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.available is True
-    assert sensor.update() is True
-    assert sensor.state_class == "measurement"
-    assert sensor.device_class == "temperature"
-    assert sensor.extra_state_attributes is None
-    assert sensor.native_value == 66.5
-    assert sensor.entity_category is None
-    assert sensor.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
+def _ble_input_message(input_id: int, value: str) -> dict:
+    """Build a message that updates a BLE device input on the basement BLE device."""
+    # The library only reads inputsStatus when commStatus is present in the same devStatus.
+    status = {"vid": input_id, "values": [{"value": value}]}
+    dev_status = {"commStatus": LENNOX_BLE_COMMSTATUS_AVAILABLE, "inputsStatus": [{"status": status}]}
+    return {"ble": {"devices": [{"device": {"wdn": 513, "devStatus": dev_status}}]}}
 
-    identifiers = sensor.device_info["identifiers"]
-    for ids in identifiers:
-        assert ids[0] == LENNOX_DOMAIN
-        assert ids[1] == system.unique_id + "_ble_513"
 
-    ble_device.commStatus = "unavailable"
-    assert sensor.available is False
-    ble_device.commStatus = LENNOX_BLE_COMMSTATUS_AVAILABLE
-    assert sensor.available is True
-    status_sensor.value = "1"
-    assert sensor.available is False
-    status_sensor.value = LENNOX_BLE_STATUS_INPUT_AVAILABLE
-    assert sensor.available is True
+def _ble_comm_status_message(comm_status: str) -> dict:
+    """Build a message that updates the comm status of the basement BLE device."""
+    return {"ble": {"devices": [{"device": {"wdn": 513, "devStatus": {"commStatus": comm_status}}}]}}
 
+
+@pytest.mark.parametrize("unit_system", [US_CUSTOMARY_SYSTEM])
+@pytest.mark.parametrize(
+    ("value", "expected_state"),
+    [("65.4", "65.4"), ("NOT_A_NUMBER", "unknown")],
+    ids=["numeric", "not_a_number"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_sensor_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    value: str,
+    expected_state: str,
+) -> None:
+    """The BLE temperature sensor updates when the BLE device reports a new input value."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, BASEMENT_BLE_TEMPERATURE_UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message(_ble_input_message(4050, value))
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected_state
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_sensor_invalid_value_logs_warning(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A BLE sensor value that is not a number is logged as a warning."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, BASEMENT_BLE_TEMPERATURE_UNIQUE_ID)
+    assert entity_id is not None
+
+    caplog.clear()
     with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        input_sensor.value = "NOT_A_NUMBER"
-        assert sensor.native_value is None
-        assert len(caplog.messages) == 1
-        assert sensor.name in caplog.messages[0]
-        assert "NOT_A_NUMBER" in caplog.messages[0]
-        assert "could not convert" in caplog.messages[0]
+        await send_lennox_message(_ble_input_message(4050, "NOT_A_NUMBER"))
+        hass.states.get(entity_id)
 
-        caplog.clear()
-        input_sensor.value = None
-        assert sensor.native_value is None
-        assert len(caplog.messages) == 1
-        assert sensor.name in caplog.messages[0]
+    warnings = [record.getMessage() for record in caplog.records if record.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert "NOT_A_NUMBER" in warnings[0]
 
 
-@pytest.mark.asyncio
-async def test_ble_subscription(hass, manager_system_04_furn_ac_zoning_ble: Manager, caplog):
-    """Test the alert sensor subscription"""
-    manager = manager_system_04_furn_ac_zoning_ble
-    system: lennox_system = manager.api.system_list[0]
-    ble_device = system.ble_devices[513]
-    sensor_dict = lennox_22v25_sensors[5]
-    input_sensor = ble_device.inputs[sensor_dict["input_id"]]
-    status_sensor = ble_device.inputs[sensor_dict["status_id"]]
-    sensor = S40BleSensor(hass, manager, system, ble_device, input_sensor, status_sensor, sensor_dict)
-    await sensor.async_added_to_hass()
+@pytest.mark.parametrize(
+    ("unavailable_message", "available_message"),
+    [
+        (_ble_comm_status_message("unavailable"), _ble_comm_status_message(LENNOX_BLE_COMMSTATUS_AVAILABLE)),
+        (
+            _ble_input_message(BASEMENT_BLE_TEMPERATURE_STATUS_INPUT_ID, "1"),
+            _ble_input_message(BASEMENT_BLE_TEMPERATURE_STATUS_INPUT_ID, LENNOX_BLE_STATUS_INPUT_AVAILABLE),
+        ),
+    ],
+    ids=["comm_status", "status_input"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_sensor_availability(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    unavailable_message: dict,
+    available_message: dict,
+) -> None:
+    """The BLE sensor is unavailable while its device or status input is not available."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, BASEMENT_BLE_TEMPERATURE_UNIQUE_ID)
+    assert entity_id is not None
+    initial_state = hass.states.get(entity_id)
+    assert initial_state is not None
 
-    with caplog.at_level(logging.DEBUG):
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"value": "65.4"}
-            input_sensor.attr_updater(update, "value")
-            input_sensor.execute_on_update_callbacks()
-            assert update_callback.call_count == 1
-            assert sensor.native_value == 65.4
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "sensor_value_update" in caplog.messages[1]
+    await send_lennox_message(unavailable_message)
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNAVAILABLE
 
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"value": "1"}
-            status_sensor.attr_updater(update, "value")
-            status_sensor.execute_on_update_callbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is False
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "status_value_update" in caplog.messages[1]
-
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"value": LENNOX_BLE_STATUS_INPUT_AVAILABLE}
-            status_sensor.attr_updater(update, "value")
-            status_sensor.execute_on_update_callbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is True
-
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"commStatus": "bad"}
-            ble_device.attr_updater(update, "commStatus")
-            ble_device.execute_on_update_callbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is False
-            assert len(caplog.messages) == 2
-            assert sensor.name in caplog.messages[1]
-            assert "commstatus_update" in caplog.messages[1]
-
-        with patch.object(sensor, "schedule_update_ha_state") as update_callback:
-            caplog.clear()
-            update = {"commStatus": LENNOX_BLE_COMMSTATUS_AVAILABLE}
-            ble_device.attr_updater(update, "commStatus")
-            ble_device.execute_on_update_callbacks()
-            assert update_callback.call_count == 1
-            assert sensor.available is True
-
-    conftest_base_entity_availability(manager, system, sensor)
-
-
-@pytest.mark.asyncio
-async def test_ble_sensor_diag_category(hass, manager_system_04_furn_ac_zoning_ble: Manager):
-    """Test the alert sensor"""
-    manager = manager_system_04_furn_ac_zoning_ble
-
-    system: lennox_system = manager.api.system_list[0]
-    ble_device = system.ble_devices[513]
-    sensor_dict = lennox_22v25_sensors[0]
-    input_sensor = ble_device.inputs[sensor_dict["input_id"]]
-    status_sensor = None
-    sensor = S40BleSensor(hass, manager, system, ble_device, input_sensor, status_sensor, sensor_dict)
-
-    assert sensor.unique_id == (system.unique_id + "_BLE_513_4000").replace("-", "")
-    assert sensor.name == system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
-    assert sensor.available is True
-    assert sensor.should_poll is False
-    assert sensor.available is True
-    assert sensor.update() is True
-    assert sensor.state_class == "measurement"
-    assert sensor.device_class == "signal_strength"
-    assert sensor.extra_state_attributes is None
-    assert sensor.native_value == -66
-    assert sensor.entity_category == "diagnostic"
-    assert sensor.native_unit_of_measurement == "dBm"
+    await send_lennox_message(available_message)
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == initial_state.state

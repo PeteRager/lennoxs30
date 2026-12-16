@@ -1,89 +1,64 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests for the zone humidity sensor."""
 
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S30HumiditySensor
-from lennoxs30api.s30api_async import LENNOX_BAD_STATUS, lennox_system, lennox_zone
+from custom_components.lennoxs30 import DOMAIN
+from lennoxs30api.s30api_async import LENNOX_BAD_STATUS
 import pytest
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import STATE_UNAVAILABLE, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conftest_base_entity_availability
-
-
-@pytest.mark.asyncio
-async def test_humidity_sensor(hass, manager: Manager, caplog):
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
-    s = S30HumiditySensor(hass, manager, system, zone)
-
-    assert s.unique_id == (system.unique_id + "_" + str(zone.id) + "_H").replace("-", "")
-    assert s.name == system.name + "_" + zone.name + "_humidity"
-    assert s.available is True
-    assert s.should_poll is False
-    assert s.available is True
-    assert s.update() is True
-    assert s.extra_state_attributes is None
-
-    assert s.state == zone.humidity
-    assert s.unit_of_measurement == PERCENTAGE
-
-    assert s.device_class == SensorDeviceClass.HUMIDITY
-    assert s.state_class == SensorStateClass.MEASUREMENT
-
-    identifiers = s.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == zone.unique_id
-
-    for badstatus in LENNOX_BAD_STATUS:
-        caplog.clear()
-        with caplog.at_level(logging.WARNING):
-            zone.humidityStatus = badstatus
-            assert s.native_value is None
-            assert len(caplog.records) == 1
-            assert s.available is False
-            assert len(caplog.records) == 2
-            msg = caplog.messages[0]
-            assert s._myname in msg
-            assert badstatus in msg
-            msg = caplog.messages[1]
-            assert badstatus in msg
-            assert s._myname in msg
+from tests.conftest import LennoxMessageSender
 
 
-@pytest.mark.asyncio
-async def test_humidity_sensor_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.getZone(0)
-    s = S30HumiditySensor(hass, manager, system, zone)
-    await s.async_added_to_hass()
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
-    with patch.object(s, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update_set = {"humidity": zone.humidity + 1}
-        zone.attr_updater(update_set, "humidity")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert s.state == zone.humidity
 
-    conftest_base_entity_availability(manager, system, s)
+@pytest.mark.parametrize("humidity", [0, 45, 100])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_humidity_sensor_subscription(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    humidity: int,
+) -> None:
+    """The zone humidity sensor updates when the S30 reports a new humidity."""
+    zone_id: int = 0
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_H")
+    assert entity_id is not None
 
-    with patch.object(s, "schedule_update_ha_state") as update_callback:
-        manager.is_metric = False
-        update_set = {"humidityStatus": "error"}
-        zone.attr_updater(update_set, "humidityStatus")
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert s.state is None
-        assert s.available is False
+    await send_lennox_message({"zones": [{"id": zone_id, "status": {"humidity": humidity}}]})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == str(humidity)
+
+
+@pytest.mark.parametrize("badstatus", LENNOX_BAD_STATUS)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_humidity_sensor_bad_status(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    badstatus: str,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The zone humidity sensor is unavailable when the S30 reports a bad humidity status."""
+    zone_id: int = 0
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_H")
+    assert entity_id is not None
+
+    caplog.clear()
+    with caplog.at_level(logging.WARNING):
+        await send_lennox_message({"zones": [{"id": zone_id, "status": {"humidityStatus": badstatus}}]})
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == STATE_UNAVAILABLE
+        assert badstatus in caplog.text

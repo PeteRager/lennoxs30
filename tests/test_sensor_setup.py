@@ -10,7 +10,7 @@ from custom_components.lennoxs30.const import (
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_SENSORS,
 )
-from lennoxs30api.s30api_async import LENNOX_PRODUCT_TYPE_S40, LENNOX_STATUS_GOOD, LENNOX_STATUS_NOT_EXIST
+from lennoxs30api.s30api_async import LENNOX_STATUS_GOOD, LENNOX_STATUS_NOT_EXIST
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
@@ -20,7 +20,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
+from tests.conftest import (
+    LOCAL_SYSTEM_ID,
+    LOCAL_SYSTEM_MESSAGE_FILES,
+    create_lennox_config_entry,
+    lennox_messages_s40_with_weather,
+    loadfile,
+)
 
 
 @pytest.fixture(name="platform_sensor", autouse=True)
@@ -229,19 +235,11 @@ async def test_ble_sensor_unknown_model(
     assert "HD21212121_BLE_512_4000" in unique_ids
 
 
-def _messages_s40_with_weather() -> list[dict]:
-    """Return the default system messages as an S40 that reports weather."""
-    return [
-        *_messages_with({"system": {"config": {"options": {"productType": LENNOX_PRODUCT_TYPE_S40}}}}),
-        loadfile("weather.json", LOCAL_SYSTEM_ID),
-    ]
-
-
 S40_UNIQUE_ID = "KL20H56000"
 
 
 @pytest.mark.parametrize("unit_system", [US_CUSTOMARY_SYSTEM], ids=["us_customary"])
-@pytest.mark.parametrize("lennox_messages", [_messages_s40_with_weather()], ids=["s40_weather"])
+@pytest.mark.parametrize("lennox_messages", [lennox_messages_s40_with_weather()], ids=["s40_weather"])
 @pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_weather_sensors_us_customary_units(entity_registry: er.EntityRegistry) -> None:
     """With US customary units the weather sensors use the imperial inputs instead of the metric ones."""
@@ -282,7 +280,7 @@ async def test_zone_humidity_operation_sensor_registered(entity_registry: er.Ent
 
 @pytest.mark.parametrize(
     "lennox_messages",
-    [[loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES], _messages_s40_with_weather()],
+    [[loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES], lennox_messages_s40_with_weather()],
     ids=["s30", "s40_weather"],
 )
 @pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
