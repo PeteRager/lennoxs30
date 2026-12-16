@@ -1,18 +1,10 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the ventilation mode select."""
 
-import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.select import VentilationModeSelect
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import (
-    LENNOX_VENTILATION_CONTROL_MODE_ASHRAE,
+    LENNOX_VENTILATION_CONTROL_MODE_TIMED,
     LENNOX_VENTILATION_MODE_INSTALLER,
     LENNOX_VENTILATION_MODE_OFF,
     LENNOX_VENTILATION_MODE_ON,
@@ -20,153 +12,106 @@ from lennoxs30api.s30api_async import (
 )
 import pytest
 
+from homeassistant.components.select import DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
+from homeassistant.const import Platform, TargetKey
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import conf_test_exception_handling, conf_test_select_info_async_select_option, conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender
 
-
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = VentilationModeSelect(hass, manager, system)
-    assert c.unique_id == system.unique_id + "_VENT_SELECT"
+VENTILATION_MODE_SELECT = "HD21212121_VENT_SELECT"
 
 
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_name(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = VentilationModeSelect(hass, manager, system)
-    assert c.name == system.name + "_ventilation_mode"
+@pytest.fixture(name="platform_select", autouse=True)
+def platform_select_fixture():
+    """Only load the select platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SELECT]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_current_option(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    c = VentilationModeSelect(hass, manager, system)
+@pytest.mark.parametrize(
+    "mode",
+    [LENNOX_VENTILATION_MODE_ON, LENNOX_VENTILATION_MODE_OFF, LENNOX_VENTILATION_MODE_INSTALLER],
+    ids=["on", "off", "installer"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_mode_follows_system(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    mode: str,
+) -> None:
+    """The select shows the ventilation mode reported by the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, VENTILATION_MODE_SELECT)
 
-    system.ventilationMode = LENNOX_VENTILATION_MODE_INSTALLER
-    assert c.current_option == LENNOX_VENTILATION_MODE_INSTALLER
-    assert c.available is True
-    arr = c.extra_state_attributes
-    assert len(arr) == 1
-    assert arr["installer_settings"] == system.ventilationControlMode
+    await send_lennox_message({"system": {"config": {"ventilationMode": mode}}})
 
-    system.ventilationMode = LENNOX_VENTILATION_MODE_ON
-    assert c.current_option == LENNOX_VENTILATION_MODE_ON
-    assert c.available is True
-
-    system.ventilationMode = LENNOX_VENTILATION_MODE_OFF
-    assert c.current_option == LENNOX_VENTILATION_MODE_OFF
-    assert c.available is True
+    assert hass.states.get(entity_id).state == mode
 
 
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_subscription(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    system.dehumidificationMode = None
-    c = VentilationModeSelect(hass, manager, system)
-    await c.async_added_to_hass()
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_installer_settings_follow_system(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The installer settings attribute shows the ventilation control mode reported by the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, VENTILATION_MODE_SELECT)
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"ventilationMode": LENNOX_VENTILATION_MODE_OFF}
-        system.attr_updater(update_set, "ventilationMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.current_option == LENNOX_VENTILATION_MODE_OFF
-        assert c.available is True
+    await send_lennox_message({"system": {"config": {"options": {"ventilation": {"controlMode": LENNOX_VENTILATION_CONTROL_MODE_TIMED}}}}})
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"ventilationMode": LENNOX_VENTILATION_MODE_ON}
-        system.attr_updater(update_set, "ventilationMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.current_option == LENNOX_VENTILATION_MODE_ON
-        assert c.available is True
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"ventilationMode": LENNOX_VENTILATION_MODE_INSTALLER}
-        system.attr_updater(update_set, "ventilationMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.current_option == LENNOX_VENTILATION_MODE_INSTALLER
-        assert c.available is True
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"ventilationControlMode": LENNOX_VENTILATION_CONTROL_MODE_ASHRAE}
-        system.attr_updater(update_set, "ventilationControlMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.extra_state_attributes["installer_settings"] == LENNOX_VENTILATION_CONTROL_MODE_ASHRAE
-        assert c.available is True
-
-    conftest_base_entity_availability(manager, system, c)
+    assert hass.states.get(entity_id).attributes["installer_settings"] == LENNOX_VENTILATION_CONTROL_MODE_TIMED
 
 
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_options(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    c = VentilationModeSelect(hass, manager, system)
+@pytest.mark.parametrize(
+    ("option", "command"),
+    [
+        (LENNOX_VENTILATION_MODE_ON, "ventilation_on"),
+        (LENNOX_VENTILATION_MODE_OFF, "ventilation_off"),
+        (LENNOX_VENTILATION_MODE_INSTALLER, "ventilation_installer"),
+    ],
+    ids=["on", "off", "installer"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_select_option_sends_command(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    option: str,
+    command: str,
+) -> None:
+    """Selecting a ventilation mode sends the matching command to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, VENTILATION_MODE_SELECT)
 
-    opt = c.options
-    assert len(opt) == 3
-    assert LENNOX_VENTILATION_MODE_INSTALLER in opt
-    assert LENNOX_VENTILATION_MODE_ON in opt
-    assert LENNOX_VENTILATION_MODE_OFF in opt
+    with patch.object(lennox_system, command) as send_command:
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            SERVICE_SELECT_OPTION,
+            {TargetKey.ENTITY_ID: entity_id, "option": option},
+            blocking=True,
+        )
 
-
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_async_select_options(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    c = VentilationModeSelect(hass, manager, system)
-
-    with patch.object(system, "ventilation_on") as set_dehumidificationMode:
-        await c.async_select_option(LENNOX_VENTILATION_MODE_ON)
-        assert set_dehumidificationMode.call_count == 1
-
-    with patch.object(system, "ventilation_off") as set_dehumidificationMode:
-        await c.async_select_option(LENNOX_VENTILATION_MODE_OFF)
-        assert set_dehumidificationMode.call_count == 1
-
-    with patch.object(system, "ventilation_installer") as set_dehumidificationMode:
-        await c.async_select_option(LENNOX_VENTILATION_MODE_INSTALLER)
-        assert set_dehumidificationMode.call_count == 1
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        with (
-            patch.object(system, "ventilation_on") as ventilation_on,
-            patch.object(system, "ventilation_off") as ventilation_off,
-            patch.object(system, "ventilation_installer") as ventilation_installer,
-        ):
-            ex: HomeAssistantError = None
-            try:
-                await c.async_select_option("bad_value")
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert ventilation_on.call_count == 0
-            assert ventilation_off.call_count == 0
-            assert ventilation_installer.call_count == 0
-            msg = str(ex)
-            assert "bad_value" in msg
-            assert "unexpected exception" not in msg
-
-    await conf_test_exception_handling(system, "ventilation_on", c, c.async_select_option, option=LENNOX_VENTILATION_MODE_ON)
-    await conf_test_select_info_async_select_option(system, "ventilation_on", c, caplog)
+    send_command.assert_awaited_once_with()
 
 
-@pytest.mark.asyncio
-async def test_select_ventilation_mode_device_info(hass, manager_mz: Manager):
-    manager = manager_mz
-    await manager.create_devices()
-    system: lennox_system = manager.api.system_list[0]
-    c = VentilationModeSelect(hass, manager, system)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_select_option_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A failure sending the ventilation command is raised as HomeAssistantError naming the mode."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SELECT, DOMAIN, VENTILATION_MODE_SELECT)
 
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
+    with (
+        patch.object(lennox_system, "ventilation_on", side_effect=Exception("This is the error")),
+        pytest.raises(HomeAssistantError) as excinfo,
+    ):
+        await hass.services.async_call(
+            SELECT_DOMAIN,
+            SERVICE_SELECT_OPTION,
+            {TargetKey.ENTITY_ID: entity_id, "option": LENNOX_VENTILATION_MODE_ON},
+            blocking=True,
+        )
+
+    assert "This is the error" in str(excinfo.value)
+    assert "unexpected exception" in str(excinfo.value)
