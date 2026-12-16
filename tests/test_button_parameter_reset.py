@@ -1,13 +1,11 @@
 """Tests the equipment parameter reset button."""
 
-from datetime import timedelta
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 from lennoxs30api.s30api_async import lennox_system
 from lennoxs30api.s30exception import S30Exception
 import pytest
-from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
@@ -16,6 +14,8 @@ from homeassistant.const import Platform, TargetKey
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import fire_parameter_safety_rearm
 
 PARAMETER_RESET_UNIQUE_ID = "HD21212121_BUT_PR_3"
 PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
@@ -27,13 +27,6 @@ def platform_button_fixture():
     """Only load the button and switch platforms, the switch is needed to turn parameter safety off."""
     with patch("custom_components.lennoxs30.PLATFORMS", [Platform.BUTTON, Platform.SWITCH]):
         yield
-
-
-async def _fire_parameter_safety_rearm(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
-    """Advance past the re-arm delay so the safety switch timer started by turning it off does not linger."""
-    freezer.tick(timedelta(seconds=61))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
@@ -51,7 +44,7 @@ async def test_parameter_reset_press_sends_reset(
         await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
         reset.assert_awaited_once_with(ZONING_CONTROLLER_EQUIPMENT_ID)
 
-    await _fire_parameter_safety_rearm(hass, freezer)
+    await fire_parameter_safety_rearm(hass, freezer)
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
@@ -97,4 +90,4 @@ async def test_parameter_reset_command_error(
 
     assert expected_message in str(excinfo.value)
     assert "parameter_reset" in str(excinfo.value)
-    await _fire_parameter_safety_rearm(hass, freezer)
+    await fire_parameter_safety_rearm(hass, freezer)
