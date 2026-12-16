@@ -1,77 +1,111 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests for the allergen defender switch."""
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.switch import S30AllergenDefenderSwitch
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from tests.conftest import (
-    conf_test_exception_handling,
-    conf_test_switch_info_async_turn_off,
-    conf_test_switch_info_async_turn_on,
-    conftest_base_entity_availability,
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
+from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import LennoxMessageSender
+
+ALLERGEN_DEFENDER_UNIQUE_ID = "HD21212121_ADST"
+
+
+@pytest.fixture(name="platform_switch", autouse=True)
+def platform_switch_fixture():
+    """Only load the switch platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SWITCH]):
+        yield
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(True, STATE_ON), (False, STATE_OFF)],
+    ids=["on", "off"],
 )
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_allergen_defender_state_follows_system(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    value: bool,
+    expected: str,
+) -> None:
+    """The switch reflects the allergen defender setting the S30 reports."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, ALLERGEN_DEFENDER_UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message({"system": {"config": {"allergenDefender": value}}})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected
 
 
-@pytest.mark.asyncio
-async def test_allergen_defender_switch(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30AllergenDefenderSwitch(hass, manager, system)
+@pytest.mark.parametrize(
+    ("service", "method"),
+    [(SwitchService.TURN_ON, "allergenDefender_on"), (SwitchService.TURN_OFF, "allergenDefender_off")],
+    ids=["turn_on", "turn_off"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_allergen_defender_turn_on_off(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    service: SwitchService,
+    method: str,
+) -> None:
+    """Turning the switch on or off sends the matching allergen defender command to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, ALLERGEN_DEFENDER_UNIQUE_ID)
 
-    assert c.unique_id == (system.unique_id + "_ADST").replace("-", "")
-    assert c.name == system.name + "_allergen_defender"
-
-    assert c.extra_state_attributes is None
-
-    assert c.update() is True
-    assert c.should_poll is False
-    assert c.available is True
-
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
-
-    system.allergenDefender = True
-    assert c.is_on is True
-
-    system.allergenDefender = False
-    assert c.is_on is False
-
-    with patch.object(system, "allergenDefender_on") as allergenDefender_on:
-        await c.async_turn_on()
-        assert allergenDefender_on.call_count == 1
-
-    await conf_test_exception_handling(system, "allergenDefender_on", c, c.async_turn_on)
-
-    with patch.object(system, "allergenDefender_off") as allergenDefender_off:
-        await c.async_turn_off()
-        assert allergenDefender_off.call_count == 1
-
-    await conf_test_exception_handling(system, "allergenDefender_off", c, c.async_turn_off)
-    await conf_test_switch_info_async_turn_off(system, "allergenDefender_off", c, caplog)
-    await conf_test_switch_info_async_turn_on(system, "allergenDefender_on", c, caplog)
+    with patch.object(lennox_system, method) as command:
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            service,
+            {TargetKey.ENTITY_ID: entity_id},
+            blocking=True,
+        )
+        command.assert_awaited_once()
 
 
-@pytest.mark.asyncio
-async def test_allergen_defender_switch_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30AllergenDefenderSwitch(hass, manager, system)
-    await c.async_added_to_hass()
+@pytest.mark.parametrize(
+    ("service", "method"),
+    [(SwitchService.TURN_ON, "allergenDefender_on"), (SwitchService.TURN_OFF, "allergenDefender_off")],
+    ids=["turn_on", "turn_off"],
+)
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_allergen_defender_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    service: SwitchService,
+    method: str,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending the allergen defender command are raised as HomeAssistantError naming the switch."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, ALLERGEN_DEFENDER_UNIQUE_ID)
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"allergenDefender": not system.allergenDefender}
-        system.attr_updater(update_set, "allergenDefender")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        assert c.is_on == system.allergenDefender
+    with patch.object(lennox_system, method, side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            service,
+            {TargetKey.ENTITY_ID: entity_id},
+            blocking=True,
+        )
 
-    conftest_base_entity_availability(manager, system, c)
+    assert expected_message in str(excinfo.value)
+    assert "_allergen_defender" in str(excinfo.value)
