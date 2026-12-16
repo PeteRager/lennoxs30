@@ -1,217 +1,181 @@
-from unittest.mock import Mock, patch
+"""Tests the setup of numbers."""
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import MANAGER
-from custom_components.lennoxs30.number import (
-    CirculateTime,
-    DehumidificationOverCooling,
-    DehumidifySetpointNumber,
-    DiagnosticLevelNumber,
-    EquipmentParameterNumber,
-    HumidifySetpointNumber,
-    TimedVentilationNumber,
-    async_setup_entry,
+from unittest.mock import patch
+
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import (
+    CONF_CREATE_DIAGNOSTICS_SENSORS,
+    CONF_CREATE_INVERTER_POWER,
+    CONF_CREATE_PARAMETERS,
+    UNIQUE_ID_SUFFIX_DEHUM_SETPOINT,
+    UNIQUE_ID_SUFFIX_HUM_SETPOINT,
 )
-from lennoxs30api.s30api_async import LENNOX_VENTILATION_DAMPER, lennox_system
+from lennoxs30api.s30api_async import LENNOX_NONE_STR, LENNOX_VENTILATION_DAMPER
 import pytest
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
+
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, loadfile
+
+CIRCULATE_TIME_NUMBER = "HD21212121_CIRC_TIME"
+DIAGNOSTIC_LEVEL_NUMBER = "HD21212121_DL"
+TIMED_VENTILATION_NUMBER = "HD21212121_TIMED_VENT"
+EQUIPMENT_PARAMETER_NUMBER = "HD21212121_EPN_0_72"
+DEHUMIDIFICATION_OVERCOOL_NUMBER = "HD21212121_DOC"
+ZONE_IDS = [zone["id"] for zone in loadfile("system_04_furn_ac_zoning_zones.json", LOCAL_SYSTEM_ID)["Data"]["zones"]]
 
 
-@pytest.mark.asyncio
-async def test_async_number_setup_entry(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    entry = manager.config_entry
-    hass.data["lennoxs30"] = {}
-    hass.data["lennoxs30"][entry.unique_id] = {MANAGER: manager}
+@pytest.fixture(name="platform_number", autouse=True)
+def platform_number_fixture():
+    """Only load the number platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.NUMBER]):
+        yield
 
-    # Only circulate time should be created
-    system.api.isLANConnection = False
-    system.dehumidifierType = None
-    system.enhancedDehumidificationOvercoolingF_enable = False
-    manager.create_diagnostic_sensors = False
-    manager.create_inverter_power = False
-    async_add_entities = Mock()
-    for zone in system.zone_list:
-        zone.humidificationOption = False
-        zone.dehumidificationOption = False
 
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 1
-    assert isinstance(sensor_list[0], CirculateTime)
+def _messages_with(*data: dict) -> list[dict]:
+    """Return the default system messages followed by messages carrying the given data."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    messages.extend({"SenderID": LOCAL_SYSTEM_ID, "MessageType": "PropertyChange", "Data": d} for d in data)
+    return messages
 
-    # Only circulate time should be created
-    system.api.isLANConnection = False
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = False
-    manager.create_diagnostic_sensors = False
-    manager.create_inverter_power = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 1
-    assert isinstance(sensor_list[0], CirculateTime)
 
-    # Only circulate time should be created
-    system.api.isLANConnection = False
-    system.dehumidifierType = None
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    manager.create_diagnostic_sensors = False
-    manager.create_inverter_power = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 1
-    assert isinstance(sensor_list[0], CirculateTime)
+def _zone_options(humidification: bool, dehumidification: bool) -> dict:
+    """Return zone config data setting the humidification options on every zone."""
+    return {
+        "zones": [
+            {"id": zone_id, "config": {"humidificationOption": humidification, "dehumidificationOption": dehumidification}}
+            for zone_id in ZONE_IDS
+        ]
+    }
 
-    # Circulate time and a zone humidity control should be created
-    system.zone_list[0].humidificationOption = True
-    system.zone_list[0].dehumidificationOption = False
 
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 2
-    assert isinstance(sensor_list[0], CirculateTime)
-    assert isinstance(sensor_list[1], HumidifySetpointNumber)
+def _overcool_options(dehumidifier_type: str, enable: bool) -> dict:
+    """Return system options data setting the dehumidifier type and enhanced dehumidification overcooling."""
+    return {
+        "system": {
+            "config": {
+                "options": {
+                    "dehumidifierType": dehumidifier_type,
+                    "enhancedDehumidificationOvercoolingF": {"range": {"enable": enable}},
+                }
+            }
+        }
+    }
 
-    # Circulate time and a zone humidity control should be created
-    system.zone_list[0].humidificationOption = False
-    system.zone_list[0].dehumidificationOption = True
 
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 2
-    assert isinstance(sensor_list[0], CirculateTime)
-    assert isinstance(sensor_list[1], DehumidifySetpointNumber)
+def _number_unique_ids(entity_registry: er.EntityRegistry, entry_id: str) -> list[str]:
+    """Return the unique ids of the number entities registered for the config entry."""
+    return [entry.unique_id for entry in er.async_entries_for_config_entry(entity_registry, entry_id) if entry.domain == Platform.NUMBER]
 
-    # DehumidificationOverCooling and circulate time should be created
-    system.zone_list[0].humidificationOption = False
-    system.zone_list[0].dehumidificationOption = False
-    system.api.isLANConnection = False
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    manager.create_diagnostic_sensors = True
-    manager.create_inverter_power = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 2
-    assert isinstance(sensor_list[0], DehumidificationOverCooling)
-    assert isinstance(sensor_list[1], CirculateTime)
 
-    # DehumidificationOverCooling and circulate time should be created
-    system.api.isLANConnection = False
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    manager.create_diagnostic_sensors = False
-    manager.create_inverter_power = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 2
-    assert isinstance(sensor_list[0], DehumidificationOverCooling)
-    assert isinstance(sensor_list[1], CirculateTime)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_circulate_time_registered(entity_registry: er.EntityRegistry) -> None:
+    """The circulate time number is always registered."""
+    assert entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, CIRCULATE_TIME_NUMBER) is not None
 
-    # DiagnosticLevelNumber, DehumidificationOverCooling and circulate time should be created
-    system.api.isLANConnection = True
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    manager.create_diagnostic_sensors = True
-    manager.create_inverter_power = False
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 3
-    assert isinstance(sensor_list[0], DiagnosticLevelNumber)
-    assert isinstance(sensor_list[1], DehumidificationOverCooling)
-    assert isinstance(sensor_list[2], CirculateTime)
 
-    # DiagnosticLevelNumber, DehumidificationOverCooling and circulate time should be created
-    system.api.isLANConnection = True
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    manager.create_diagnostic_sensors = False
-    manager.create_inverter_power = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 3
-    assert isinstance(sensor_list[0], DiagnosticLevelNumber)
-    assert isinstance(sensor_list[1], DehumidificationOverCooling)
-    assert isinstance(sensor_list[2], CirculateTime)
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "expected"),
+    [
+        (
+            create_lennox_config_entry(**{CONF_CREATE_DIAGNOSTICS_SENSORS: False, CONF_CREATE_INVERTER_POWER: False}),
+            False,
+        ),
+        (
+            create_lennox_config_entry(**{CONF_CREATE_DIAGNOSTICS_SENSORS: True, CONF_CREATE_INVERTER_POWER: False}),
+            True,
+        ),
+        (
+            create_lennox_config_entry(**{CONF_CREATE_DIAGNOSTICS_SENSORS: False, CONF_CREATE_INVERTER_POWER: True}),
+            True,
+        ),
+    ],
+    ids=["diagnostics_off", "diagnostics_on", "inverter_power_on"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diagnostic_level_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The diagnostic level number is only registered when diagnostics or inverter power are enabled on a local connection."""
+    assert (entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, DIAGNOSTIC_LEVEL_NUMBER) is not None) is expected
 
-    # DiagnosticLevelNumber, DehumidificationOverCooling and circulate time should be created
-    system.api.isLANConnection = True
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    manager.create_diagnostic_sensors = True
-    manager.create_inverter_power = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 3
-    assert isinstance(sensor_list[0], DiagnosticLevelNumber)
-    assert isinstance(sensor_list[1], DehumidificationOverCooling)
-    assert isinstance(sensor_list[2], CirculateTime)
 
-    # DiagnosticLevelNumber, DehumidificationOverCooling and circulate time should be created
-    system.api.isLANConnection = True
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = True
-    system.ventilationUnitType = LENNOX_VENTILATION_DAMPER
-    manager.create_diagnostic_sensors = True
-    manager.create_inverter_power = True
-    async_add_entities = Mock()
-    await async_setup_entry(hass, entry, async_add_entities)
-    assert async_add_entities.called == 1
-    sensor_list = async_add_entities.call_args[0][0]
-    assert len(sensor_list) == 4
-    assert isinstance(sensor_list[0], DiagnosticLevelNumber)
-    assert isinstance(sensor_list[1], DehumidificationOverCooling)
-    assert isinstance(sensor_list[2], CirculateTime)
-    assert isinstance(sensor_list[3], TimedVentilationNumber)
+@pytest.mark.parametrize(
+    ("lennox_config_entry", "expected"),
+    [
+        (create_lennox_config_entry(**{CONF_CREATE_PARAMETERS: False}), False),
+        (create_lennox_config_entry(**{CONF_CREATE_PARAMETERS: True}), True),
+    ],
+    ids=["parameters_off", "parameters_on"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_numbers_registered(hass: HomeAssistant, entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """Equipment parameter numbers and the set_zonetest_parameter service are only registered when parameters are enabled."""
+    assert (entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, EQUIPMENT_PARAMETER_NUMBER) is not None) is expected
+    assert hass.services.has_service(DOMAIN, "set_zonetest_parameter") is expected
 
-    # Only circulate time and equipment parameters should be created
-    system.api.isLANConnection = False
-    system.dehumidifierType = "Dehumidifier"
-    system.enhancedDehumidificationOvercoolingF_enable = False
-    system.ventilationUnitType = None
-    manager.create_diagnostic_sensors = False
-    manager.create_inverter_power = False
-    manager.create_equipment_parameters = True
-    async_add_entities = Mock()
-    mock_async_get_current_platform = Mock()
 
-    with patch(
-        "homeassistant.helpers.entity_platform.async_get_current_platform",
-        mock_async_get_current_platform,
-    ):
-        await async_setup_entry(hass, entry, async_add_entities)
-        assert async_add_entities.called == 1
-        sensor_list = async_add_entities.call_args[0][0]
-        assert len(sensor_list) == 41
-        assert isinstance(sensor_list[0], CirculateTime)
-        for i in range(1, 40):
-            assert isinstance(sensor_list[i], EquipmentParameterNumber)
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (_messages_with({"system": {"config": {"options": {"ventilation": {"unitType": LENNOX_VENTILATION_DAMPER}}}}}), True),
+        (_messages_with({"system": {"config": {"options": {"ventilation": {"unitType": LENNOX_NONE_STR}}}}}), False),
+    ],
+    ids=["ventilation_damper", "ventilation_none"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The timed ventilation number is only registered when the system has a ventilation unit."""
+    assert (entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_NUMBER) is not None) is expected
 
-        ep: EquipmentParameterNumber = sensor_list[1]
-        assert ep.equipment.equipment_id == 0
-        assert ep.parameter.pid == 72
 
-        assert mock_async_get_current_platform.call_count == 1
-        assert mock_async_get_current_platform.call_count == 1
-        service = mock_async_get_current_platform.mock_calls[1]
-        assert service[0] == "().async_register_entity_service"
-        service_spec = service[1]
-        assert service_spec[0] == "set_zonetest_parameter"
-        vol = service_spec[1]
-        assert service_spec[2] == "async_set_zonetest_parameter"
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected"),
+    [
+        (_messages_with(_overcool_options("air conditioner", True)), True),
+        (_messages_with(_overcool_options("air conditioner", False)), False),
+        (_messages_with(_overcool_options(LENNOX_NONE_STR, True)), False),
+    ],
+    ids=["overcool_enabled", "overcool_disabled", "no_dehumidifier"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_dehumidification_overcool_registered(entity_registry: er.EntityRegistry, expected: bool) -> None:
+    """The dehumidification overcool number is only registered when a dehumidifier is present and overcooling is enabled."""
+    assert (entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, DEHUMIDIFICATION_OVERCOOL_NUMBER) is not None) is expected
+
+
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected_humidify", "expected_dehumidify"),
+    [
+        (_messages_with(_zone_options(True, False)), True, False),
+        (_messages_with(_zone_options(False, True)), False, True),
+        (_messages_with(_zone_options(False, False)), False, False),
+    ],
+    ids=["humidify", "dehumidify", "neither"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_setpoint_numbers_registered(
+    entity_registry: er.EntityRegistry,
+    lennox_config_entry: MockConfigEntry,
+    expected_humidify: bool,
+    expected_dehumidify: bool,
+) -> None:
+    """Zone humidify and dehumidify setpoint numbers are registered for every zone with the matching option enabled."""
+    unique_ids = _number_unique_ids(entity_registry, lennox_config_entry.entry_id)
+    humidify = [unique_id for unique_id in unique_ids if unique_id.endswith(UNIQUE_ID_SUFFIX_HUM_SETPOINT)]
+    dehumidify = [unique_id for unique_id in unique_ids if unique_id.endswith(UNIQUE_ID_SUFFIX_DEHUM_SETPOINT)]
+    assert len(humidify) == (len(ZONE_IDS) if expected_humidify else 0)
+    assert len(dehumidify) == (len(ZONE_IDS) if expected_dehumidify else 0)
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+async def test_numbers_snapshot(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    snapshot: SnapshotAssertion,
+    lennox_config_entry: MockConfigEntry,
+) -> None:
+    """Test the number entities created for a local S30 with all optional entities enabled."""
+    await snapshot_platform(hass, entity_registry, snapshot, lennox_config_entry.entry_id)
