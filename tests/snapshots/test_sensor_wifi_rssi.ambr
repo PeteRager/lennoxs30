@@ -1,0 +1,17 @@
+# serializer version: 1
+# name: test_wifi_rssi_attributes[wifi_interface_status]
+  dict({
+    'bitRate': 72200000,
+    <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
+    'dns': '8.8.8.8',
+    'dns2': '4.4.4.4',
+    <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_wifi_rssi',
+    'ip': '10.0.0.10',
+    'macAddr': '60:a4:4c:6b:d2:4c',
+    'router': '10.0.0.1',
+    'ssid': 'wifi_home',
+    <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    'subnetMask': '255.255.0.0',
+    <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
+  })
+# ---
