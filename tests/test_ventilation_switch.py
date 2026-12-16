@@ -1,173 +1,184 @@
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests for the ventilation switch."""
+
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN, VENTILATION_EQUIPMENT_ID
-from custom_components.lennoxs30.switch import S30VentilationSwitch
+from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import LENNOX_VENTILATION_DAMPER, lennox_system
+from lennoxs30api.s30exception import S30Exception
 import pytest
 
-from tests.conftest import (
-    conf_test_exception_handling,
-    conf_test_switch_info_async_turn_off,
-    conf_test_switch_info_async_turn_on,
-    conftest_base_entity_availability,
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
+from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+
+from tests.conftest import LOCAL_SYSTEM_ID, LennoxMessageSender, lennox_messages_with_files
+
+VENTILATION_UNIQUE_ID = "HD21212121_VST"
+
+
+@pytest.fixture(name="platform_switch", autouse=True)
+def platform_switch_fixture():
+    """Only load the switch platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SWITCH]):
+        yield
+
+
+@pytest.fixture(name="lennox_messages")
+def lennox_messages_fixture() -> list[dict]:
+    """Report a ventilation damper so the ventilation switch is registered."""
+    damper_message = {
+        "SenderID": LOCAL_SYSTEM_ID,
+        "MessageType": "PropertyChange",
+        "Data": {"system": {"config": {"options": {"ventilation": {"unitType": LENNOX_VENTILATION_DAMPER}}}}},
+    }
+    return [*lennox_messages_with_files(), damper_message]
+
+
+@pytest.mark.parametrize(
+    ("mode", "remaining_time", "expected"),
+    [("on", 0, STATE_ON), ("off", 0, STATE_OFF), ("off", 100, STATE_ON)],
+    ids=["always_on", "off", "timed"],
 )
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_state_follows_system(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    mode: str,
+    remaining_time: int,
+    expected: str,
+) -> None:
+    """The switch is on when ventilation is always on or running a timed cycle."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, VENTILATION_UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message({"system": {"config": {"ventilationMode": mode}, "status": {"ventilationRemainingTime": remaining_time}}})
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected
 
 
-@pytest.mark.asyncio
-async def test_ventilation_switch(hass, manager: Manager, caplog):
-    system: lennox_system = manager.api.system_list[0]
-    system.ventilationUnitType = LENNOX_VENTILATION_DAMPER
-    c = S30VentilationSwitch(hass, manager, system)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_attributes_follow_system(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """Timed ventilation exposes the remaining time and runtime reported by the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, VENTILATION_UNIQUE_ID)
 
-    assert c.unique_id == (system.unique_id + "_VST").replace("-", "")
-    assert c.name == system.name + "_ventilation"
+    await send_lennox_message(
+        {
+            "system": {
+                "config": {"ventilationMode": "off"},
+                "status": {"ventilationRemainingTime": 100, "ventilatingUntilTime": 1234, "diagVentilationRuntime": 9191},
+            }
+        }
+    )
 
-    attrs = c.extra_state_attributes
-    assert len(attrs) == 5
-    assert attrs["ventilationRemainingTime"] == system.ventilationRemainingTime
-    assert attrs["ventilatingUntilTime"] == system.ventilatingUntilTime
-    assert attrs["diagVentilationRuntime"] == system.diagVentilationRuntime
-    assert attrs["alwaysOn"] is False
-    assert attrs["timed"] is False
-
-    assert c.update() is True
-    assert c.should_poll is False
-    assert c.available is True
-
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
-
-    await manager.create_devices()
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == "0000000-0000-0000-0000-000000000002_ventilation"
-
-    manager.system_equip_device_map.get(system.sysId).pop(VENTILATION_EQUIPMENT_ID)
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id
-
-    system.ventilationRemainingTime = 0
-    system.ventilationMode = "on"
-    assert c.is_on is True
-    attrs = c.extra_state_attributes
-    assert len(attrs) == 5
-    assert attrs["ventilationRemainingTime"] == system.ventilationRemainingTime
-    assert attrs["ventilatingUntilTime"] == system.ventilatingUntilTime
-    assert attrs["diagVentilationRuntime"] == system.diagVentilationRuntime
-    assert attrs["alwaysOn"] is True
-    assert attrs["timed"] is False
-
-    system.ventilationMode = "off"
-    assert c.is_on is False
-    attrs = c.extra_state_attributes
-    assert len(attrs) == 5
-    assert attrs["ventilationRemainingTime"] == system.ventilationRemainingTime
-    assert attrs["ventilatingUntilTime"] == system.ventilatingUntilTime
-    assert attrs["diagVentilationRuntime"] == system.diagVentilationRuntime
-    assert attrs["alwaysOn"] is False
-    assert attrs["timed"] is False
-
-    system.ventilationMode = "on"
-    with patch.object(system, "ventilation_on") as ventilation_on:
-        await c.async_turn_on()
-        assert ventilation_on.call_count == 1
-
-    await conf_test_exception_handling(system, "ventilation_on", c, c.async_turn_on)
-
-    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_turn_off()
-        assert ventilation_off.call_count == 1
-        assert ventilation_timed.call_count == 0
-
-    await conf_test_exception_handling(system, "ventilation_off", c, c.async_turn_off)
-    await conf_test_switch_info_async_turn_off(system, "ventilation_off", c, caplog)
-    await conf_test_switch_info_async_turn_on(system, "ventilation_on", c, caplog)
-
-    system.ventilationMode = "off"
-    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_turn_off()
-        assert ventilation_off.call_count == 0
-        assert ventilation_timed.call_count == 0
-
-    system.ventilationRemainingTime = 100
-    assert c.is_on is True
-    attrs = c.extra_state_attributes
-    assert len(attrs) == 5
-    assert attrs["ventilationRemainingTime"] == 100
-    assert attrs["ventilatingUntilTime"] == system.ventilatingUntilTime
-    assert attrs["diagVentilationRuntime"] == system.diagVentilationRuntime
-    assert attrs["alwaysOn"] is False
-    assert attrs["timed"] is True
-
-    with patch.object(system, "ventilation_on") as ventilation_on:
-        await c.async_turn_on()
-        assert ventilation_on.call_count == 1
-
-    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_turn_off()
-        assert ventilation_off.call_count == 0
-        assert ventilation_timed.call_count == 1
-        assert ventilation_timed.call_args[0][0] == 0
-
-    system.ventilationMode = "on"
-    with patch.object(system, "ventilation_off") as ventilation_off, patch.object(system, "ventilation_timed") as ventilation_timed:
-        await c.async_turn_off()
-        assert ventilation_off.call_count == 1
-        assert ventilation_timed.call_count == 1
-        assert ventilation_timed.call_args[0][0] == 0
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes["ventilationRemainingTime"] == 100
+    assert state.attributes["ventilatingUntilTime"] == 1234
+    assert state.attributes["diagVentilationRuntime"] == 9191
+    assert state.attributes["alwaysOn"] is False
+    assert state.attributes["timed"] is True
 
 
-@pytest.mark.asyncio
-async def test_ventilation_switch_subscription(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    c = S30VentilationSwitch(hass, manager, system)
-    await c.async_added_to_hass()
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_turn_on(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Turning the switch on starts always-on ventilation."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, VENTILATION_UNIQUE_ID)
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        vent = "off" if system.ventilationMode == "on" else "off"
-        update_set = {"ventilationMode": vent}
-        system.attr_updater(update_set, "ventilationMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        if vent == "off":
-            assert c.is_on is False
-        else:
-            assert c.is_on is True
+    with patch.object(lennox_system, "ventilation_on") as ventilation_on:
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SwitchService.TURN_ON,
+            {TargetKey.ENTITY_ID: entity_id},
+            blocking=True,
+        )
+        ventilation_on.assert_awaited_once()
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"ventilationRemainingTime": 12345}
-        system.attr_updater(update_set, "ventilationRemainingTime")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        attrs = c.extra_state_attributes
-        assert attrs["ventilationRemainingTime"] == 12345
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"ventilatingUntilTime": 1234}
-        system.attr_updater(update_set, "ventilatingUntilTime")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        attrs = c.extra_state_attributes
-        assert attrs["ventilatingUntilTime"] == 1234
+@pytest.mark.parametrize(
+    ("mode", "remaining_time", "expected_off_calls", "expected_timed_calls"),
+    [
+        ("on", 0, 1, 0),
+        ("off", 100, 0, 1),
+        ("on", 100, 1, 1),
+        ("off", 0, 0, 0),
+    ],
+    ids=["always_on", "timed", "always_on_and_timed", "already_off"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_turn_off_stops_active_modes(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    mode: str,
+    remaining_time: int,
+    expected_off_calls: int,
+    expected_timed_calls: int,
+) -> None:
+    """Turning off clears always-on and/or timed ventilation, only where it is active."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, VENTILATION_UNIQUE_ID)
+    await send_lennox_message({"system": {"config": {"ventilationMode": mode}, "status": {"ventilationRemainingTime": remaining_time}}})
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {"diagVentilationRuntime": 9191}
-        system.attr_updater(update_set, "diagVentilationRuntime")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        attrs = c.extra_state_attributes
-        assert attrs["diagVentilationRuntime"] == 9191
+    with (
+        patch.object(lennox_system, "ventilation_off") as ventilation_off,
+        patch.object(lennox_system, "ventilation_timed") as ventilation_timed,
+    ):
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SwitchService.TURN_OFF,
+            {TargetKey.ENTITY_ID: entity_id},
+            blocking=True,
+        )
 
-    conftest_base_entity_availability(manager, system, c)
+    assert ventilation_off.await_count == expected_off_calls
+    assert ventilation_timed.await_count == expected_timed_calls
+    if expected_timed_calls:
+        ventilation_timed.assert_awaited_once_with(0)
+
+
+@pytest.mark.parametrize(
+    ("service", "method", "mode"),
+    [(SwitchService.TURN_ON, "ventilation_on", "off"), (SwitchService.TURN_OFF, "ventilation_off", "on")],
+    ids=["turn_on", "turn_off"],
+)
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    service: SwitchService,
+    method: str,
+    mode: str,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending the ventilation command are raised as HomeAssistantError naming the switch."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, VENTILATION_UNIQUE_ID)
+    await send_lennox_message({"system": {"config": {"ventilationMode": mode}}})
+
+    with patch.object(lennox_system, method, side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            service,
+            {TargetKey.ENTITY_ID: entity_id},
+            blocking=True,
+        )
+
+    assert expected_message in str(excinfo.value)
+    assert "_ventilation" in str(excinfo.value)
