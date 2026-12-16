@@ -98,16 +98,21 @@ async def test_overcool_set_value_error(
         )
 
 
-@pytest.mark.parametrize("unit_system", [US_CUSTOMARY_SYSTEM], ids=["us_customary"])
+@pytest.mark.parametrize(
+    ("unit_system", "key"),
+    [(METRIC_SYSTEM, "enhancedDehumidificationOvercoolingC"), (US_CUSTOMARY_SYSTEM, "enhancedDehumidificationOvercoolingF")],
+    ids=["metric", "us_customary"],
+)
 @pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_overcool_updates_from_system(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
     send_lennox_message: LennoxMessageSender,
+    key: str,
 ) -> None:
     """An overcooling update from the S30 is reflected in the entity state."""
     entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, DEHUMIDIFICATION_OVERCOOL_UNIQUE_ID)
 
-    await send_lennox_message({"system": {"config": {"enhancedDehumidificationOvercoolingF": 1.5}}})
+    await send_lennox_message({"system": {"config": {key: 1.5}}})
 
     assert hass.states.get(entity_id).state == "1.5"
