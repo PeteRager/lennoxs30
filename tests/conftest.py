@@ -170,6 +170,17 @@ def lennox_config_entry_fixture() -> MockConfigEntry:
     return create_lennox_config_entry()
 
 
+def create_lennox_cloud_config_entry() -> MockConfigEntry:
+    """Create a config entry for a cloud account, the systems come from the lennox_login_response."""
+    return create_lennox_config_entry(
+        **{
+            CONF_CLOUD_CONNECTION: True,
+            CONF_EMAIL: "user@example.com",
+            CONF_PASSWORD: "secret",
+        }
+    )
+
+
 def lennox_messages_with_files(*names: str) -> list[dict]:
     """Default local system messages followed by the given message files, for use as the lennox_messages parametrization."""
     return [loadfile(name, LOCAL_SYSTEM_ID) for name in (*LOCAL_SYSTEM_MESSAGE_FILES, *names)]
@@ -218,9 +229,13 @@ class MockLennoxApi:
 
     LONG_POLL_TIMEOUT = 5.0
 
-    def __init__(self, messages: list[dict]) -> None:
-        """Initialise the mock with the messages returned by the first message pumps."""
+    def __init__(self, messages: list[dict], login_response: dict | None = None) -> None:
+        """Initialise the mock with the messages returned by the first message pumps.
+
+        A login_response is a cloud login, which defines the systems; without one the mock is a local S30 with system LCC.
+        """
         self.pending: deque[dict] = deque(messages)
+        self._login_response = login_response
         self._queued = asyncio.Event()
         self._processed = asyncio.Event()
         self._closed = False
@@ -238,7 +253,13 @@ class MockLennoxApi:
         if not self._connected:
             self._connect_failed.set()
             raise S30Exception("Connection refused", EC_COMMS_ERROR, 0)
-        api.setup_local_homes()
+        if self._login_response is None:
+            api.setup_local_homes()
+        else:
+            api.process_login_response(self._login_response)
+            # The Manager's stop listener calls api.shutdown after these mocks are removed. Without a bearer token shutdown
+            # does not try to log out over the real network, as it does not for a local connection.
+            api.loginBearerToken = None
 
     async def subscribe(self, _api: s30api_async, _system: lennox_system) -> None:
         """Record that the integration subscribed to the system."""
@@ -309,10 +330,16 @@ class MockLennoxApi:
         self._queued.set()
 
 
+@pytest.fixture(name="lennox_login_response")
+def lennox_login_response_fixture() -> dict | None:
+    """Cloud login response defining the systems, override to connect as a cloud account; None connects locally."""
+    return None
+
+
 @pytest.fixture(name="mock_lennox_api")
-def mock_lennox_api_fixture(lennox_messages: list[dict]) -> Generator[MockLennoxApi]:
+def mock_lennox_api_fixture(lennox_messages: list[dict], lennox_login_response: dict | None) -> Generator[MockLennoxApi]:
     """Mock the network layer of the lennoxs30api, initially returning lennox_messages."""
-    mock_api = MockLennoxApi(lennox_messages)
+    mock_api = MockLennoxApi(lennox_messages, lennox_login_response)
 
     async def _server_connect(api: s30api_async) -> None:
         await mock_api.server_connect(api)
@@ -547,73 +574,6 @@ def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manag
 
     data = loadfile("device_response_lcc.json")
     data["SenderID"] = "0000000-0000-0000-0000-000000000002"
-    api.processMessage(data)
-
-    return manager_to_return
-
-
-@pytest.fixture
-def manager_2_systems(hass) -> Manager:
-    """Return a Manager with two systems loaded."""
-    config = config_entries.ConfigEntry(
-        version=1,
-        minor_version=0,
-        domain=DOMAIN,
-        title="10.0.0.1",
-        data={},
-        source="User",
-        unique_id="12345",
-        discovery_keys={},
-        options=None,
-        subentries_data=[],
-    )
-
-    manager_to_return = Manager(
-        hass=hass,
-        config=config,
-        email=None,
-        password=None,
-        poll_interval=1,
-        fast_poll_interval=2,
-        allergen_defender_switch=False,
-        app_id="HA",
-        conf_init_wait_time=30,
-        ip_address="10.0.0.1",
-        create_sensors=False,
-        create_inverter_power=False,
-        protocol="https",
-        index=0,
-        pii_message_logs=False,
-        message_debug_logging=True,
-        message_logging_file=None,
-        timeout=30,
-        fast_poll_count=10,
-    )
-    manager_to_return.connected = True
-    api = manager_to_return.api
-    data = loadfile("login_response_2_systems.json")
-    api.process_login_response(data)
-
-    data = loadfile("config_response_system_02.json")
-    api.processMessage(data)
-
-    data = loadfile("equipments_lcc_singlesetpoint.json")
-    data["SenderID"] = "0000000-0000-0000-0000-000000000002"
-    api.processMessage(data)
-
-    data = loadfile("device_response_lcc.json")
-    data["SenderID"] = "0000000-0000-0000-0000-000000000002"
-    api.processMessage(data)
-
-    data = loadfile("config_response_system_01.json")
-    api.processMessage(data)
-
-    data = loadfile("equipments_lcc_singlesetpoint.json")
-    data["SenderID"] = "0000000-0000-0000-0000-000000000001"
-    api.processMessage(data)
-
-    data = loadfile("device_response_lcc.json")
-    data["SenderID"] = "0000000-0000-0000-0000-000000000001"
     api.processMessage(data)
 
     return manager_to_return

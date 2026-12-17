@@ -1,0 +1,185 @@
+# serializer version: 1
+# name: test_devices_registry_snapshot
+  list([
+    dict({
+      'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_3_T',
+        ]),
+      ]),
+      'manufacturer': None,
+      'model': None,
+      'name': '10.0.0.1',
+      'sw_version': None,
+      'via_device': None,
+    }),
+    dict({
+      'area_id': 'basement',
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'S30',
+      'name': 'System',
+      'sw_version': '3.81.207',
+      'via_device': None,
+    }),
+    dict({
+      'area_id': 'outside',
+      'hw_version': '5821E06000',
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_ou',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'EL18XCVS036-230A01',
+      'name': 'System Air Conditioner',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': 'B',
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_ble_513',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': '22V25',
+      'name': 'System Basement',
+      'sw_version': '04.00.0481',
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': 'basement',
+      'hw_version': '5920H11000',
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_iu',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'SLP99UH110XV60C-01',
+      'name': 'System Furnace',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': 'B',
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_ble_512',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': '22V25',
+      'name': 'System Master Bedroom',
+      'sw_version': '04.00.0481',
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': 'basement',
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_ventilation',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': '2_stage_hrv',
+      'name': 'System Ventilator',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': 'basement',
+      'hw_version': 'BT21B13000',
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_BT21B13000',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': '103916-03',
+      'name': 'System Zoning Controller (zone 1 to 4)',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': 'A',
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_ble_576',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': '21P02',
+      'name': 'System air_sensor',
+      'sw_version': '04.00.0334',
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_2_T',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'thermostat',
+      'name': 'System_Basement',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_0_T',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'thermostat',
+      'name': 'System_Main Floor',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_1_T',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'thermostat',
+      'name': 'System_Upper Floor',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+  ])
+# ---
