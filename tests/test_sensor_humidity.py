@@ -3,10 +3,10 @@
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import LENNOX_BAD_STATUS
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

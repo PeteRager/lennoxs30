@@ -3,11 +3,11 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant.common import async_fire_time_changed
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
 from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
 from homeassistant.core import HomeAssistant

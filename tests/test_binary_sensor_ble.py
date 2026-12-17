@@ -2,10 +2,10 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import LENNOX_BLE_COMMSTATUS_AVAILABLE, LENNOX_BLE_STATUS_INPUT_AVAILABLE
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

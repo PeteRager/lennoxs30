@@ -2,9 +2,9 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

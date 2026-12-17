@@ -2,6 +2,11 @@
 
 from unittest.mock import patch
 
+from lennoxs30api.s30api_async import LENNOX_NONE_STR, LENNOX_VENTILATION_DAMPER
+import pytest
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
+from syrupy.assertion import SnapshotAssertion
+
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import (
     CONF_CREATE_DIAGNOSTICS_SENSORS,
@@ -10,11 +15,6 @@ from custom_components.lennoxs30.const import (
     UNIQUE_ID_SUFFIX_DEHUM_SETPOINT,
     UNIQUE_ID_SUFFIX_HUM_SETPOINT,
 )
-from lennoxs30api.s30api_async import LENNOX_NONE_STR, LENNOX_VENTILATION_DAMPER
-import pytest
-from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
-from syrupy.assertion import SnapshotAssertion
-
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

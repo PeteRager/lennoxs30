@@ -2,7 +2,6 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_VENTILATION_CONTROL_MODE_TIMED,
     LENNOX_VENTILATION_MODE_INSTALLER,
@@ -12,6 +11,7 @@ from lennoxs30api.s30api_async import (
 )
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.select import DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
 from homeassistant.const import Platform, TargetKey
 from homeassistant.core import HomeAssistant

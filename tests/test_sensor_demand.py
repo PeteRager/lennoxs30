@@ -2,10 +2,10 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.sensor import S30ZoneDemandSensor
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.sensor import S30ZoneDemandSensor
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

@@ -5,8 +5,6 @@ import logging
 from typing import Any
 from unittest.mock import DEFAULT, MagicMock, call, patch
 
-from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
@@ -35,6 +33,8 @@ from lennoxs30api.s30api_async import (
 import pytest
 from syrupy.assertion import SnapshotAssertion
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
     SERVICE_SET_FAN_MODE,

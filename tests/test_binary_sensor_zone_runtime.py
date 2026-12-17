@@ -2,10 +2,10 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.binary_sensor import S30ZoneRuntimeBinarySensor
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.binary_sensor import S30ZoneRuntimeBinarySensor
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

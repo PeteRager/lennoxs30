@@ -1,16 +1,14 @@
-"""Tests the manager class"""
-# pylint: disable=too-many-lines
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
-# pylint: disable=protected-access
-# pylint: disable=line-too-long
+"""Tests the manager class."""
 
 import asyncio
 import logging
 import time
 from unittest import mock
 from unittest.mock import patch
+
+from lennoxs30api.s30api_async import lennox_system
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT, EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception
+import pytest
 
 from custom_components.lennoxs30 import (
     DS_CONNECTED,
@@ -21,10 +19,6 @@ from custom_components.lennoxs30 import (
     RETRY_INTERVAL_SECONDS,
     Manager,
 )
-from lennoxs30api.s30api_async import lennox_system
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT, EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception
-import pytest
-
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
@@ -34,6 +28,7 @@ from tests.conftest import conftest_close_coroutine
 
 @pytest.mark.asyncio
 async def test_manager_configuration_initialization_cloud_offline(manager: Manager, caplog):
+    """Verify configuration initialization completes when the cloud is offline."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "offline"
     with caplog.at_level(logging.WARNING):
@@ -48,6 +43,7 @@ async def test_manager_configuration_initialization_cloud_offline(manager: Manag
 
 @pytest.mark.asyncio
 async def test_manager_configuration_initialization_cloud_online(manager: Manager, caplog):
+    """Verify configuration initialization completes when the cloud is online."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
     with caplog.at_level(logging.WARNING):
@@ -60,6 +56,7 @@ async def test_manager_configuration_initialization_cloud_online(manager: Manage
 
 @pytest.mark.asyncio
 async def test_manager_configuration_initialization(manager: Manager, caplog):
+    """Verify configuration initialization loads the system configuration."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
     with caplog.at_level(logging.DEBUG), patch.object(manager, "message_pump") as message_pump:
@@ -100,6 +97,7 @@ async def test_manager_configuration_initialization(manager: Manager, caplog):
 
 @pytest.mark.asyncio
 async def test_manager_configuration_initialization_ignores_none_zone_names(manager: Manager):
+    """Verify configuration initialization ignores zones that have no name."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
     active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
@@ -117,12 +115,14 @@ async def test_manager_configuration_initialization_ignores_none_zone_names(mana
 
 
 class CloudPresence:
-    """Helper class for testing"""
+    """Helper class for testing."""
 
     def __init__(self, system: lennox_system):
+        """Store the system whose cloud status is toggled."""
         self.system = system
 
     def toggle_cloud_status(self):
+        """Flip the system's cloud status between online and offline."""
         if self.system.cloud_status == "offline":
             self.system.cloud_status = "online"
         else:
@@ -131,6 +131,7 @@ class CloudPresence:
 
 @pytest.mark.asyncio
 async def test_manager_update_cloud_presence(manager: Manager, caplog):
+    """Verify update_cloud_presence polls and subscribes based on cloud status changes."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
     manager.last_cloud_presence_poll = 1
@@ -152,231 +153,274 @@ async def test_manager_update_cloud_presence(manager: Manager, caplog):
         assert update_system_online_cloud.call_count == 0
 
     manager.last_cloud_presence_poll = 1
-    with caplog.at_level(logging.ERROR), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            update_system_online_cloud.side_effect = S30Exception("simulated error", 100, 1)
-            caplog.clear()
-            await manager.update_cloud_presence()
-            assert update_system_online_cloud.call_count == 1
-            assert len(caplog.records) == 1
-            assert "simulated error" in caplog.messages[0]
-            assert "100" in caplog.messages[0]
-            assert "update_cloud_presence" in caplog.messages[0]
-            assert system.sysId in caplog.messages[0]
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        update_system_online_cloud.side_effect = S30Exception("simulated error", 100, 1)
+        caplog.clear()
+        await manager.update_cloud_presence()
+        assert update_system_online_cloud.call_count == 1
+        assert len(caplog.records) == 1
+        assert "simulated error" in caplog.messages[0]
+        assert "100" in caplog.messages[0]
+        assert "update_cloud_presence" in caplog.messages[0]
+        assert system.sysId in caplog.messages[0]
 
     manager.last_cloud_presence_poll = 1
-    with caplog.at_level(logging.ERROR), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            update_system_online_cloud.side_effect = ValueError()
-            caplog.clear()
-            await manager.update_cloud_presence()
-            assert update_system_online_cloud.call_count == 1
-            assert len(caplog.records) == 1
-            assert "unexpected exception" in caplog.messages[0]
-            assert "update_cloud_presence" in caplog.messages[0]
-            assert system.sysId in caplog.messages[0]
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        update_system_online_cloud.side_effect = ValueError()
+        caplog.clear()
+        await manager.update_cloud_presence()
+        assert update_system_online_cloud.call_count == 1
+        assert len(caplog.records) == 1
+        assert "unexpected exception" in caplog.messages[0]
+        assert "update_cloud_presence" in caplog.messages[0]
+        assert system.sysId in caplog.messages[0]
 
     # Cloud status online -> offline
     manager.last_cloud_presence_poll = 1
-    with caplog.at_level(logging.ERROR), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            caplog.clear()
-            system.cloud_status = "online"
-            cp = CloudPresence(system)
-            update_system_online_cloud.side_effect = cp.toggle_cloud_status
-            await manager.update_cloud_presence()
-            assert system.cloud_status == "offline"
-            assert update_system_online_cloud.call_count == 1
-            assert len(caplog.records) == 1
-            assert "cloud status changed to offline for sysId" in caplog.messages[0]
-            assert system.sysId in caplog.messages[0]
-            assert mock_subscribe.call_count == 0
+    with (
+        caplog.at_level(logging.ERROR),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        caplog.clear()
+        system.cloud_status = "online"
+        cp = CloudPresence(system)
+        update_system_online_cloud.side_effect = cp.toggle_cloud_status
+        await manager.update_cloud_presence()
+        assert system.cloud_status == "offline"
+        assert update_system_online_cloud.call_count == 1
+        assert len(caplog.records) == 1
+        assert "cloud status changed to offline for sysId" in caplog.messages[0]
+        assert system.sysId in caplog.messages[0]
+        assert mock_subscribe.call_count == 0
 
     # Cloud status offline -> online
     manager.last_cloud_presence_poll = 1
-    with caplog.at_level(logging.INFO), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            caplog.clear()
-            system.cloud_status = "offline"
-            cp = CloudPresence(system)
-            update_system_online_cloud.side_effect = cp.toggle_cloud_status
-            await manager.update_cloud_presence()
-            assert system.cloud_status == "online"
-            assert update_system_online_cloud.call_count == 1
-            assert len(caplog.records) == 1
-            assert "cloud status changed to online for sysId" in caplog.messages[0]
-            assert system.sysId in caplog.messages[0]
-            assert mock_subscribe.call_count == 1
+    with (
+        caplog.at_level(logging.INFO),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        caplog.clear()
+        system.cloud_status = "offline"
+        cp = CloudPresence(system)
+        update_system_online_cloud.side_effect = cp.toggle_cloud_status
+        await manager.update_cloud_presence()
+        assert system.cloud_status == "online"
+        assert update_system_online_cloud.call_count == 1
+        assert len(caplog.records) == 1
+        assert "cloud status changed to online for sysId" in caplog.messages[0]
+        assert system.sysId in caplog.messages[0]
+        assert mock_subscribe.call_count == 1
 
     # Cloud status offline -> online, S30exception on resubscribe
     manager.last_cloud_presence_poll = 1
-    with caplog.at_level(logging.INFO), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            manager._reinitialize = False
-            caplog.clear()
-            system.cloud_status = "offline"
-            cp = CloudPresence(system)
-            update_system_online_cloud.side_effect = cp.toggle_cloud_status
-            mock_subscribe.side_effect = S30Exception("simulated error", 10, 0)
-            await manager.update_cloud_presence()
-            assert system.cloud_status == "online"
-            assert update_system_online_cloud.call_count == 1
-            assert update_system_online_cloud.call_count == 1
+    with (
+        caplog.at_level(logging.INFO),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        manager._reinitialize = False
+        caplog.clear()
+        system.cloud_status = "offline"
+        cp = CloudPresence(system)
+        update_system_online_cloud.side_effect = cp.toggle_cloud_status
+        mock_subscribe.side_effect = S30Exception("simulated error", 10, 0)
+        await manager.update_cloud_presence()
+        assert system.cloud_status == "online"
+        assert update_system_online_cloud.call_count == 1
+        assert update_system_online_cloud.call_count == 1
 
-            assert len(caplog.records) == 2
-            assert "cloud status changed to online for sysId" in caplog.messages[0]
-            assert system.sysId in caplog.messages[0]
-            assert "update_cloud_presence resubscribe error" in caplog.messages[1]
-            assert system.sysId in caplog.messages[1]
-            assert manager._reinitialize is True
+        assert len(caplog.records) == 2
+        assert "cloud status changed to online for sysId" in caplog.messages[0]
+        assert system.sysId in caplog.messages[0]
+        assert "update_cloud_presence resubscribe error" in caplog.messages[1]
+        assert system.sysId in caplog.messages[1]
+        assert manager._reinitialize is True
 
     # Cloud status offline -> online, exception on resubscribe
     manager.last_cloud_presence_poll = 1
-    with caplog.at_level(logging.INFO), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            manager._reinitialize = False
-            caplog.clear()
-            system.cloud_status = "offline"
-            cp = CloudPresence(system)
-            update_system_online_cloud.side_effect = cp.toggle_cloud_status
-            mock_subscribe.side_effect = ValueError()
-            await manager.update_cloud_presence()
-            assert system.cloud_status == "online"
-            assert update_system_online_cloud.call_count == 1
-            assert mock_subscribe.call_count == 1
+    with (
+        caplog.at_level(logging.INFO),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        manager._reinitialize = False
+        caplog.clear()
+        system.cloud_status = "offline"
+        cp = CloudPresence(system)
+        update_system_online_cloud.side_effect = cp.toggle_cloud_status
+        mock_subscribe.side_effect = ValueError()
+        await manager.update_cloud_presence()
+        assert system.cloud_status == "online"
+        assert update_system_online_cloud.call_count == 1
+        assert mock_subscribe.call_count == 1
 
-            assert len(caplog.records) == 2
-            assert "cloud status changed to online for sysId" in caplog.messages[0]
-            assert system.sysId in caplog.messages[0]
-            assert "update_cloud_presence resubscribe error unexpected exception" in caplog.messages[1]
-            assert system.sysId in caplog.messages[1]
-            assert manager._reinitialize is True
+        assert len(caplog.records) == 2
+        assert "cloud status changed to online for sysId" in caplog.messages[0]
+        assert system.sysId in caplog.messages[0]
+        assert "update_cloud_presence resubscribe error unexpected exception" in caplog.messages[1]
+        assert system.sysId in caplog.messages[1]
+        assert manager._reinitialize is True
 
     # No last poll, should not poll just update counter
     manager.last_cloud_presence_poll = None
-    with caplog.at_level(logging.INFO), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            manager._reinitialize = False
-            caplog.clear()
-            await manager.update_cloud_presence()
-            assert update_system_online_cloud.call_count == 0
-            assert mock_subscribe.call_count == 0
-            assert manager.last_cloud_presence_poll is not None
-            assert manager.last_cloud_presence_poll < time.time() and manager.last_cloud_presence_poll > time.time() - 10.0
-            assert len(caplog.records) == 0
-            assert manager._reinitialize is False
+    with (
+        caplog.at_level(logging.INFO),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        manager._reinitialize = False
+        caplog.clear()
+        await manager.update_cloud_presence()
+        assert update_system_online_cloud.call_count == 0
+        assert mock_subscribe.call_count == 0
+        assert manager.last_cloud_presence_poll is not None
+        assert manager.last_cloud_presence_poll < time.time() and manager.last_cloud_presence_poll > time.time() - 10.0
+        assert len(caplog.records) == 0
+        assert manager._reinitialize is False
 
     # No last poll, should not poll just update counter
     manager.last_cloud_presence_poll = time.time() - 610
-    with caplog.at_level(logging.INFO), patch.object(system, "update_system_online_cloud") as update_system_online_cloud:
-        with patch.object(manager.api, "subscribe") as mock_subscribe:
-            manager._reinitialize = False
-            caplog.clear()
-            await manager.update_cloud_presence()
-            assert update_system_online_cloud.call_count == 1
-            assert mock_subscribe.call_count == 0
-            assert manager.last_cloud_presence_poll is not None
-            assert manager.last_cloud_presence_poll < time.time() and manager.last_cloud_presence_poll > time.time() - 10.0
-            assert len(caplog.records) == 0
-            assert manager._reinitialize is False
+    with (
+        caplog.at_level(logging.INFO),
+        patch.object(system, "update_system_online_cloud") as update_system_online_cloud,
+        patch.object(manager.api, "subscribe") as mock_subscribe,
+    ):
+        manager._reinitialize = False
+        caplog.clear()
+        await manager.update_cloud_presence()
+        assert update_system_online_cloud.call_count == 1
+        assert mock_subscribe.call_count == 0
+        assert manager.last_cloud_presence_poll is not None
+        assert manager.last_cloud_presence_poll < time.time() and manager.last_cloud_presence_poll > time.time() - 10.0
+        assert len(caplog.records) == 0
+        assert manager._reinitialize is False
 
 
 @pytest.mark.asyncio
 async def test_manager_metric_units(hass: HomeAssistant, manager: Manager):
+    """Verify the manager reports metric units when Home Assistant uses metric."""
     assert hass.config.units is METRIC_SYSTEM
     assert manager.is_metric is True
 
 
 @pytest.mark.asyncio
 async def test_manager_us_customary_units(hass: HomeAssistant, manager_us_customary_units: Manager):
+    """Verify the manager reports non-metric units when Home Assistant uses US customary."""
     assert hass.config.units is US_CUSTOMARY_SYSTEM
     assert manager_us_customary_units.is_metric is False
 
 
 @pytest.mark.asyncio
 async def test_manager_s30_initialize(hass: HomeAssistant, manager_us_customary_units: Manager):
+    """Verify s30_initialize sets the connecting and connected states and forwards entry setups."""
     manager = manager_us_customary_units
-    with patch.object(manager, "update_state") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
-        with patch.object(manager, "configuration_initialization") as configuration_initialization:
-            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                create_task.return_value = "AWAITABLE_TASK"
-                with patch.object(hass.config_entries, "async_forward_entry_setups") as forward_entry_setups:
-                    with patch.object(manager, "create_devices") as create_devices:
-                        await manager.s30_initialize()
+    with (
+        patch.object(manager, "update_state") as update_state,
+        patch.object(manager, "connect_subscribe") as connect_subscribe,
+        patch.object(manager, "configuration_initialization") as configuration_initialization,
+        patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+    ):
+        create_task.return_value = "AWAITABLE_TASK"
+        with (
+            patch.object(hass.config_entries, "async_forward_entry_setups") as forward_entry_setups,
+            patch.object(manager, "create_devices") as create_devices,
+        ):
+            await manager.s30_initialize()
 
-                        assert update_state.call_count == 2
-                        assert update_state.mock_calls[0].args[0] == DS_CONNECTING
-                        assert update_state.mock_calls[1].args[0] == DS_CONNECTED
+            assert update_state.call_count == 2
+            assert update_state.mock_calls[0].args[0] == DS_CONNECTING
+            assert update_state.mock_calls[1].args[0] == DS_CONNECTED
 
-                        assert connect_subscribe.call_count == 1
-                        assert len(connect_subscribe.mock_calls[0].args) == 0
+            assert connect_subscribe.call_count == 1
+            assert len(connect_subscribe.mock_calls[0].args) == 0
 
-                        assert configuration_initialization.call_count == 1
-                        assert len(configuration_initialization.mock_calls[0].args) == 0
+            assert configuration_initialization.call_count == 1
+            assert len(configuration_initialization.mock_calls[0].args) == 0
 
-                        assert create_task.call_count == 1
-                        assert create_task.mock_calls[0].args[0].__name__ == "message_pump_task"
-                        assert manager._retrieve_task == "AWAITABLE_TASK"
-                        assert create_devices.call_count == 1
-                        assert len(create_devices.mock_calls[0].args) == 0
+            assert create_task.call_count == 1
+            assert create_task.mock_calls[0].args[0].__name__ == "message_pump_task"
+            assert manager._retrieve_task == "AWAITABLE_TASK"
+            assert create_devices.call_count == 1
+            assert len(create_devices.mock_calls[0].args) == 0
 
-                        assert forward_entry_setups.call_count == 1
+            assert forward_entry_setups.call_count == 1
 
 
 @pytest.mark.asyncio
 async def test_manager_s30_initialize_retry_task(manager_us_customary_units: Manager):
+    """Verify the S30 initialize retry task re-runs initialization until it succeeds."""
     manager = manager_us_customary_units
-    with patch.object(manager, "update_state") as update_state, patch("asyncio.sleep") as sleep:
-        with patch.object(manager, "s30_initialize") as _:
-            await manager.initialize_retry_task()
-            assert update_state.call_count == 3
-            assert update_state.mock_calls[0].args[0] == DS_RETRY_WAIT
-            assert update_state.mock_calls[1].args[0] == DS_CONNECTING
-            assert update_state.mock_calls[2].args[0] == DS_CONNECTED
+    with (
+        patch.object(manager, "update_state") as update_state,
+        patch("asyncio.sleep") as sleep,
+        patch.object(manager, "s30_initialize") as _,
+    ):
+        await manager.initialize_retry_task()
+        assert update_state.call_count == 3
+        assert update_state.mock_calls[0].args[0] == DS_RETRY_WAIT
+        assert update_state.mock_calls[1].args[0] == DS_CONNECTING
+        assert update_state.mock_calls[2].args[0] == DS_CONNECTED
 
-            assert sleep.call_count == 1
-            assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
+        assert sleep.call_count == 1
+        assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
 
-    with patch.object(manager, "update_state") as update_state, patch("asyncio.sleep") as sleep:
-        with patch.object(manager, "s30_initialize") as s30_initialize:
-            s30_initialize.side_effect = S30Exception("bad username", EC_LOGIN, 0)
-            await manager.initialize_retry_task()
-            assert update_state.call_count == 3
+    with (
+        patch.object(manager, "update_state") as update_state,
+        patch("asyncio.sleep") as sleep,
+        patch.object(manager, "s30_initialize") as s30_initialize,
+    ):
+        s30_initialize.side_effect = S30Exception("bad username", EC_LOGIN, 0)
+        await manager.initialize_retry_task()
+        assert update_state.call_count == 3
 
-            assert update_state.mock_calls[0].args[0] == DS_RETRY_WAIT
-            assert update_state.mock_calls[1].args[0] == DS_CONNECTING
-            assert update_state.mock_calls[2].args[0] == DS_LOGIN_FAILED
+        assert update_state.mock_calls[0].args[0] == DS_RETRY_WAIT
+        assert update_state.mock_calls[1].args[0] == DS_CONNECTING
+        assert update_state.mock_calls[2].args[0] == DS_LOGIN_FAILED
 
-            assert sleep.call_count == 1
-            assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
+        assert sleep.call_count == 1
+        assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
 
-    with patch.object(manager, "update_state") as update_state, patch("asyncio.sleep") as sleep:
-        with patch.object(manager, "s30_initialize") as s30_initialize:
-            s30_initialize.side_effect = [
-                S30Exception("configuration timeout", EC_CONFIG_TIMEOUT, 0),
-                S30Exception("network error", EC_COMMS_ERROR, 0),
-                mock.DEFAULT,
-            ]
-            await manager.initialize_retry_task()
-            assert update_state.call_count == 7
+    with (
+        patch.object(manager, "update_state") as update_state,
+        patch("asyncio.sleep") as sleep,
+        patch.object(manager, "s30_initialize") as s30_initialize,
+    ):
+        s30_initialize.side_effect = [
+            S30Exception("configuration timeout", EC_CONFIG_TIMEOUT, 0),
+            S30Exception("network error", EC_COMMS_ERROR, 0),
+            mock.DEFAULT,
+        ]
+        await manager.initialize_retry_task()
+        assert update_state.call_count == 7
 
-            assert update_state.mock_calls[0].args[0] == DS_RETRY_WAIT
-            assert update_state.mock_calls[1].args[0] == DS_CONNECTING
+        assert update_state.mock_calls[0].args[0] == DS_RETRY_WAIT
+        assert update_state.mock_calls[1].args[0] == DS_CONNECTING
 
-            assert update_state.mock_calls[2].args[0] == DS_RETRY_WAIT
-            assert update_state.mock_calls[3].args[0] == DS_CONNECTING
+        assert update_state.mock_calls[2].args[0] == DS_RETRY_WAIT
+        assert update_state.mock_calls[3].args[0] == DS_CONNECTING
 
-            assert update_state.mock_calls[4].args[0] == DS_RETRY_WAIT
-            assert update_state.mock_calls[5].args[0] == DS_CONNECTING
-            assert update_state.mock_calls[6].args[0] == DS_CONNECTED
+        assert update_state.mock_calls[4].args[0] == DS_RETRY_WAIT
+        assert update_state.mock_calls[5].args[0] == DS_CONNECTING
+        assert update_state.mock_calls[6].args[0] == DS_CONNECTED
 
-            assert sleep.call_count == 3
-            assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
-            assert sleep.mock_calls[1].args[0] == RETRY_INTERVAL_SECONDS
+        assert sleep.call_count == 3
+        assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
+        assert sleep.mock_calls[1].args[0] == RETRY_INTERVAL_SECONDS
 
 
 @pytest.mark.asyncio
 async def test_manager_connect(manager_us_customary_units: Manager):
+    """Verify connect updates the connection state and subscribes on success."""
     manager = manager_us_customary_units
     with patch.object(manager.api, "serverConnect") as server_connect:
         await manager.connect()
@@ -386,6 +430,7 @@ async def test_manager_connect(manager_us_customary_units: Manager):
 
 @pytest.mark.asyncio
 async def test_manager_connect_subscribe(manager_us_customary_units: Manager):
+    """Verify connect_subscribe subscribes to the system and reports connection state."""
     manager = manager_us_customary_units
     system: lennox_system = manager.api.system_list[0]
     with patch.object(manager.api, "serverConnect") as server_connect, patch.object(manager.api, "subscribe") as subscribe:
@@ -400,49 +445,55 @@ async def test_manager_connect_subscribe(manager_us_customary_units: Manager):
 
 @pytest.mark.asyncio
 async def test_manager_reinitialize_task(manager_us_customary_units: Manager, caplog):
+    """Verify the reinitialize task retries initialization and logs progress."""
     manager = manager_us_customary_units
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch.object(manager, "update_state") as update_state, patch.object(manager, "connect_subscribe") as connect_subscribe:
-            with patch.object(manager, "message_pump_task") as message_pump_task:
-                with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                    create_task.return_value = "AWAITABLE_TASK"
-                    await manager.reinitialize_task()
-                    assert connect_subscribe.call_count == 1
-                    assert len(connect_subscribe.mock_calls[0].args) == 0
-                    assert update_state.call_count == 2
-                    assert update_state.mock_calls[0].args[0] == DS_CONNECTING
-                    assert update_state.mock_calls[1].args[0] == DS_CONNECTED
+        with (
+            patch.object(manager, "update_state") as update_state,
+            patch.object(manager, "connect_subscribe") as connect_subscribe,
+            patch.object(manager, "message_pump_task") as message_pump_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+        ):
+            create_task.return_value = "AWAITABLE_TASK"
+            await manager.reinitialize_task()
+            assert connect_subscribe.call_count == 1
+            assert len(connect_subscribe.mock_calls[0].args) == 0
+            assert update_state.call_count == 2
+            assert update_state.mock_calls[0].args[0] == DS_CONNECTING
+            assert update_state.mock_calls[1].args[0] == DS_CONNECTED
 
-                    assert create_task.call_count == 1
-                    assert message_pump_task.call_count == 1
-                    assert manager._retrieve_task == "AWAITABLE_TASK"
+            assert create_task.call_count == 1
+            assert message_pump_task.call_count == 1
+            assert manager._retrieve_task == "AWAITABLE_TASK"
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch.object(manager, "update_state") as update_state, patch.object(manager, "message_pump_task") as message_pump_task:
-            with patch.object(manager, "connect_subscribe") as connect_subscribe:
-                connect_subscribe.side_effect = [S30Exception("Network Error", EC_COMMS_ERROR, 0), mock.DEFAULT]
-                with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                    with patch("asyncio.sleep") as sleep:
-                        await manager.reinitialize_task()
-                        assert connect_subscribe.call_count == 2
-                        assert len(connect_subscribe.mock_calls[0].args) == 0
-                        assert update_state.call_count == 4
-                        assert update_state.mock_calls[0].args[0] == DS_CONNECTING
-                        assert update_state.mock_calls[1].args[0] == DS_RETRY_WAIT
-                        assert update_state.mock_calls[2].args[0] == DS_CONNECTING
-                        assert update_state.mock_calls[3].args[0] == DS_CONNECTED
+        with (
+            patch.object(manager, "update_state") as update_state,
+            patch.object(manager, "message_pump_task") as message_pump_task,
+            patch.object(manager, "connect_subscribe") as connect_subscribe,
+        ):
+            connect_subscribe.side_effect = [S30Exception("Network Error", EC_COMMS_ERROR, 0), mock.DEFAULT]
+            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task, patch("asyncio.sleep") as sleep:
+                await manager.reinitialize_task()
+                assert connect_subscribe.call_count == 2
+                assert len(connect_subscribe.mock_calls[0].args) == 0
+                assert update_state.call_count == 4
+                assert update_state.mock_calls[0].args[0] == DS_CONNECTING
+                assert update_state.mock_calls[1].args[0] == DS_RETRY_WAIT
+                assert update_state.mock_calls[2].args[0] == DS_CONNECTING
+                assert update_state.mock_calls[3].args[0] == DS_CONNECTED
 
-                        assert sleep.call_count == 1
-                        assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
+                assert sleep.call_count == 1
+                assert sleep.mock_calls[0].args[0] == RETRY_INTERVAL_SECONDS
 
-                        assert create_task.call_count == 1
-                        assert message_pump_task.call_count == 1
+                assert create_task.call_count == 1
+                assert message_pump_task.call_count == 1
 
-                        assert len(caplog.records) == 1
-                        assert "reinitialize_task host" in caplog.records[0].message
-                        assert "Network Error" in caplog.text
-                        assert manager._ip_address in caplog.records[0].message
+                assert len(caplog.records) == 1
+                assert "reinitialize_task host" in caplog.records[0].message
+                assert "Network Error" in caplog.text
+                assert manager._ip_address in caplog.records[0].message
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
@@ -466,299 +517,325 @@ async def test_manager_reinitialize_task(manager_us_customary_units: Manager, ca
 
 @pytest.mark.asyncio
 async def test_manager_message_pump_task(manager_us_customary_units: Manager, caplog):
+    """Verify message_pump_task enters retries on failure and exits on shutdown."""
     manager = manager_us_customary_units
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = True
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = False
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 0
+            event_wait_mp_wakeup.return_value = False
+            get_reinitialize.side_effect = [False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 0
 
-                                    assert message_pump.call_count == 1
-                                    assert len(message_pump.mock_calls[0].args) == 0
+            assert message_pump.call_count == 1
+            assert len(message_pump.mock_calls[0].args) == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 1
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 1
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 0
+            assert update_cloud_presence.call_count == 0
 
-                                    assert update_state.call_count == 1
-                                    assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
+            assert update_state.call_count == 1
+            assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
 
-                                    assert create_task.call_count == 1
-                                    assert reinitialize_task.call_count == 1
+            assert create_task.call_count == 1
+            assert reinitialize_task.call_count == 1
 
-                                    assert len(caplog.records) == 1
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting - to enter retries" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert len(caplog.records) == 1
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting - to enter retries" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
     manager.api.isLANConnection = False
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = True
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = False
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 0
+            event_wait_mp_wakeup.return_value = False
+            get_reinitialize.side_effect = [False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 0
 
-                                    assert message_pump.call_count == 1
-                                    assert len(message_pump.mock_calls[0].args) == 0
+            assert message_pump.call_count == 1
+            assert len(message_pump.mock_calls[0].args) == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 1
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 1
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 1
-                                    assert len(update_cloud_presence.mock_calls[0].args) == 0
+            assert update_cloud_presence.call_count == 1
+            assert len(update_cloud_presence.mock_calls[0].args) == 0
 
-                                    assert update_state.call_count == 1
-                                    assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
+            assert update_state.call_count == 1
+            assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
 
-                                    assert create_task.call_count == 1
-                                    assert reinitialize_task.call_count == 1
+            assert create_task.call_count == 1
+            assert reinitialize_task.call_count == 1
 
-                                    assert len(caplog.records) == 1
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting - to enter retries" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert len(caplog.records) == 1
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting - to enter retries" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
     manager.api.isLANConnection = True
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = False
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = False
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 0
+            event_wait_mp_wakeup.return_value = False
+            get_reinitialize.side_effect = [False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 0
 
-                                    assert message_pump.call_count == 1
-                                    assert len(message_pump.mock_calls[0].args) == 0
+            assert message_pump.call_count == 1
+            assert len(message_pump.mock_calls[0].args) == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 2
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
-                                    assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 2
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 0
+            assert update_cloud_presence.call_count == 0
 
-                                    assert update_state.call_count == 1
-                                    assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
+            assert update_state.call_count == 1
+            assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
 
-                                    assert create_task.call_count == 1
-                                    assert reinitialize_task.call_count == 1
+            assert create_task.call_count == 1
+            assert reinitialize_task.call_count == 1
 
-                                    assert len(caplog.records) == 1
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting - to enter retries" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert len(caplog.records) == 1
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting - to enter retries" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = False
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = True
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 1
-                                    assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
+            event_wait_mp_wakeup.return_value = True
+            get_reinitialize.side_effect = [False, False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 1
+            assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
 
-                                    assert message_pump.call_count == 2
-                                    assert len(message_pump.mock_calls[0].args) == 0
-                                    assert len(message_pump.mock_calls[1].args) == 0
+            assert message_pump.call_count == 2
+            assert len(message_pump.mock_calls[0].args) == 0
+            assert len(message_pump.mock_calls[1].args) == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 2
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
-                                    assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 2
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 0
+            assert update_cloud_presence.call_count == 0
 
-                                    assert update_state.call_count == 1
-                                    assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
+            assert update_state.call_count == 1
+            assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
 
-                                    assert create_task.call_count == 1
-                                    assert reinitialize_task.call_count == 1
+            assert create_task.call_count == 1
+            assert reinitialize_task.call_count == 1
 
-                                    assert len(caplog.records) == 1
+            assert len(caplog.records) == 1
 
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting - to enter retries" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting - to enter retries" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.side_effect = S30Exception("Network Error", EC_COMMS_ERROR, 0)
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = True
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 0
+            event_wait_mp_wakeup.return_value = True
+            get_reinitialize.side_effect = [False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 0
 
-                                    assert message_pump.call_count == 1
-                                    assert len(message_pump.mock_calls[0].args) == 0
+            assert message_pump.call_count == 1
+            assert len(message_pump.mock_calls[0].args) == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 2
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
-                                    assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 2
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 0
+            assert update_cloud_presence.call_count == 0
 
-                                    assert update_state.call_count == 1
-                                    assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
+            assert update_state.call_count == 1
+            assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
 
-                                    assert create_task.call_count == 1
-                                    assert reinitialize_task.call_count == 1
+            assert create_task.call_count == 1
+            assert reinitialize_task.call_count == 1
 
-                                    assert len(caplog.records) == 2
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "unexpected exception" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert len(caplog.records) == 2
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "unexpected exception" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
-                                    assert "message_pump_task host" in caplog.records[1].message
-                                    assert "is exiting - to enter retries" in caplog.records[1].message
-                                    assert manager._ip_address in caplog.records[1].message
+            assert "message_pump_task host" in caplog.records[1].message
+            assert "is exiting - to enter retries" in caplog.records[1].message
+            assert manager._ip_address in caplog.records[1].message
 
     with caplog.at_level(logging.DEBUG):
         manager._shutdown = True
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = True
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = False
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 0
+            event_wait_mp_wakeup.return_value = False
+            get_reinitialize.side_effect = [False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 0
 
-                                    assert message_pump.call_count == 0
+            assert message_pump.call_count == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 1
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 1
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 0
+            assert update_cloud_presence.call_count == 0
 
-                                    assert update_state.call_count == 0
+            assert update_state.call_count == 0
 
-                                    assert create_task.call_count == 0
-                                    assert reinitialize_task.call_count == 0
+            assert create_task.call_count == 0
+            assert reinitialize_task.call_count == 0
 
-                                    assert len(caplog.records) == 1
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting to shutdown" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert len(caplog.records) == 1
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting to shutdown" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
     manager._shutdown = False
 
     manager._fast_poll_count = 5
     with caplog.at_level(logging.DEBUG):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = False
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = True
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, False, False, False, False, False, True, True]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 4
-                                    assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
-                                    assert sleep.mock_calls[1].args[0] == manager._fast_poll_interval
-                                    assert sleep.mock_calls[2].args[0] == manager._fast_poll_interval
-                                    assert sleep.mock_calls[3].args[0] == manager._fast_poll_interval
+            event_wait_mp_wakeup.return_value = True
+            get_reinitialize.side_effect = [False, False, False, False, False, False, True, True]
+            await manager.message_pump_task()
+            assert sleep.call_count == 4
+            assert sleep.mock_calls[0].args[0] == manager._fast_poll_interval
+            assert sleep.mock_calls[1].args[0] == manager._fast_poll_interval
+            assert sleep.mock_calls[2].args[0] == manager._fast_poll_interval
+            assert sleep.mock_calls[3].args[0] == manager._fast_poll_interval
 
-                                    assert message_pump.call_count == 6
+            assert message_pump.call_count == 6
 
-                                    assert event_wait_mp_wakeup.call_count == 3
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
-                                    assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
-                                    assert event_wait_mp_wakeup.mock_calls[2].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.call_count == 3
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.mock_calls[1].args[0] == manager._poll_interval
+            assert event_wait_mp_wakeup.mock_calls[2].args[0] == manager._poll_interval
 
-                                    assert update_cloud_presence.call_count == 0
+            assert update_cloud_presence.call_count == 0
 
-                                    assert update_state.call_count == 1
-                                    assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
+            assert update_state.call_count == 1
+            assert update_state.mock_calls[0].args[0] == DS_DISCONNECTED
 
-                                    assert create_task.call_count == 1
-                                    assert reinitialize_task.call_count == 1
+            assert create_task.call_count == 1
+            assert reinitialize_task.call_count == 1
 
-                                    assert len(caplog.records) == 1
+            assert len(caplog.records) == 1
 
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting - to enter retries" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting - to enter retries" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
     with caplog.at_level(logging.ERROR):
         caplog.clear()
-        with patch("asyncio.sleep") as sleep, patch.object(manager, "message_pump") as message_pump:
+        with (
+            patch("asyncio.sleep") as sleep,
+            patch.object(manager, "message_pump") as message_pump,
+            patch.object(manager, "update_cloud_presence") as update_cloud_presence,
+            patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup,
+            patch.object(manager, "get_reinitialize") as get_reinitialize,
+            patch.object(manager, "reinitialize_task") as reinitialize_task,
+            patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task,
+            patch.object(manager, "update_state") as update_state,
+        ):
             message_pump.return_value = True
-            with patch.object(manager, "update_cloud_presence") as update_cloud_presence:
-                with patch.object(manager, "event_wait_mp_wakeup") as event_wait_mp_wakeup:
-                    event_wait_mp_wakeup.return_value = False
-                    with patch.object(manager, "get_reinitialize") as get_reinitialize:
-                        get_reinitialize.side_effect = [False, True, False]
-                        with patch.object(manager, "reinitialize_task") as reinitialize_task:
-                            with patch("asyncio.create_task", side_effect=conftest_close_coroutine) as create_task:
-                                with patch.object(manager, "update_state") as update_state:
-                                    await manager.message_pump_task()
-                                    assert sleep.call_count == 0
+            event_wait_mp_wakeup.return_value = False
+            get_reinitialize.side_effect = [False, True, False]
+            await manager.message_pump_task()
+            assert sleep.call_count == 0
 
-                                    assert message_pump.call_count == 1
-                                    assert len(message_pump.mock_calls[0].args) == 0
+            assert message_pump.call_count == 1
+            assert len(message_pump.mock_calls[0].args) == 0
 
-                                    assert event_wait_mp_wakeup.call_count == 1
-                                    assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
-                                    assert update_cloud_presence.call_count == 0
-                                    assert update_state.call_count == 0
-                                    assert create_task.call_count == 0
-                                    assert reinitialize_task.call_count == 0
+            assert event_wait_mp_wakeup.call_count == 1
+            assert event_wait_mp_wakeup.mock_calls[0].args[0] == manager._poll_interval
+            assert update_cloud_presence.call_count == 0
+            assert update_state.call_count == 0
+            assert create_task.call_count == 0
+            assert reinitialize_task.call_count == 0
 
-                                    assert len(caplog.records) == 1
-                                    assert "message_pump_task host" in caplog.records[0].message
-                                    assert "is exiting - and this should not happen" in caplog.records[0].message
-                                    assert manager._ip_address in caplog.records[0].message
+            assert len(caplog.records) == 1
+            assert "message_pump_task host" in caplog.records[0].message
+            assert "is exiting - and this should not happen" in caplog.records[0].message
+            assert manager._ip_address in caplog.records[0].message
 
 
 @pytest.mark.asyncio
 async def test_manager_message_pump(manager_us_customary_units: Manager, caplog):
+    """Verify message_pump handles S30 exceptions and logs them."""
     manager = manager_us_customary_units
     manager._err_cnt = 1
     with caplog.at_level(logging.DEBUG):
@@ -889,6 +966,7 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
 
 @pytest.mark.asyncio
 async def test_manager_get_reinitialize(manager_us_customary_units: Manager):
+    """Verify get_reinitialize returns the current reinitialize flag."""
     manager = manager_us_customary_units
     manager._reinitialize = False
     assert manager.get_reinitialize() is False
@@ -898,6 +976,7 @@ async def test_manager_get_reinitialize(manager_us_customary_units: Manager):
 
 @pytest.mark.asyncio
 async def test_manager_async_shutdown_s30_initialize(manager_us_customary_units: Manager):
+    """Verify async_shutdown completes while the S30 initialize task is running."""
     manager = manager_us_customary_units
     manager._climate_entities_initialized = True
     with (
@@ -925,6 +1004,7 @@ async def test_manager_async_shutdown_s30_initialize(manager_us_customary_units:
 
 @pytest.mark.asyncio
 async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: Manager):
+    """Verify async_shutdown completes while reinitialization is in progress."""
     manager = manager_us_customary_units
     manager._climate_entities_initialized = True
     with (
@@ -951,6 +1031,7 @@ async def test_manager_async_shutdown_reinitialize(manager_us_customary_units: M
 
 @pytest.mark.asyncio
 async def test_manager_async_shutdown_cancels_retry_tasks(manager_us_customary_units: Manager):
+    """Verify async_shutdown cancels pending retry tasks."""
     manager = manager_us_customary_units
     with (
         patch.object(manager, "update_state"),
@@ -972,6 +1053,7 @@ async def test_manager_async_shutdown_cancels_retry_tasks(manager_us_customary_u
 
 @pytest.mark.asyncio
 async def test_manager_unique_id_update_nop(manager_us_customary_units: Manager):
+    """Verify unique_id_updates skips updates when they are not applicable."""
     manager = manager_us_customary_units
 
     with (
@@ -996,6 +1078,7 @@ async def test_manager_unique_id_update_nop(manager_us_customary_units: Manager)
 
 @pytest.mark.asyncio
 async def test_manager_unique_id_update_errors(manager_us_customary_units: Manager, caplog):
+    """Verify unique_id_updates logs errors raised while updating unique ids."""
     manager = manager_us_customary_units
     system = manager.api.system_list[0]
     system.productType = "S40"

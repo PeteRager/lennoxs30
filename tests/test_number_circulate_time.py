@@ -2,11 +2,11 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import LENNOX_CIRCULATE_TIME_MAX, LENNOX_CIRCULATE_TIME_MIN, lennox_system
 from lennoxs30api.s30exception import S30Exception
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
 from homeassistant.const import PERCENTAGE, Platform, TargetKey
 from homeassistant.core import HomeAssistant
