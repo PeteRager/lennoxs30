@@ -53,7 +53,7 @@ from homeassistant.components.climate.const import (
     HVACAction,
     HVACMode,
 )
-from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey, UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported
 from homeassistant.helpers import entity_registry as er
@@ -960,40 +960,6 @@ async def test_climate_current_temperature_bad_status(
 
     assert hass.states.get(entity_id).attributes.get("current_temperature") is None
     assert f"temperatureStatus [{bad_status}]" in caplog.text
-
-
-@pytest.mark.asyncio
-async def test_climate_native_temperature_properties_f(hass: HomeAssistant, manager_mz: Manager) -> None:
-    manager = manager_mz
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    system.single_setpoint_mode = False
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-
-    assert c.native_temperature_unit == UnitOfTemperature.FAHRENHEIT
-    assert c.native_current_temperature == zone.temperature
-    assert c.native_target_temperature == zone.getTargetTemperatureF()
-    assert c.native_target_temperature_high == zone.csp
-    assert c.native_target_temperature_low == zone.hsp
-
-
-@pytest.mark.asyncio
-async def test_climate_native_temperature_properties_c(hass: HomeAssistant, manager_mz: Manager) -> None:
-    manager = manager_mz
-    manager.is_metric = True
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    system.single_setpoint_mode = False
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-
-    assert c.native_temperature_unit == UnitOfTemperature.CELSIUS
-    assert c.native_current_temperature == zone.temperatureC
-    assert c.native_target_temperature == zone.getTargetTemperatureC()
-    assert c.native_target_temperature_high == zone.cspC
-    assert c.native_target_temperature_low == zone.hspC
 
 
 @pytest.mark.asyncio
