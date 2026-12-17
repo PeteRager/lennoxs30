@@ -40,9 +40,16 @@ from lennoxs30api.s30api_async import (
 import pytest
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN, SERVICE_SET_HUMIDITY, SERVICE_SET_PRESET_MODE, ClimateEntityFeature
+from homeassistant.components.climate import (
+    DOMAIN as CLIMATE_DOMAIN,
+    SERVICE_SET_HUMIDITY,
+    SERVICE_SET_HVAC_MODE,
+    SERVICE_SET_PRESET_MODE,
+    ClimateEntityFeature,
+)
 from homeassistant.components.climate.const import (
     ATTR_HUMIDITY,
+    ATTR_HVAC_MODE,
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
     ATTR_PRESET_MODE,
@@ -1035,51 +1042,87 @@ async def test_climate_hvac_modes(
     assert sorted(hass.states.get(entity_id).attributes["hvac_modes"]) == sorted(expected_modes)
 
 
-@pytest.mark.asyncio
-async def test_climate_set_hvac_mode(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("hvac_mode", "expected_lennox_mode"),
+    [
+        (HVACMode.HEAT, LENNOX_HVAC_HEAT),
+        (HVACMode.COOL, LENNOX_HVAC_COOL),
+        (HVACMode.HEAT_COOL, LENNOX_HVAC_HEAT_COOL),
+        (HVACMode.OFF, LENNOX_HVAC_OFF),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_hvac_mode(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    hvac_mode: HVACMode,
+    expected_lennox_mode: str,
+) -> None:
+    """Setting an hvac mode sends the matching system mode to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
 
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
-        caplog.clear()
-        await c.async_set_hvac_mode(HVACMode.HEAT)
-        assert setHVACMode.call_count == 1
-        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_HEAT
+    with patch.object(lennox_zone, "setHVACMode") as set_hvac_mode:
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_HVAC_MODE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_HVAC_MODE: hvac_mode},
+            blocking=True,
+        )
 
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
-        caplog.clear()
-        await c.async_set_hvac_mode(HVACMode.COOL)
-        assert setHVACMode.call_count == 1
-        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_COOL
+    set_hvac_mode.assert_awaited_once_with(expected_lennox_mode)
 
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
-        caplog.clear()
-        await c.async_set_hvac_mode(HVACMode.HEAT_COOL)
-        assert setHVACMode.call_count == 1
-        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_HEAT_COOL
 
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
-        caplog.clear()
-        await c.async_set_hvac_mode(HVACMode.OFF)
-        assert setHVACMode.call_count == 1
-        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_OFF
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_hvac_mode_zone_disabled(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A zone disabled by central zoning cannot be set, so nothing is sent to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(CENTRAL_MODE)
 
-    await conf_test_exception_handling(zone, "setHVACMode", c, c.async_set_hvac_mode, hvac_mode=HVACMode.HEAT_COOL)
+    with patch.object(lennox_zone, "setHVACMode") as set_hvac_mode, pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_HVAC_MODE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_HVAC_MODE: HVACMode.OFF},
+            blocking=True,
+        )
 
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setHVACMode") as setHVACMode:
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_hvac_mode(HVACMode.OFF)
-        except HomeAssistantError as err:
-            ex = err
-        assert setHVACMode.call_count == 0
-        assert ex is not None
-        assert "disabled" in str(ex)
+    set_hvac_mode.assert_not_called()
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_hvac_mode_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending an hvac mode are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+
+    with patch.object(lennox_zone, "setHVACMode", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_HVAC_MODE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_HVAC_MODE: HVACMode.COOL},
+            blocking=True,
+        )
+
+    assert expected_message in str(excinfo.value)
 
 
 @pytest.mark.asyncio
