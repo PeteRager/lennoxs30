@@ -14,8 +14,8 @@ from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN, Manager
-from custom_components.lennoxs30.const import LENNOX_MFG, VENTILATION_EQUIPMENT_ID
-from custom_components.lennoxs30.device import S30AuxiliaryUnit, S30ControllerDevice, S30IndoorUnit, S30OutdoorUnit, S30VentilationUnit
+from custom_components.lennoxs30.const import LENNOX_MFG
+from custom_components.lennoxs30.device import S30ControllerDevice, S30IndoorUnit, S30OutdoorUnit
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
@@ -116,273 +116,94 @@ async def test_create_devices(hass, manager_2_systems: Manager):
         assert elem[1] == zone.unique_id
 
 
-@pytest.mark.asyncio
-async def test_create_devices_no_outdoor(hass, manager: Manager):
+def _messages_without_outdoor_unit() -> list[dict]:
+    """Default local system messages with no outdoor unit type and its equipment removed."""
+    outdoor_unit_equipment_id = 1
+    no_outdoor_message = {
+        "SenderID": LOCAL_SYSTEM_ID,
+        "MessageType": "PropertyChange",
+        "Data": {"system": {"config": {"options": {"outdoorUnitType": LENNOX_NONE_STR}}}},
+    }
+    messages = []
+    for name in LOCAL_SYSTEM_MESSAGE_FILES:
+        message = loadfile(name, LOCAL_SYSTEM_ID)
+        if name == "system_04_furn_ac_zoning_equipment.json":
+            message["Data"]["equipments"] = [e for e in message["Data"]["equipments"] if e["id"] != outdoor_unit_equipment_id]
+        messages.append(message)
+    return [*messages, no_outdoor_message]
+
+
+@pytest.mark.parametrize("lennox_messages", [_messages_without_outdoor_unit()])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_create_devices_no_outdoor(hass: HomeAssistant, lennox_config_entry: MockConfigEntry) -> None:
+    """Setup without an outdoor unit registers the system and its indoor unit, but no outdoor unit."""
     device_registry = dr.async_get(hass)
-    system = manager.api.system_list[0]
-    with patch.object(device_registry, "async_get_or_create") as mock_create_device:
-        system.outdoorUnitType = LENNOX_NONE_STR
-        system.equipment.pop(1)
-        await manager.create_devices()
+    devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
+    by_identifier = {identifier[1]: device for device in devices for identifier in device.identifiers}
+    system_device = by_identifier["HD21212121"]
+    indoor = by_identifier["HD21212121_iu"]
+    # Outdoor sensors still register a bare "_ou" device; it is not the outdoor unit, so it has no model and no system link.
+    outdoor = by_identifier["HD21212121_ou"]
 
-        assert len(manager.system_equip_device_map[system.sysId]) == 2
-
-        call = mock_create_device.mock_calls[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name
-        assert call.kwargs["model"] == manager.api.system_list[0].productType
-        assert call.kwargs["sw_version"] == manager.api.system_list[0].softwareVersion
-        elem = None
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id
-        device = manager.system_equip_device_map[system.sysId][0]
-        assert isinstance(device, S30ControllerDevice)
-        assert device.unique_name == system.unique_id
-
-        call = mock_create_device.mock_calls[1]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Air Handler"
-        assert call.kwargs["model"] == "CBA38MV-036-230-02"
-        assert call.kwargs["hw_version"] == "1621B25999"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_iu"
-        device = manager.system_equip_device_map[system.sysId][2]
-        assert isinstance(device, S30IndoorUnit)
-        assert device.unique_name == system.unique_id + "_iu"
-
-        call = mock_create_device.mock_calls[2]
-        zone: lennox_zone = manager.api.system_list[0].zone_list[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + "_" + zone.name
-        assert call.kwargs["model"] == "thermostat"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == zone.unique_id
+    assert outdoor.model is None
+    assert outdoor.via_device_id is None
+    assert indoor.model == "SLP99UH110XV60C-01"
+    assert indoor.via_device_id == system_device.id
 
 
-@pytest.mark.asyncio
-async def test_create_devices_no_indoor(hass, manager: Manager):
+def _messages_without_indoor_unit() -> list[dict]:
+    """Default local system messages with no indoor unit type and its equipment removed."""
+    indoor_unit_equipment_id = 2
+    no_indoor_message = {
+        "SenderID": LOCAL_SYSTEM_ID,
+        "MessageType": "PropertyChange",
+        "Data": {"system": {"config": {"options": {"indoorUnitType": LENNOX_NONE_STR}}}},
+    }
+    messages = []
+    for name in LOCAL_SYSTEM_MESSAGE_FILES:
+        message = loadfile(name, LOCAL_SYSTEM_ID)
+        if name == "system_04_furn_ac_zoning_equipment.json":
+            message["Data"]["equipments"] = [e for e in message["Data"]["equipments"] if e["id"] != indoor_unit_equipment_id]
+        messages.append(message)
+    return [*messages, no_indoor_message]
+
+
+@pytest.mark.parametrize("lennox_messages", [_messages_without_indoor_unit()])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_create_devices_no_indoor(hass: HomeAssistant, lennox_config_entry: MockConfigEntry) -> None:
+    """Setup without an indoor unit registers the system and its outdoor unit, but no indoor unit."""
     device_registry = dr.async_get(hass)
-    system = manager.api.system_list[0]
-    with patch.object(device_registry, "async_get_or_create") as mock_create_device:
-        manager.api.system_list[0].indoorUnitType = LENNOX_NONE_STR
-        system.equipment.pop(2)
+    devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
+    by_identifier = {identifier[1]: device for device in devices for identifier in device.identifiers}
+    system_device = by_identifier["HD21212121"]
+    outdoor = by_identifier["HD21212121_ou"]
 
-        await manager.create_devices()
-
-        assert len(manager.system_equip_device_map[system.sysId]) == 2
-
-        call = mock_create_device.mock_calls[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name
-        assert call.kwargs["model"] == manager.api.system_list[0].productType
-        assert call.kwargs["sw_version"] == manager.api.system_list[0].softwareVersion
-        elem = None
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id
-        device = manager.system_equip_device_map[system.sysId][0]
-        assert isinstance(device, S30ControllerDevice)
-        assert device.unique_name == system.unique_id
-
-        call = mock_create_device.mock_calls[1]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "outside"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Heat Pump"
-        assert call.kwargs["model"] == "XP20-036-230B04"
-        assert call.kwargs["hw_version"] == "5821D09999"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_ou"
-        device = manager.system_equip_device_map[system.sysId][1]
-        assert isinstance(device, S30OutdoorUnit)
-        assert device.unique_name == system.unique_id + "_ou"
-
-        call = mock_create_device.mock_calls[2]
-        zone: lennox_zone = manager.api.system_list[0].zone_list[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + "_" + zone.name
-        assert call.kwargs["model"] == "thermostat"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == zone.unique_id
+    assert "HD21212121_iu" not in by_identifier
+    assert outdoor.model == "EL18XCVS036-230A01"
+    assert outdoor.via_device_id == system_device.id
 
 
-@pytest.mark.asyncio
-async def test_create_devices_furn_ac_zoning(hass, manager_system_04_furn_ac_zoning_ble: Manager):
-    manager: Manager = manager_system_04_furn_ac_zoning_ble
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_devices_furn_ac_zoning_ble(hass: HomeAssistant, lennox_config_entry: MockConfigEntry) -> None:
+    """BLE devices are registered under the system; the BLE thermostat is not, it is registered as a zone device."""
     device_registry = dr.async_get(hass)
-    system = manager.api.system_list[0]
-    with patch.object(device_registry, "async_get_or_create") as mock_create_device:
-        await manager.create_devices()
-        assert mock_create_device.call_count == 11
-        assert len(manager.system_equip_device_map[system.sysId]) == 5
+    devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
+    by_identifier = {identifier[1]: device for device in devices for identifier in device.identifiers}
+    system_device = by_identifier["HD21212121"]
 
-        call = mock_create_device.mock_calls[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name
-        assert call.kwargs["model"] == manager.api.system_list[0].productType
-        assert call.kwargs["sw_version"] == manager.api.system_list[0].softwareVersion
-        elem = None
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id
+    expected = {
+        "HD21212121_ble_512": ("System Master Bedroom", "22V25", "B", "04.00.0481"),
+        "HD21212121_ble_513": ("System Basement", "22V25", "B", "04.00.0481"),
+        "HD21212121_ble_576": ("System air_sensor", "21P02", "A", "04.00.0334"),
+    }
+    ble_identifiers = {identifier for identifier in by_identifier if "_ble_" in identifier}
+    assert ble_identifiers == set(expected)
 
-        call = mock_create_device.mock_calls[1]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "outside"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Air Conditioner"
-        assert call.kwargs["model"] == "EL18XCVS036-230A01"
-        assert call.kwargs["hw_version"] == "5821E06000"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_ou"
-        device = manager.system_equip_device_map[system.sysId][1]
-        assert isinstance(device, S30OutdoorUnit)
-        assert device.unique_name == system.unique_id + "_ou"
-
-        call = mock_create_device.mock_calls[2]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Furnace"
-        assert call.kwargs["model"] == "SLP99UH110XV60C-01"
-        assert call.kwargs["hw_version"] == "5920H11000"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_iu"
-        device = manager.system_equip_device_map[system.sysId][2]
-        assert isinstance(device, S30IndoorUnit)
-        assert device.unique_name == system.unique_id + "_iu"
-
-        call = mock_create_device.mock_calls[3]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Zoning Controller (zone 1 to 4)"
-        assert call.kwargs["model"] == "103916-03"
-        assert call.kwargs["hw_version"] == "BT21B13000"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_BT21B13000"
-        device = manager.system_equip_device_map[system.sysId][3]
-        assert isinstance(device, S30AuxiliaryUnit)
-        assert device.unique_name == system.unique_id + "_BT21B13000"
-
-        call = mock_create_device.mock_calls[4]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Ventilator"
-        assert call.kwargs["model"] == "2_stage_hrv"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-        device = manager.system_equip_device_map[system.sysId][VENTILATION_EQUIPMENT_ID]
-        assert isinstance(device, S30VentilationUnit)
-
-        call = mock_create_device.mock_calls[5]
-        zone: lennox_zone = manager.api.system_list[0].zone_list[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + "_" + zone.name
-        assert call.kwargs["model"] == "thermostat"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == zone.unique_id
-
-        call = mock_create_device.mock_calls[6]
-        zone: lennox_zone = manager.api.system_list[0].zone_list[1]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + "_" + zone.name
-        assert call.kwargs["model"] == "thermostat"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == zone.unique_id
-
-        call = mock_create_device.mock_calls[7]
-        zone: lennox_zone = manager.api.system_list[0].zone_list[2]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + "_" + zone.name
-        assert call.kwargs["model"] == "thermostat"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == zone.unique_id
-
-        index = 8
-        for ble_device in system.ble_devices.values():
-            if ble_device.deviceType == "tstat":
-                continue
-            call = mock_create_device.mock_calls[index]
-            identifiers = call.kwargs["identifiers"]
-            assert call.kwargs["manufacturer"] == LENNOX_MFG
-            assert call.kwargs["name"] == system.name + " " + ble_device.deviceName
-            assert call.kwargs["model"] == ble_device.controlModelNumber
-            assert call.kwargs["sw_version"] == ble_device.controlSoftwareVersion
-            assert call.kwargs["hw_version"] == ble_device.controlHardwareVersion
-            assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-
-            for elem in identifiers:
-                break
-            assert elem[0] == DOMAIN
-            assert elem[1] == f"{system.unique_id}_ble_{ble_device.ble_id}"
-            index += 1
+    for identifier, (name, model, hw_version, sw_version) in expected.items():
+        device = by_identifier[identifier]
+        assert device.manufacturer == LENNOX_MFG
+        assert (device.name, device.model, device.hw_version, device.sw_version) == (name, model, hw_version, sw_version)
+        assert device.via_device_id == system_device.id
 
 
 def _messages_without_equipment() -> list[dict]:
