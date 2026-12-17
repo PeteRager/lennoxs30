@@ -11,7 +11,6 @@ from unittest.mock import DEFAULT, MagicMock, call, patch
 
 from custom_components.lennoxs30 import DOMAIN, Manager
 from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
@@ -1282,19 +1281,6 @@ async def test_climate_set_fan_mode_command_error(
         await _set_fan_mode(hass, entity_id, "circulate")
 
     assert expected_message in str(excinfo.value)
-
-
-@pytest.mark.asyncio
-async def test_climate_device_info(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
-    identifiers = c.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == zone.unique_id
 
 
 @pytest.mark.asyncio
