@@ -1125,53 +1125,59 @@ async def test_climate_set_hvac_mode_command_error(
     assert expected_message in str(excinfo.value)
 
 
-@pytest.mark.asyncio
-async def test_climate_hvac_action(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("central_zoning", "system_mode", "temp_operation", "hum_operation", "expected_action"),
+    [
+        (False, LENNOX_HVAC_OFF, LENNOX_TEMP_OPERATION_OFF, LENNOX_HUMID_OPERATION_OFF, HVACAction.OFF),
+        (False, LENNOX_HVAC_COOL, LENNOX_TEMP_OPERATION_OFF, LENNOX_HUMID_OPERATION_OFF, HVACAction.IDLE),
+        (False, LENNOX_HVAC_COOL, LENNOX_TEMP_OPERATION_COOLING, LENNOX_HUMID_OPERATION_OFF, HVACAction.COOLING),
+        (False, LENNOX_HVAC_COOL, LENNOX_TEMP_OPERATION_OFF, LENNOX_HUMID_OPERATION_DEHUMID, HVACAction.DRYING),
+        (False, LENNOX_HVAC_COOL, LENNOX_TEMP_OPERATION_OFF, LENNOX_HUMID_OPERATION_WAITING, HVACAction.IDLE),
+        (False, LENNOX_HVAC_COOL, LENNOX_TEMP_OPERATION_OFF, "unexpected_humdity_operation", "unexpected_humdity_operation"),
+        (True, LENNOX_HVAC_COOL, LENNOX_TEMP_OPERATION_COOLING, LENNOX_HUMID_OPERATION_OFF, HVACAction.COOLING),
+        # A temperature operation that is not a known action is reported as idle.
+        (True, LENNOX_HVAC_COOL, LENNOX_HUMID_OPERATION_WAITING, LENNOX_HUMID_OPERATION_OFF, HVACAction.IDLE),
+    ],
+    ids=[
+        "off",
+        "cool_idle",
+        "cooling",
+        "drying",
+        "humidity_waiting",
+        "unexpected_humidity_operation",
+        "central_cooling",
+        "unknown_temperature_operation",
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_hvac_action(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    central_zoning: bool,
+    system_mode: str,
+    temp_operation: str,
+    hum_operation: str,
+    expected_action: str,
+) -> None:
+    """The hvac action combines the zone's temperature and humidity operations, and reports unknown temperature operations as idle."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    messages = {
+        "zones": [
+            {
+                "id": 0,
+                "status": {"period": {"systemMode": system_mode}, "tempOperation": temp_operation, "humOperation": hum_operation},
+            }
+        ]
+    }
+    if central_zoning:
+        messages["system"] = {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}
+    await send_lennox_message(messages)
 
-    c = S30Climate(hass, manager, system, zone)
-
-    zone.systemMode = LENNOX_HVAC_OFF
-    zone.tempOperation = LENNOX_TEMP_OPERATION_OFF
-    zone.humOperation = LENNOX_HUMID_OPERATION_OFF
-    assert c.hvac_action == "off"
-
-    zone.systemMode = LENNOX_HVAC_COOL
-    zone.tempOperation = LENNOX_TEMP_OPERATION_OFF
-    zone.humOperation = LENNOX_HUMID_OPERATION_OFF
-    assert c.hvac_action == HVACAction.IDLE
-
-    zone.systemMode = LENNOX_HVAC_COOL
-    zone.tempOperation = LENNOX_TEMP_OPERATION_COOLING
-    zone.humOperation = LENNOX_HUMID_OPERATION_OFF
-    assert c.hvac_action == LENNOX_TEMP_OPERATION_COOLING
-
-    zone.systemMode = LENNOX_HVAC_COOL
-    zone.tempOperation = LENNOX_TEMP_OPERATION_OFF
-    zone.humOperation = LENNOX_HUMID_OPERATION_DEHUMID
-    assert c.hvac_action == HVACAction.DRYING
-
-    zone.systemMode = LENNOX_HVAC_COOL
-    zone.tempOperation = LENNOX_TEMP_OPERATION_OFF
-    zone.humOperation = LENNOX_HUMID_OPERATION_WAITING
-    assert c.hvac_action == HVACAction.IDLE
-
-    zone.tempOperation = LENNOX_TEMP_OPERATION_OFF
-    zone.humOperation = "unexpected_humdity_operation"
-    assert c.hvac_action == "unexpected_humdity_operation"
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    zone.tempOperation = LENNOX_TEMP_OPERATION_COOLING
-    assert c.hvac_action == HVACAction.COOLING
-
-    zone.systemMode = LENNOX_HVAC_COOL
-    zone.tempOperation = LENNOX_HUMID_OPERATION_WAITING
-    zone.humOperation = LENNOX_HUMID_OPERATION_OFF
-    assert c.hvac_action == HVACAction.IDLE
-    assert c.extra_state_attributes["tempOperation"] == LENNOX_HUMID_OPERATION_WAITING
+    state = hass.states.get(entity_id)
+    assert state.attributes.get("hvac_action") == expected_action
+    assert state.attributes.get("tempOperation") == temp_operation
 
 
 @pytest.mark.asyncio
