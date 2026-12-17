@@ -8,7 +8,7 @@
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30 import DOMAIN, Manager
 from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from lennoxs30api.s30api_async import (
@@ -24,6 +24,7 @@ from lennoxs30api.s30api_async import (
     LENNOX_HVAC_HEAT,
     LENNOX_HVAC_HEAT_COOL,
     LENNOX_HVAC_OFF,
+    LENNOX_PARAMETER_SINGLE_SETPOINT_MODE,
     LENNOX_SA_SETPOINT_STATE_AWAY,
     LENNOX_SA_SETPOINT_STATE_HOME,
     LENNOX_SA_STATE_DISABLED,
@@ -38,124 +39,126 @@ from lennoxs30api.s30api_async import (
 import pytest
 
 from homeassistant.components.climate import ClimateEntityFeature
-from homeassistant.components.climate.const import PRESET_AWAY, PRESET_NONE, HVACAction, HVACMode
-from homeassistant.const import UnitOfTemperature
+from homeassistant.components.climate.const import ATTR_MAX_TEMP, ATTR_MIN_TEMP, PRESET_AWAY, PRESET_NONE, HVACAction, HVACMode
+from homeassistant.const import Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 
-from tests.conftest import conf_test_exception_handling, conftest_base_entity_availability
+from tests.conftest import LennoxMessageSender, conf_test_exception_handling, conftest_base_entity_availability, lennox_messages_with_files
 
-
-@pytest.mark.asyncio
-async def test_climate_unique_id(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    assert c.unique_id == zone.unique_id
-    assert c.name == system.name + "_" + zone.name
+# Setpoint limits of zones 0 and 1 in tests/messages/system_04_furn_ac_zoning_zones.json, keyed by the imperial attribute name.
+ZONE_0_IMPERIAL_LIMITS = {"minCsp": 61, "maxCsp": 99, "minHsp": 40, "maxHsp": 86}
+ZONE_0_METRIC_LIMITS = {"minCsp": 16, "maxCsp": 37, "minHsp": 4.5, "maxHsp": 30}
+ZONE_0_CLIMATE = "HD21212121_0_T"
+ZONE_1_CLIMATE = "HD21212121_1_T"
 
 
-@pytest.mark.asyncio
-async def test_climate_min_max_c(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+def _set_single_setpoint_mode(node: object, value: str) -> None:
+    """Set every Single Setpoint Mode parameter found in a message."""
+    if isinstance(node, dict):
+        if node.get("pid") == LENNOX_PARAMETER_SINGLE_SETPOINT_MODE:
+            node["value"] = value
+        for child in node.values():
+            _set_single_setpoint_mode(child, value)
+    elif isinstance(node, list):
+        for child in node:
+            _set_single_setpoint_mode(child, value)
 
-    # Metric Tests
-    assert manager.is_metric is True
-    assert c.temperature_unit == UnitOfTemperature.CELSIUS
-    zone.systemMode = LENNOX_HVAC_OFF
-    assert c.min_temp == zone.minCspC
-    assert c.max_temp == zone.maxHspC
 
-    zone.systemMode = LENNOX_HVAC_COOL
-    assert c.min_temp == zone.minCspC
-    assert c.max_temp == zone.maxCspC
-
-    zone.systemMode = LENNOX_HVAC_HEAT
-    assert c.min_temp == zone.minHspC
-    assert c.max_temp == zone.maxHspC
-
-    zone.systemMode = LENNOX_HVAC_EMERGENCY_HEAT
-    assert c.min_temp == zone.minHspC
-    assert c.max_temp == zone.maxHspC
-
-    assert system.single_setpoint_mode is True
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c.min_temp == zone.minCspC
-    assert c.max_temp == zone.maxHspC
-
-    system.single_setpoint_mode = False
-    assert system.single_setpoint_mode is False
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c.min_temp == zone.minHspC
-    assert c.max_temp == zone.maxCspC
-
-    # Zoning tests, switching the central mode disabled all zone except zone 0
-    zone1.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c1.min_temp == zone1.minHspC
-    assert c1.max_temp == zone1.maxCspC
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.min_temp == zone.minHspC
-    assert c.max_temp == zone.maxCspC
-    assert c1.min_temp == zone1.minHspC
-    assert c1.max_temp == zone1.maxCspC
+@pytest.fixture(name="lennox_messages")
+def lennox_messages_single_setpoint_fixture(single_setpoint_mode: bool) -> list[dict]:
+    """The local system messages, with the system's single setpoint mode set as parametrized."""
+    messages = lennox_messages_with_files()
+    _set_single_setpoint_mode(messages, "1" if single_setpoint_mode else "0")
+    return messages
 
 
 @pytest.mark.asyncio
-async def test_climate_min_max_f(hass, manager_mz: Manager, caplog):
-    manager: Manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
+@pytest.mark.parametrize(
+    ("system_mode", "single_setpoint_mode", "min_attr", "max_attr"),
+    [
+        (LENNOX_HVAC_OFF, True, "minCsp", "maxHsp"),
+        (LENNOX_HVAC_COOL, True, "minCsp", "maxCsp"),
+        (LENNOX_HVAC_HEAT, True, "minHsp", "maxHsp"),
+        (LENNOX_HVAC_EMERGENCY_HEAT, True, "minHsp", "maxHsp"),
+        (LENNOX_HVAC_HEAT_COOL, True, "minCsp", "maxHsp"),
+        (LENNOX_HVAC_HEAT_COOL, False, "minHsp", "maxCsp"),
+    ],
+    ids=["off", "cool", "heat", "emergency_heat", "heat_cool_single_setpoint", "heat_cool_dual_setpoint"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_min_max(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    unit_system: UnitSystem,
+    system_mode: str,
+    min_attr: str,
+    max_attr: str,
+) -> None:
+    """The climate min and max temperatures follow the zone's system mode and the unit system."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    assert entity_id is not None
 
+    await send_lennox_message({"zones": [{"id": 0, "status": {"period": {"systemMode": system_mode}}}]})
+
+    limits = ZONE_0_METRIC_LIMITS if unit_system is METRIC_SYSTEM else ZONE_0_IMPERIAL_LIMITS
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ATTR_MIN_TEMP] == limits[min_attr]
+    assert state.attributes[ATTR_MAX_TEMP] == limits[max_attr]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_min_max_central_zoning(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    unit_system: UnitSystem,
+) -> None:
+    """Zone min and max temperatures are unchanged when the system switches to central zoning mode."""
+    zone_0_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    zone_1_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    assert zone_0_entity_id is not None
+    assert zone_1_entity_id is not None
+
+    limits = ZONE_0_METRIC_LIMITS if unit_system is METRIC_SYSTEM else ZONE_0_IMPERIAL_LIMITS
+    await send_lennox_message(
+        {
+            "zones": [
+                {"id": 0, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}},
+                {"id": 1, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}},
+            ]
+        }
+    )
+    for entity_id in (zone_0_entity_id, zone_1_entity_id):
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.attributes[ATTR_MIN_TEMP] == limits["minHsp"]
+        assert state.attributes[ATTR_MAX_TEMP] == limits["maxCsp"]
+
+    # Switching to central mode disables all zones except zone 0, which then uses the system setpoints.
+    await send_lennox_message({"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}})
+    for entity_id in (zone_0_entity_id, zone_1_entity_id):
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.attributes[ATTR_MIN_TEMP] == limits["minHsp"]
+        assert state.attributes[ATTR_MAX_TEMP] == limits["maxCsp"]
+
+
+@pytest.mark.asyncio
+async def test_climate_min_max_invalid_mode(hass, manager_mz: Manager, caplog):
+    manager: Manager = manager_mz
     manager.is_metric = False
-
-    assert manager.is_metric is False
-    assert c.temperature_unit == UnitOfTemperature.FAHRENHEIT
-    zone.systemMode = LENNOX_HVAC_OFF
-    assert c.min_temp == zone.minCsp
-    assert c.max_temp == zone.maxHsp
-
-    zone.systemMode = LENNOX_HVAC_COOL
-    assert c.min_temp == zone.minCsp
-    assert c.max_temp == zone.maxCsp
-
-    zone.systemMode = LENNOX_HVAC_HEAT
-    assert c.min_temp == zone.minHsp
-    assert c.max_temp == zone.maxHsp
-
-    zone.systemMode = LENNOX_HVAC_EMERGENCY_HEAT
-    assert c.min_temp == zone.minHsp
-    assert c.max_temp == zone.maxHsp
-
-    assert system.single_setpoint_mode is True
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c.min_temp == zone.minCsp
-    assert c.max_temp == zone.maxHsp
-
-    system.single_setpoint_mode = False
-    assert system.single_setpoint_mode is False
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c.min_temp == zone.minHsp
-    assert c.max_temp == zone.maxCsp
-
-    # Zoning tests, switching the central mode disabled all zone except zone 0
-    zone1.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c1.min_temp == zone1.minHsp
-    assert c1.max_temp == zone1.maxCsp
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.min_temp == zone.minHsp
-    assert c.max_temp == zone.maxCsp
-    assert c1.min_temp == zone1.minHsp
-    assert c1.max_temp == zone1.maxCsp
-    system.zoningMode = LENNOX_ZONING_MODE_ZONED
+    system: lennox_system = manager.api.system_list[0]
+    zone: lennox_zone = system.zone_list[0]
+    c = S30Climate(hass, manager, system, zone)
 
     with caplog.at_level(logging.WARNING):
         caplog.clear()
