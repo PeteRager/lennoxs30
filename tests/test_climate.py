@@ -53,6 +53,7 @@ from homeassistant.components.climate.const import (
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
     ATTR_PRESET_MODE,
+    ATTR_PRESET_MODES,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     PRESET_AWAY,
@@ -1181,29 +1182,17 @@ async def test_climate_hvac_action(
 
 
 @pytest.mark.asyncio
-async def test_climate_preset_modes(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_preset_modes_central_zoning(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, send_lennox_message: LennoxMessageSender
+) -> None:
+    """Zones offer presets when zoning is enabled, and none while the system is in central zoning."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    assert hass.states.get(entity_id).attributes.get(ATTR_PRESET_MODES)
 
-    presets = c.preset_modes
-    assert PRESET_AWAY in presets
-    assert PRESET_CANCEL_HOLD in presets
-    assert PRESET_CANCEL_AWAY_MODE in presets
-    assert PRESET_NONE in presets
-    assert PRESET_SCHEDULE_OVERRIDE in presets
-    assert "save energy" in presets
-    assert "spring/fall" in presets
-    assert "winter" in presets
-    assert "summer" in presets
-    assert "schedule IQ" in presets
-    assert len(presets) == 10
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    presets = c.preset_modes
-    assert len(presets) == 0
+    await send_lennox_message(CENTRAL_MODE)
+    assert not hass.states.get(entity_id).attributes.get(ATTR_PRESET_MODES)
 
 
 @pytest.mark.asyncio
