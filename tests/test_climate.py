@@ -68,7 +68,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event, async_track_state_report_event
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 
-from tests.conftest import LennoxMessageSender, lennox_messages_with_files
+from tests.conftest import LOCAL_SYSTEM_ID, LennoxMessageSender, lennox_messages_with_files, loadfile
 
 # Setpoint limits of zones 0 and 1 in tests/messages/system_04_furn_ac_zoning_zones.json, keyed by the imperial attribute name.
 ZONE_0_IMPERIAL_LIMITS = {"minCsp": 61, "maxCsp": 99, "minHsp": 40, "maxHsp": 86}
@@ -386,6 +386,12 @@ SMART_AWAY_ON = {"occupancy": {"smartAway": {"config": {"enabled": True}, "statu
 SMART_AWAY_OFF = {"occupancy": {"smartAway": {"config": {"enabled": False}, "status": {"state": LENNOX_SA_STATE_DISABLED}}}}
 CENTRAL_MODE = {"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}}
 WINTER_SCHEDULE = {"schedules": [{"id": 2, "schedule": {"name": "winter"}}]}
+# Named schedules from the system configuration, which the zones offer as presets.
+SCHEDULES_MESSAGE = {
+    "SenderID": LOCAL_SYSTEM_ID,
+    "MessageType": "PropertyChange",
+    "Data": {"schedules": loadfile("config_response_system_01.json")["Data"]["schedules"]},
+}
 
 
 @contextmanager
@@ -1193,6 +1199,27 @@ async def test_climate_preset_modes_central_zoning(
 
     await send_lennox_message(CENTRAL_MODE)
     assert not hass.states.get(entity_id).attributes.get(ATTR_PRESET_MODES)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("lennox_messages", [[*lennox_messages_with_files(), SCHEDULES_MESSAGE]])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_preset_modes_from_schedules(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """Named schedules from the system configuration are offered as presets alongside the standard ones."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    presets = hass.states.get(entity_id).attributes.get(ATTR_PRESET_MODES)
+    assert set(presets) == {
+        PRESET_AWAY,
+        PRESET_CANCEL_HOLD,
+        PRESET_CANCEL_AWAY_MODE,
+        PRESET_SCHEDULE_OVERRIDE,
+        PRESET_NONE,
+        "save energy",
+        "schedule IQ",
+        "spring/fall",
+        "winter",
+        "summer",
+    }
 
 
 @pytest.mark.asyncio
