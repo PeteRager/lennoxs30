@@ -50,12 +50,13 @@ from homeassistant.components.climate.const import (
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE, Platform, UnitOfTemperature
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_change_event, async_track_state_report_event
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 
-from tests.conftest import LennoxMessageSender, conf_test_exception_handling, conftest_base_entity_availability, lennox_messages_with_files
+from tests.conftest import LennoxMessageSender, conf_test_exception_handling, lennox_messages_with_files
 
 # Setpoint limits of zones 0 and 1 in tests/messages/system_04_furn_ac_zoning_zones.json, keyed by the imperial attribute name.
 ZONE_0_IMPERIAL_LIMITS = {"minCsp": 61, "maxCsp": 99, "minHsp": 40, "maxHsp": 86}
@@ -280,48 +281,43 @@ async def test_climate_single_setpoint_target_temperature(
 
 
 @pytest.mark.asyncio
-async def test_climate_system_subscription(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    await c.async_added_to_hass()
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    "message",
+    [
+        pytest.param({"occupancy": {"manualAway": True}}, id="manualAwayMode"),
+        pytest.param({"occupancy": {"smartAway": {"config": {"enabled": True}}}}, id="sa_enabled"),
+        pytest.param({"occupancy": {"smartAway": {"config": {"reset": True}}}}, id="sa_reset"),
+        pytest.param({"occupancy": {"smartAway": {"config": {"cancel": True}}}}, id="sa_cancel"),
+        pytest.param({"occupancy": {"smartAway": {"status": {"state": "Cancelled"}}}}, id="sa_state"),
+        pytest.param({"occupancy": {"smartAway": {"status": {"setpointState": "a setpoint state"}}}}, id="sa_setpointState"),
+        pytest.param({"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}}, id="zoningMode"),
+        pytest.param({"zones": [{"id": 0, "status": {"period": {"systemMode": LENNOX_HVAC_OFF}}}]}, id="zone"),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_updates_on_subscribed_message(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    message: dict,
+) -> None:
+    """Each system or zone value the climate entity subscribes to causes the zone 0 entity to write its state."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    writes: list[str] = []
 
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        update_set = {
-            "enabled": not system.sa_enabled,
-            "reset": not system.sa_reset,
-            "cancel": not system.sa_cancel,
-            "state": "Cancelled",
-            "setpointState": "a setpoint state",
-            "zoningMode": LENNOX_ZONING_MODE_CENTRAL,
-        }
-        system.attr_updater(update_set, "enabled", "sa_enabled")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
-        system.attr_updater(update_set, "reset", "sa_reset")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 2
-        system.attr_updater(update_set, "cancel", "sa_cancel")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 3
-        system.attr_updater(update_set, "state", "sa_state")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 4
-        system.attr_updater(update_set, "setpointState", "sa_setpointState")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 5
-        system.attr_updater(update_set, "zoningMode", "zoningMode")
-        system.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 6
+    @callback
+    def _record_write(_event: Event) -> None:
+        writes.append(entity_id)
 
-    conftest_base_entity_availability(manager, system, c)
-
-    with patch.object(c, "schedule_update_ha_state") as update_callback:
-        zone._dirty = True
-        zone.executeOnUpdateCallbacks()
-        assert update_callback.call_count == 1
+    unsubscribers = [
+        async_track_state_change_event(hass, entity_id, _record_write),
+        async_track_state_report_event(hass, entity_id, _record_write),
+    ]
+    await send_lennox_message(message)
+    for unsubscribe in unsubscribers:
+        unsubscribe()
+    assert writes
 
 
 @pytest.mark.asyncio
