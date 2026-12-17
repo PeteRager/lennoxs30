@@ -10,11 +10,18 @@ from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
-from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, create_lennox_config_entry, lennox_messages_heat_pump, loadfile
+from tests.conftest import (
+    LOCAL_SYSTEM_ID,
+    LOCAL_SYSTEM_MESSAGE_FILES,
+    create_lennox_config_entry,
+    lennox_messages_heat_pump,
+    lennox_messages_with_repeater,
+    loadfile,
+)
 
 CLOUD_CONFIG_ENTRY = create_lennox_config_entry(
     **{CONF_CLOUD_CONNECTION: True, CONF_EMAIL: "cloud@example.com", CONF_PASSWORD: "test-password"}
@@ -159,6 +166,19 @@ async def test_ble_binary_sensor_unknown_model(
     unique_ids = {entry.unique_id for entry in er.async_entries_for_config_entry(entity_registry, lennox_config_entry.entry_id)}
     assert not [unique_id for unique_id in unique_ids if unique_id.startswith("HD21212121_BLE_513_")]
     assert "HD21212121_BLE_COMMSTATUS_513" in unique_ids
+
+
+@pytest.mark.parametrize("lennox_messages", [lennox_messages_with_repeater()], ids=["repeater_22v26"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_22v26_repeater_binary_sensors(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The 22V26 repeater gets its comm status and alarm/device state binary sensors, all on."""
+    assert not _binary_sensor_errors(caplog)
+    for unique_id in ("HD21212121_BLE_COMMSTATUS_640", "HD21212121_BLE_640_4001", "HD21212121_BLE_640_4002"):
+        entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, unique_id)
+        assert entity_id is not None
+        assert hass.states.get(entity_id).state == STATE_ON
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")

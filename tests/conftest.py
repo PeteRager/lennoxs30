@@ -206,6 +206,15 @@ def lennox_messages_heat_pump() -> list[dict]:
     return [*lennox_messages_with_files(), heat_pump_message]
 
 
+def lennox_messages_with_repeater() -> list[dict]:
+    """Default local system messages with a 22V26 BLE repeater (WDN 640) added, for use as the lennox_messages parametrization."""
+    messages = [loadfile(name, LOCAL_SYSTEM_ID) for name in LOCAL_SYSTEM_MESSAGE_FILES]
+    ble_message = next(message for message in messages if "ble" in message["Data"])
+    repeater = loadfile("system_04_furn_ac_zoning_ble_repeater.json", LOCAL_SYSTEM_ID)
+    ble_message["Data"]["ble"]["devices"].extend(repeater["Data"]["ble"]["devices"])
+    return messages
+
+
 @pytest.fixture(name="lennox_messages")
 def lennox_messages_fixture() -> list[dict]:
     """Messages returned by the mocked S30 message pump, override to change the system configuration."""
@@ -236,9 +245,11 @@ class MockLennoxApi:
         self._subscribed = asyncio.Event()
         self._cloud_status = "online"
         self._cloud_status_polled = asyncio.Event()
+        self.api: s30api_async | None = None
 
     async def server_connect(self, api: s30api_async) -> None:
-        """Fail with a connection error while disconnected, otherwise set up the cloud homes or the local homes."""
+        """Fail with a connection error while disconnected, otherwise set up the local homes."""
+        self.api = api
         if not self._connected:
             self._connect_failed.set()
             raise S30Exception("Connection refused", EC_COMMS_ERROR, 0)
