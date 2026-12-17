@@ -963,26 +963,40 @@ async def test_climate_current_temperature_bad_status(
 
 
 @pytest.mark.asyncio
-async def test_climate_hvac_mode(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize(
+    ("zone_unique_id", "system_mode", "central_zoning", "expected_state"),
+    [
+        (ZONE_0_CLIMATE, LENNOX_HVAC_HEAT_COOL, False, HVACMode.HEAT_COOL),
+        (ZONE_0_CLIMATE, LENNOX_HVAC_EMERGENCY_HEAT, False, HVACMode.HEAT),
+        (ZONE_0_CLIMATE, LENNOX_HVAC_COOL, False, HVACMode.COOL),
+        (ZONE_0_CLIMATE, LENNOX_HVAC_EMERGENCY_HEAT, True, HVACMode.HEAT),
+        # A zone disabled by central zoning keeps reporting its system mode.
+        (ZONE_1_CLIMATE, LENNOX_HVAC_COOL, True, HVACMode.COOL),
+    ],
+    ids=["zone0_heat_cool", "zone0_emergency_heat", "zone0_cool", "zone0_central", "zone1_central_disabled"],
+)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_hvac_mode(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    zone_unique_id: str,
+    system_mode: str,
+    central_zoning: bool,
+    expected_state: HVACMode,
+) -> None:
+    """The hvac mode is the zone system mode, with emergency heat reported as heat and heat cool as heat_cool."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, zone_unique_id)
+    assert entity_id is not None
 
-    assert c.hvac_mode == HVACMode.HEAT
-    assert c1.hvac_mode == HVACMode.COOL
+    zone_id = 0 if zone_unique_id == ZONE_0_CLIMATE else 1
+    messages = {"zones": [{"id": zone_id, "status": {"period": {"systemMode": system_mode}}}]}
+    if central_zoning:
+        messages["system"] = {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}
+    await send_lennox_message(messages)
 
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    assert c.hvac_mode == HVACMode.HEAT_COOL
-
-    zone.systemMode = LENNOX_HVAC_EMERGENCY_HEAT
-    assert c.hvac_mode == HVACMode.HEAT
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.hvac_mode == HVACMode.HEAT
-    assert c1.hvac_mode == HVACMode.COOL
+    assert hass.states.get(entity_id).state == expected_state
 
 
 @pytest.mark.asyncio
