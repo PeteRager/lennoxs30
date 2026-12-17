@@ -10,6 +10,7 @@ from syrupy.assertion import SnapshotAssertion
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
 ZONE_0_CLIMATE = "HD21212121_0_T"
 ZONE_2_CLIMATE = "HD21212121_2_T"
@@ -38,6 +39,7 @@ async def test_climate_registered_for_active_zones(entity_registry: er.EntityReg
     assert (entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, unique_id) is not None) is expected
 
 
+@pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
 @pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
 async def test_climate_snapshot(
     hass: HomeAssistant,
@@ -45,5 +47,5 @@ async def test_climate_snapshot(
     snapshot: SnapshotAssertion,
     lennox_config_entry: MockConfigEntry,
 ) -> None:
-    """Test the climate entities created for a local S30 with zoning."""
+    """Test the climate entities created for a local S30 with zoning, in metric and imperial units."""
     await snapshot_platform(hass, entity_registry, snapshot, lennox_config_entry.entry_id)

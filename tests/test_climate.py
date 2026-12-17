@@ -1000,19 +1000,6 @@ async def test_climate_hvac_mode(
 
 
 @pytest.mark.asyncio
-async def test_climate_target_temperature_step(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-
-    assert c.target_temperature_step == 0.5
-    manager.is_metric = False
-    assert c.target_temperature_step == 1.0
-
-
-@pytest.mark.asyncio
 async def test_climate_hvac_modes(hass, manager_mz: Manager):
     manager = manager_mz
     system: lennox_system = manager.api.system_list[0]

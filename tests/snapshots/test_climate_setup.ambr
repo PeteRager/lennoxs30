@@ -1,5 +1,376 @@
 # serializer version: 1
-# name: test_climate_snapshot[climate.system_basement-entry]
+# name: test_climate_snapshot[imperial][climate.system_basement-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
+        'auto',
+        'on',
+        'circulate',
+      ]),
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.COOL: 'cool'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.HEAT_COOL: 'heat_cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_HUMIDITY: 'max_humidity'>: 60,
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 99,
+      <ClimateEntityCapabilityAttribute.MIN_HUMIDITY: 'min_humidity'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'away',
+        'cancel hold',
+        'cancel away mode',
+        'schedule hold',
+        'none',
+      ]),
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      <ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT: 'temperature_unit'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_2_T')]>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.system_basement',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Basement',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_Basement',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 157>,
+    'translation_key': None,
+    'unique_id': 'HD21212121_2_T',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_climate_snapshot[imperial][climate.system_basement-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'allergenDefender': False,
+      'aux': False,
+      'balancePoint': 'none',
+      'coolCoast': False,
+      <ClimateEntityStateAttribute.CURRENT_HUMIDITY: 'current_humidity'>: 50,
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 64,
+      'damper': 100,
+      'defrost': False,
+      'demand': 0,
+      'fan': 'off',
+      <ClimateEntityStateAttribute.FAN_MODE: 'fan_mode'>: 'auto',
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
+        'auto',
+        'on',
+        'circulate',
+      ]),
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement',
+      'heatCoast': False,
+      'humOperation': 'off',
+      <ClimateEntityStateAttribute.TARGET_HUMIDITY: 'humidity'>: 44,
+      'humidityMode': 'dehumidify',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: 'off',
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.COOL: 'cool'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.HEAT_COOL: 'heat_cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_HUMIDITY: 'max_humidity'>: 60,
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 99,
+      <ClimateEntityCapabilityAttribute.MIN_HUMIDITY: 'min_humidity'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 40,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: 'none',
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'away',
+        'cancel hold',
+        'cancel away mode',
+        'schedule hold',
+        'none',
+      ]),
+      'ssr': False,
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 157>,
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      'tempOperation': 'off',
+      <ClimateEntityStateAttribute.TARGET_TEMPERATURE: 'temperature'>: None,
+      <ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT: 'temperature_unit'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+      'ventilation': True,
+      'zoneEnabled': True,
+      'zoningMode': 'zoned',
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.system_basement',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_climate_snapshot[imperial][climate.system_main_floor-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
+        'auto',
+        'on',
+        'circulate',
+      ]),
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.COOL: 'cool'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.HEAT_COOL: 'heat_cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_HUMIDITY: 'max_humidity'>: 60,
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 99,
+      <ClimateEntityCapabilityAttribute.MIN_HUMIDITY: 'min_humidity'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'away',
+        'cancel hold',
+        'cancel away mode',
+        'schedule hold',
+        'none',
+      ]),
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      <ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT: 'temperature_unit'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_0_T')]>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.system_main_floor',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Main Floor',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_Main Floor',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 158>,
+    'translation_key': None,
+    'unique_id': 'HD21212121_0_T',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_climate_snapshot[imperial][climate.system_main_floor-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'allergenDefender': False,
+      'aux': False,
+      'balancePoint': 'none',
+      'coolCoast': False,
+      <ClimateEntityStateAttribute.CURRENT_HUMIDITY: 'current_humidity'>: 50,
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 69,
+      'damper': 100,
+      'defrost': False,
+      'demand': 0,
+      'fan': 'off',
+      <ClimateEntityStateAttribute.FAN_MODE: 'fan_mode'>: 'auto',
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
+        'auto',
+        'on',
+        'circulate',
+      ]),
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor',
+      'heatCoast': False,
+      'humOperation': 'off',
+      <ClimateEntityStateAttribute.TARGET_HUMIDITY: 'humidity'>: 44,
+      'humidityMode': 'dehumidify',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.IDLE: 'idle'>,
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.COOL: 'cool'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.HEAT_COOL: 'heat_cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_HUMIDITY: 'max_humidity'>: 60,
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 99,
+      <ClimateEntityCapabilityAttribute.MIN_HUMIDITY: 'min_humidity'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 40,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: 'none',
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'away',
+        'cancel hold',
+        'cancel away mode',
+        'schedule hold',
+        'none',
+      ]),
+      'ssr': False,
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 158>,
+      <ClimateEntityStateAttribute.TARGET_TEMP_HIGH: 'target_temp_high'>: 72,
+      <ClimateEntityStateAttribute.TARGET_TEMP_LOW: 'target_temp_low'>: 64,
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      'tempOperation': 'off',
+      <ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT: 'temperature_unit'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+      'ventilation': True,
+      'zoneEnabled': True,
+      'zoningMode': 'zoned',
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.system_main_floor',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat_cool',
+  })
+# ---
+# name: test_climate_snapshot[imperial][climate.system_upper_floor-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
+        'auto',
+        'on',
+        'circulate',
+      ]),
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.COOL: 'cool'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.HEAT_COOL: 'heat_cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_HUMIDITY: 'max_humidity'>: 60,
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 99,
+      <ClimateEntityCapabilityAttribute.MIN_HUMIDITY: 'min_humidity'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 40,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'away',
+        'cancel hold',
+        'cancel away mode',
+        'schedule hold',
+        'none',
+      ]),
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      <ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT: 'temperature_unit'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_1_T')]>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.system_upper_floor',
+    'has_entity_name': False,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'System_Upper Floor',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'System_Upper Floor',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': <ClimateEntityFeature: 158>,
+    'translation_key': None,
+    'unique_id': 'HD21212121_1_T',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_climate_snapshot[imperial][climate.system_upper_floor-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'allergenDefender': False,
+      'aux': False,
+      'balancePoint': 'none',
+      'coolCoast': False,
+      <ClimateEntityStateAttribute.CURRENT_HUMIDITY: 'current_humidity'>: 50,
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 72,
+      'damper': 100,
+      'defrost': False,
+      'demand': 0,
+      'fan': 'off',
+      <ClimateEntityStateAttribute.FAN_MODE: 'fan_mode'>: 'auto',
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
+        'auto',
+        'on',
+        'circulate',
+      ]),
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor',
+      'heatCoast': False,
+      'humOperation': 'off',
+      <ClimateEntityStateAttribute.TARGET_HUMIDITY: 'humidity'>: 44,
+      'humidityMode': 'dehumidify',
+      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.IDLE: 'idle'>,
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
+        <HVACMode.OFF: 'off'>,
+        <HVACMode.COOL: 'cool'>,
+        <HVACMode.HEAT: 'heat'>,
+        <HVACMode.HEAT_COOL: 'heat_cool'>,
+      ]),
+      <ClimateEntityCapabilityAttribute.MAX_HUMIDITY: 'max_humidity'>: 60,
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 99,
+      <ClimateEntityCapabilityAttribute.MIN_HUMIDITY: 'min_humidity'>: 40,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 40,
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: 'none',
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
+        'away',
+        'cancel hold',
+        'cancel away mode',
+        'schedule hold',
+        'none',
+      ]),
+      'ssr': False,
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 158>,
+      <ClimateEntityStateAttribute.TARGET_TEMP_HIGH: 'target_temp_high'>: 72,
+      <ClimateEntityStateAttribute.TARGET_TEMP_LOW: 'target_temp_low'>: 59,
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      'tempOperation': 'off',
+      <ClimateEntityCapabilityAttribute.TEMPERATURE_UNIT: 'temperature_unit'>: <UnitOfTemperature.FAHRENHEIT: '°F'>,
+      'ventilation': True,
+      'zoneEnabled': True,
+      'zoningMode': 'zoned',
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.system_upper_floor',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat_cool',
+  })
+# ---
+# name: test_climate_snapshot[metric][climate.system_basement-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -61,7 +432,7 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_climate_snapshot[climate.system_basement-state]
+# name: test_climate_snapshot[metric][climate.system_basement-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'allergenDefender': False,
@@ -122,7 +493,7 @@
     'state': 'off',
   })
 # ---
-# name: test_climate_snapshot[climate.system_main_floor-entry]
+# name: test_climate_snapshot[metric][climate.system_main_floor-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -184,7 +555,7 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_climate_snapshot[climate.system_main_floor-state]
+# name: test_climate_snapshot[metric][climate.system_main_floor-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'allergenDefender': False,
@@ -246,7 +617,7 @@
     'state': 'heat_cool',
   })
 # ---
-# name: test_climate_snapshot[climate.system_upper_floor-entry]
+# name: test_climate_snapshot[metric][climate.system_upper_floor-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -308,7 +679,7 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_climate_snapshot[climate.system_upper_floor-state]
+# name: test_climate_snapshot[metric][climate.system_upper_floor-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'allergenDefender': False,
