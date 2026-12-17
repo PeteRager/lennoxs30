@@ -360,7 +360,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
     )
     try:
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, manager.async_shutdown)
+        entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, manager.async_shutdown))
         hass.data[DOMAIN][entry.unique_id] = {MANAGER: manager}
         await manager.s30_initialize()
     except S30Exception as err:
