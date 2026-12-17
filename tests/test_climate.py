@@ -42,12 +42,15 @@ from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
+    SERVICE_SET_FAN_MODE,
     SERVICE_SET_HUMIDITY,
     SERVICE_SET_HVAC_MODE,
     SERVICE_SET_PRESET_MODE,
     ClimateEntityFeature,
 )
 from homeassistant.components.climate.const import (
+    ATTR_FAN_MODE,
+    ATTR_FAN_MODES,
     ATTR_HUMIDITY,
     ATTR_HVAC_MODE,
     ATTR_MAX_TEMP,
@@ -1196,62 +1199,89 @@ async def test_climate_preset_modes_central_zoning(
 
 
 @pytest.mark.asyncio
-async def test_climate_fan_mode(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
-    assert c.fan_mode == "auto"
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.fan_mode is None
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_fan_mode_central_zoning(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, send_lennox_message: LennoxMessageSender
+) -> None:
+    """A zone offers and reports fan modes while zoning is enabled, and none in central zoning."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    attributes = hass.states.get(entity_id).attributes
+    assert attributes.get(ATTR_FAN_MODE) == "auto"
+    assert sorted(attributes.get(ATTR_FAN_MODES)) == ["auto", "circulate", "on"]
+
+    await send_lennox_message(CENTRAL_MODE)
+    attributes = hass.states.get(entity_id).attributes
+    assert attributes.get(ATTR_FAN_MODE) is None
+    assert attributes.get(ATTR_FAN_MODES, []) == []
 
 
-@pytest.mark.asyncio
-async def test_climate_fan_modes(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
-    modes = c.fan_modes
-    assert len(modes) == 3
-    assert "auto" in modes
-    assert "circulate" in modes
-    assert "on" in modes
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    modes = c.fan_modes
-    assert len(modes) == 0
+async def _set_fan_mode(hass: HomeAssistant, entity_id: str, fan_mode: str) -> None:
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_FAN_MODE,
+        {TargetKey.ENTITY_ID: entity_id, ATTR_FAN_MODE: fan_mode},
+        blocking=True,
+    )
 
 
-@pytest.mark.asyncio
-async def test_climate_set_fan_mode(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
-    zone.systemMode = LENNOX_HVAC_HEAT
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize("fan_mode", ["auto", "circulate", "on"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_fan_mode(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    fan_mode: str,
+) -> None:
+    """Setting a fan mode sends it to the zone."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
 
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setFanMode") as setFanMode:
-        caplog.clear()
-        await c.async_set_fan_mode("circulate")
-        assert setFanMode.call_count == 1
-        assert setFanMode.await_args[0][0] == "circulate"
+    with patch.object(lennox_zone, "setFanMode") as set_fan_mode:
+        await _set_fan_mode(hass, entity_id, fan_mode)
 
-    await conf_test_exception_handling(zone, "setFanMode", c, c.async_set_fan_mode, fan_mode="auto")
+    set_fan_mode.assert_awaited_once_with(fan_mode)
 
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    with caplog.at_level(logging.ERROR), patch.object(zone, "setFanMode") as setFanMode:
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_fan_mode("circulate")
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "disabled" in str(ex)
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_fan_mode_zone_disabled(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A zone disabled by central zoning has no fan mode feature, so the service is rejected."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(CENTRAL_MODE)
+
+    with patch.object(lennox_zone, "setFanMode") as set_fan_mode, pytest.raises(ServiceNotSupported):
+        await _set_fan_mode(hass, entity_id, "circulate")
+
+    set_fan_mode.assert_not_called()
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_fan_mode_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending a fan mode are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+
+    with patch.object(lennox_zone, "setFanMode", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await _set_fan_mode(hass, entity_id, "circulate")
+
+    assert expected_message in str(excinfo.value)
 
 
 @pytest.mark.asyncio
