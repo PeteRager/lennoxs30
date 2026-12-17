@@ -93,66 +93,66 @@ async def test_s30_base_entity_init(hass, manager: Manager, caplog):
     c = TestEntity(manager, system)
     assert c._manager == manager
     assert c._system == system
-    assert c.available == True
-    assert c.should_poll == False
-    assert c.update() == True
+    assert c.available
+    assert not c.should_poll
+    assert c.update()
 
 
 @pytest.mark.asyncio
 async def test_s30_base_entity_subscription(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
-    assert manager.connected == True
+    assert manager.connected
     c = TestEntity(manager, system)
     await c.async_added_to_hass()
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_RETRY_WAIT)
         assert update_callback.call_count == 1
-        assert c.available == False
+        assert not c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 1
-        assert c.available == True
+        assert c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 0
-        assert c.available == True
+        assert c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_LOGIN_FAILED)
         assert update_callback.call_count == 1
-        assert c.available == False
+        assert not c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_LOGIN_FAILED)
         assert update_callback.call_count == 0
-        assert c.available == False
+        assert not c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         manager.update_state(DS_CONNECTED)
         assert update_callback.call_count == 1
-        assert c.available == True
+        assert c.available
         system.attr_updater({"status": "online"}, "status", "cloud_status")
         system.executeOnUpdateCallbacks()
         assert update_callback.call_count == 2
-        assert c.available == True
+        assert c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         system.attr_updater({"status": "offline"}, "status", "cloud_status")
         system.executeOnUpdateCallbacks()
         assert update_callback.call_count == 1
-        assert c.available == False
+        assert not c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         system.attr_updater({"status": None}, "status", "cloud_status")
         system.executeOnUpdateCallbacks()
         assert update_callback.call_count == 1
-        assert c.available == True
+        assert c.available
 
     with patch.object(c, "schedule_update_ha_state") as update_callback:
         system.attr_updater({"status": "otherValue"}, "status", "cloud_status")
         system.executeOnUpdateCallbacks()
         assert update_callback.call_count == 1
-        assert c.available == True
+        assert c.available
