@@ -170,6 +170,17 @@ def lennox_config_entry_fixture() -> MockConfigEntry:
     return create_lennox_config_entry()
 
 
+def create_lennox_cloud_config_entry() -> MockConfigEntry:
+    """Create a config entry for a cloud account, the systems come from the lennox_login_response."""
+    return create_lennox_config_entry(
+        **{
+            CONF_CLOUD_CONNECTION: True,
+            CONF_EMAIL: "user@example.com",
+            CONF_PASSWORD: "secret",
+        }
+    )
+
+
 def lennox_messages_with_files(*names: str) -> list[dict]:
     """Default local system messages followed by the given message files, for use as the lennox_messages parametrization."""
     return [loadfile(name, LOCAL_SYSTEM_ID) for name in (*LOCAL_SYSTEM_MESSAGE_FILES, *names)]
@@ -209,9 +220,13 @@ class MockLennoxApi:
 
     LONG_POLL_TIMEOUT = 5.0
 
-    def __init__(self, messages: list[dict]) -> None:
-        """Initialise the mock with the messages returned by the first message pumps."""
+    def __init__(self, messages: list[dict], login_response: dict | None = None) -> None:
+        """Initialise the mock with the messages returned by the first message pumps.
+
+        A login_response is a cloud login, which defines the systems; without one the mock is a local S30 with system LCC.
+        """
         self.pending: deque[dict] = deque(messages)
+        self._login_response = login_response
         self._queued = asyncio.Event()
         self._processed = asyncio.Event()
         self._closed = False
@@ -223,11 +238,17 @@ class MockLennoxApi:
         self._cloud_status_polled = asyncio.Event()
 
     async def server_connect(self, api: s30api_async) -> None:
-        """Fail with a connection error while disconnected, otherwise set up the local homes."""
+        """Fail with a connection error while disconnected, otherwise set up the cloud homes or the local homes."""
         if not self._connected:
             self._connect_failed.set()
             raise S30Exception("Connection refused", EC_COMMS_ERROR, 0)
-        api.setup_local_homes()
+        if self._login_response is None:
+            api.setup_local_homes()
+        else:
+            api.process_login_response(self._login_response)
+            # The Manager's stop listener calls api.shutdown after these mocks are removed. Without a bearer token shutdown
+            # does not try to log out over the real network, as it does not for a local connection.
+            api.loginBearerToken = None
 
     async def subscribe(self, _api: s30api_async, _system: lennox_system) -> None:
         """Record that the integration subscribed to the system."""
@@ -298,10 +319,16 @@ class MockLennoxApi:
         self._queued.set()
 
 
+@pytest.fixture(name="lennox_login_response")
+def lennox_login_response_fixture() -> dict | None:
+    """Cloud login response defining the systems, override to connect as a cloud account; None connects locally."""
+    return None
+
+
 @pytest.fixture(name="mock_lennox_api")
-def mock_lennox_api_fixture(lennox_messages: list[dict]) -> Generator[MockLennoxApi]:
+def mock_lennox_api_fixture(lennox_messages: list[dict], lennox_login_response: dict | None) -> Generator[MockLennoxApi]:
     """Mock the network layer of the lennoxs30api, initially returning lennox_messages."""
-    mock_api = MockLennoxApi(lennox_messages)
+    mock_api = MockLennoxApi(lennox_messages, lennox_login_response)
 
     async def _server_connect(api: s30api_async) -> None:
         await mock_api.server_connect(api)

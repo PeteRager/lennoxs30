@@ -8,18 +8,23 @@
 
 from unittest.mock import patch
 
-from lennoxs30api.s30api_async import LENNOX_NONE_STR, lennox_zone
+from lennoxs30api.s30api_async import LENNOX_NONE_STR
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN, Manager
 from custom_components.lennoxs30.const import LENNOX_MFG
-from custom_components.lennoxs30.device import S30ControllerDevice, S30IndoorUnit, S30OutdoorUnit
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
-from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, lennox_messages_with_files, loadfile
+from tests.conftest import (
+    LOCAL_SYSTEM_ID,
+    LOCAL_SYSTEM_MESSAGE_FILES,
+    create_lennox_cloud_config_entry,
+    lennox_messages_with_files,
+    loadfile,
+)
 
 
 @pytest.mark.asyncio
@@ -39,81 +44,75 @@ async def test_create_devices_multiple_times(hass, manager_2_systems: Manager):
         assert len(manager.system_equip_device_map) == 2
 
 
-@pytest.mark.asyncio
-async def test_create_devices(hass, manager_2_systems: Manager):
-    manager = manager_2_systems
-    device_registry = dr.async_get(hass)
-    system = manager.api.system_list[0]
-    with patch.object(device_registry, "async_get_or_create") as mock_create_device:
-        await manager.create_devices()
+SYSTEM_1_ID = "0000000-0000-0000-0000-000000000001"
+SYSTEM_2_ID = "0000000-0000-0000-0000-000000000002"
 
-        assert len(manager.system_equip_device_map[manager.api.system_list[0].sysId]) == 3
-        assert len(manager.system_equip_device_map[manager.api.system_list[1].sysId]) == 4
-        assert len(manager.system_equip_device_map) == 2
 
-        call = mock_create_device.mock_calls[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name
-        assert call.kwargs["model"] == manager.api.system_list[0].productType
-        assert call.kwargs["sw_version"] == manager.api.system_list[0].softwareVersion
-        elem = None
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id
-        device = manager.system_equip_device_map[system.sysId][0]
-        assert isinstance(device, S30ControllerDevice)
-        assert device.unique_name == system.unique_id
+def _two_system_cloud_messages() -> list[dict]:
+    """Messages for the two systems in login_response_2_systems.json, each with its own sender ID."""
+    return [
+        loadfile("config_response_system_02.json"),
+        loadfile("equipments_lcc_singlesetpoint.json", SYSTEM_2_ID),
+        loadfile("device_response_lcc.json", SYSTEM_2_ID),
+        loadfile("config_response_system_01.json"),
+        loadfile("equipments_lcc_singlesetpoint.json", SYSTEM_1_ID),
+        loadfile("device_response_lcc.json", SYSTEM_1_ID),
+    ]
 
-        call = mock_create_device.mock_calls[1]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "outside"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Heat Pump"
-        assert call.kwargs["model"] == "XP20-036-230B04"
-        assert call.kwargs["hw_version"] == "5821D09999"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_ou"
-        device = manager.system_equip_device_map[system.sysId][1]
-        assert isinstance(device, S30OutdoorUnit)
-        assert device.unique_name == system.unique_id + "_ou"
 
-        call = mock_create_device.mock_calls[2]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["suggested_area"] == "basement"
-        assert call.kwargs["name"] == manager.api.system_list[0].name + " Air Handler"
-        assert call.kwargs["model"] == "CBA38MV-036-230-02"
-        assert call.kwargs["hw_version"] == "1621B25999"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == manager.api.system_list[0].unique_id + "_iu"
-        device = manager.system_equip_device_map[system.sysId][2]
-        assert isinstance(device, S30IndoorUnit)
-        assert device.unique_name == system.unique_id + "_iu"
+class TestTwoSystemCloudAccount:
+    """A cloud account with two systems, each system's devices are registered under its own root device."""
 
-        call = mock_create_device.mock_calls[3]
-        zone: lennox_zone = manager.api.system_list[0].zone_list[0]
-        identifiers = call.kwargs["identifiers"]
-        assert call.kwargs["manufacturer"] == LENNOX_MFG
-        assert call.kwargs["name"] == manager.api.system_list[0].name + "_" + zone.name
-        assert call.kwargs["model"] == "thermostat"
-        assert "sw_version" not in call.kwargs
-        assert call.kwargs["via_device_id"] == mock_create_device.return_value.id
+    @pytest.fixture(name="lennox_messages")
+    def lennox_messages_fixture(self) -> list[dict]:
+        return _two_system_cloud_messages()
 
-        for elem in identifiers:
-            break
-        assert elem[0] == DOMAIN
-        assert elem[1] == zone.unique_id
+    @pytest.fixture(name="lennox_login_response")
+    def lennox_login_response_fixture(self) -> dict:
+        return loadfile("login_response_2_systems.json")
+
+    @pytest.fixture(name="lennox_config_entry")
+    def lennox_config_entry_fixture(self) -> MockConfigEntry:
+        return create_lennox_cloud_config_entry()
+
+    @pytest.mark.usefixtures("load_lennox_config_entry")
+    async def test_devices_per_system(self, hass: HomeAssistant, lennox_config_entry: MockConfigEntry) -> None:
+        """Each system's controller, equipment, ventilation and zones are registered, linked to that system's controller."""
+        device_registry = dr.async_get(hass)
+        devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
+        identifier_of = {device.id: next(iter(device.identifiers))[1] for device in devices}
+        actual = {
+            identifier: (
+                device.name,
+                device.model,
+                device.hw_version,
+                device.sw_version,
+                identifier_of.get(device.via_device_id),
+            )
+            for device in devices
+            for (_, identifier) in device.identifiers
+        }
+
+        assert actual == {
+            SYSTEM_2_ID: ("South Moetown", "S30", None, "3.81.207", None),
+            f"{SYSTEM_2_ID}_ou": ("South Moetown Heat Pump", "XP20-036-230B04", "5821D09999", None, SYSTEM_2_ID),
+            f"{SYSTEM_2_ID}_iu": ("South Moetown Air Handler", "CBA38MV-036-230-02", "1621B25999", None, SYSTEM_2_ID),
+            "0000000000000000000000000000002_0_T": ("South Moetown_Zone 1", "thermostat", None, None, SYSTEM_2_ID),
+            SYSTEM_1_ID: ("Moetown North", "S30", None, "3.81.207", None),
+            f"{SYSTEM_1_ID}_ou": ("Moetown North Heat Pump", "XP20-036-230B04", "5821D09999", None, SYSTEM_1_ID),
+            f"{SYSTEM_1_ID}_iu": ("Moetown North Air Handler", "CBA38MV-036-230-02", "1621B25999", None, SYSTEM_1_ID),
+            f"{SYSTEM_1_ID}_ventilation": ("Moetown North Ventilator", "ventilator", None, None, SYSTEM_1_ID),
+            **{
+                f"0000000000000000000000000000001_{zone}_T": (
+                    f"Moetown North_Zone {zone + 1}",
+                    "thermostat",
+                    None,
+                    None,
+                    SYSTEM_1_ID,
+                )
+                for zone in range(4)
+            },
+        }
 
 
 def _messages_without_outdoor_unit() -> list[dict]:
