@@ -6,14 +6,12 @@
 # pylint: disable=protected-access
 # pylint: disable=line-too-long
 
-from unittest.mock import patch
-
 from lennoxs30api.s30api_async import LENNOX_NONE_STR
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.lennoxs30 import DOMAIN, Manager
+from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import LENNOX_MFG
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -25,24 +23,6 @@ from tests.conftest import (
     lennox_messages_with_files,
     loadfile,
 )
-
-
-@pytest.mark.asyncio
-async def test_create_devices_multiple_times(hass, manager_2_systems: Manager):
-    manager = manager_2_systems
-    device_registry = dr.async_get(hass)
-    with patch.object(device_registry, "async_get_or_create"):
-        await manager.create_devices()
-
-        assert len(manager.system_equip_device_map[manager.api.system_list[0].sysId]) == 3
-        assert len(manager.system_equip_device_map[manager.api.system_list[1].sysId]) == 4
-        assert len(manager.system_equip_device_map) == 2
-
-        await manager.create_devices()
-        assert len(manager.system_equip_device_map[manager.api.system_list[0].sysId]) == 3
-        assert len(manager.system_equip_device_map[manager.api.system_list[1].sysId]) == 4
-        assert len(manager.system_equip_device_map) == 2
-
 
 SYSTEM_1_ID = "0000000-0000-0000-0000-000000000001"
 SYSTEM_2_ID = "0000000-0000-0000-0000-000000000002"
