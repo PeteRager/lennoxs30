@@ -18,6 +18,7 @@ from custom_components.lennoxs30.const import (
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from tests.conftest import (
@@ -25,6 +26,7 @@ from tests.conftest import (
     LOCAL_SYSTEM_MESSAGE_FILES,
     create_lennox_config_entry,
     lennox_messages_s40_with_weather,
+    lennox_messages_with_repeater,
     loadfile,
 )
 
@@ -233,6 +235,20 @@ async def test_ble_sensor_unknown_model(
     unique_ids = {entry.unique_id for entry in er.async_entries_for_config_entry(entity_registry, lennox_config_entry.entry_id)}
     assert not [unique_id for unique_id in unique_ids if unique_id.startswith("HD21212121_BLE_513_")]
     assert "HD21212121_BLE_512_4000" in unique_ids
+
+
+@pytest.mark.parametrize("lennox_messages", [lennox_messages_with_repeater()], ids=["repeater_22v26"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ble_22v26_repeater_sensors(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The 22V26 repeater gets its RSSI, powered time and BLE RSSI diagnostic sensors with the values it reports."""
+    assert not _sensor_errors(caplog)
+    for input_id, expected_state in (("4000", "-47.0"), ("4003", "12891840.0"), ("4004", "-47.0")):
+        entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_BLE_640_{input_id}")
+        assert entity_id is not None
+        assert entity_registry.async_get(entity_id).entity_category == EntityCategory.DIAGNOSTIC
+        assert hass.states.get(entity_id).state == expected_state
 
 
 S40_UNIQUE_ID = "KL20H56000"
