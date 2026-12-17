@@ -230,9 +230,11 @@ class MockLennoxApi:
         self._subscribed = asyncio.Event()
         self._cloud_status = "online"
         self._cloud_status_polled = asyncio.Event()
+        self.api: s30api_async | None = None
 
     async def server_connect(self, api: s30api_async) -> None:
         """Fail with a connection error while disconnected, otherwise set up the local homes."""
+        self.api = api
         if not self._connected:
             self._connect_failed.set()
             raise S30Exception("Connection refused", EC_COMMS_ERROR, 0)
