@@ -583,62 +583,99 @@ async def test_climate_extra_state_attributes(
     assert {key: state.attributes.get(key) for key in ZONE_EXTRA_STATE_ATTRIBUTES} == snapshot
 
 
-@pytest.mark.asyncio
-async def test_climate_supported_features(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    feat = c.supported_features
-    assert c.is_single_setpoint_active() is True
-    assert feat & ClimateEntityFeature.TARGET_TEMPERATURE != 0
-    assert feat & ClimateEntityFeature.TARGET_TEMPERATURE_RANGE == 0
-    assert feat & ClimateEntityFeature.TURN_OFF != 0
+SUPPORTED_FEATURES_BASE = ClimateEntityFeature.TURN_OFF | ClimateEntityFeature.PRESET_MODE | ClimateEntityFeature.FAN_MODE
 
-    c._zone.system.single_setpoint_mode = False
-    c._zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    feat = c.supported_features
-    assert c.is_single_setpoint_active() is False
-    assert feat & ClimateEntityFeature.TARGET_TEMPERATURE == 0
-    assert feat & ClimateEntityFeature.TARGET_TEMPERATURE_RANGE != 0
-    assert feat & ClimateEntityFeature.TURN_OFF != 0
 
-    feat = c.supported_features
-    assert c._zone.dehumidificationOption is True
-    assert c._zone.humidificationOption is False
-    assert c._zone.humidityMode == LENNOX_HUMIDITY_MODE_OFF
-    assert feat & ClimateEntityFeature.TARGET_HUMIDITY == 0
+def _zone_humidity_options(zone_id: int, humidify: bool, dehumidify: bool) -> dict:
+    return {"zones": [{"id": zone_id, "config": {"humidificationOption": humidify, "dehumidificationOption": dehumidify}}]}
 
-    c._zone.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
-    feat = c.supported_features
-    assert feat & ClimateEntityFeature.TARGET_HUMIDITY != 0
 
-    c._zone.dehumidificationOption = False
-    c._zone.humidificationOption = True
-    c._zone.humidityMode = LENNOX_HUMIDITY_MODE_OFF
-    feat = c.supported_features
-    assert feat & ClimateEntityFeature.TARGET_HUMIDITY == 0
+def _zone_humidity_mode(mode: str, zone_id: int = 0) -> dict:
+    return {"zones": [{"id": zone_id, "status": {"period": {"humidityMode": mode}}}]}
 
-    c._zone.humidityMode = LENNOX_HUMIDITY_MODE_HUMIDIFY
-    feat = c.supported_features
-    assert feat & ClimateEntityFeature.TARGET_HUMIDITY != 0
 
-    c._zone.humidificationOption = False
-    feat = c.supported_features
-    assert feat & ClimateEntityFeature.TARGET_HUMIDITY == 0
-    assert feat & ClimateEntityFeature.PRESET_MODE != 0
-    assert feat & ClimateEntityFeature.FAN_MODE != 0
+HUMIDITY_OPTIONS_OFF = _zone_humidity_options(0, humidify=False, dehumidify=False)
+HEAT_COOL_SYSTEM_MODE = {"zones": [{"id": 0, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}}]}
 
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-    feat = c1.supported_features
-    assert feat != 0
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    feat = c1.supported_features
-    assert feat == ClimateEntityFeature(0)
-    feat = c.supported_features
-    assert feat != 0
+
+@pytest.mark.parametrize(
+    ("entity_unique_id", "single_setpoint_mode", "setup", "expected_features"),
+    [
+        pytest.param(
+            ZONE_0_CLIMATE,
+            True,
+            [HUMIDITY_OPTIONS_OFF],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE,
+            id="single_setpoint",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            False,
+            [HUMIDITY_OPTIONS_OFF, HEAT_COOL_SYSTEM_MODE],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE_RANGE,
+            id="heat_cool_range",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            True,
+            [_zone_humidity_options(0, humidify=False, dehumidify=True), _zone_humidity_mode(LENNOX_HUMIDITY_MODE_DEHUMIDIFY)],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.TARGET_HUMIDITY,
+            id="dehumidify_option_on",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            True,
+            [HUMIDITY_OPTIONS_OFF, _zone_humidity_mode(LENNOX_HUMIDITY_MODE_HUMIDIFY)],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE,
+            id="humidify_mode_option_off",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            True,
+            [_zone_humidity_options(0, humidify=True, dehumidify=False), _zone_humidity_mode(LENNOX_HUMIDITY_MODE_HUMIDIFY)],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.TARGET_HUMIDITY,
+            id="humidify_option_on",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            True,
+            [_zone_humidity_options(0, humidify=False, dehumidify=True), _zone_humidity_mode(LENNOX_HUMIDITY_MODE_OFF)],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE,
+            id="humidity_mode_off",
+        ),
+        pytest.param(
+            ZONE_1_CLIMATE,
+            True,
+            [_zone_humidity_options(1, humidify=False, dehumidify=False)],
+            SUPPORTED_FEATURES_BASE | ClimateEntityFeature.TARGET_TEMPERATURE,
+            id="zone_1_zoned",
+        ),
+        pytest.param(
+            ZONE_1_CLIMATE,
+            True,
+            [CENTRAL_MODE],
+            ClimateEntityFeature(0),
+            id="zone_1_central_disabled",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_supported_features(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    entity_unique_id: str,
+    single_setpoint_mode: bool,
+    expected_features: ClimateEntityFeature,
+    setup: list[dict],
+) -> None:
+    """The supported features follow the setpoint mode, humidity options and zone state."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    for message in setup:
+        await send_lennox_message(message)
+
+    state = hass.states.get(entity_id)
+    assert state.attributes["supported_features"] == expected_features
 
 
 @pytest.mark.asyncio
