@@ -41,8 +41,9 @@ from lennoxs30api.s30api_async import (
 import pytest
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN, SERVICE_SET_PRESET_MODE, ClimateEntityFeature
+from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN, SERVICE_SET_HUMIDITY, SERVICE_SET_PRESET_MODE, ClimateEntityFeature
 from homeassistant.components.climate.const import (
+    ATTR_HUMIDITY,
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
     ATTR_PRESET_MODE,
@@ -55,7 +56,7 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey, UnitOfTemperature
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event, async_track_state_report_event
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
@@ -678,117 +679,181 @@ async def test_climate_supported_features(
     assert state.attributes["supported_features"] == expected_features
 
 
-@pytest.mark.asyncio
-async def test_target_max_min_humidity(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-
-    assert zone.humidityMode == LENNOX_HUMIDITY_MODE_OFF
-    assert c.target_humidity is None
-    assert c.max_humidity is None
-    assert c.min_humidity is None
-
-    c._zone.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
-    assert c.target_humidity == zone.desp
-    assert c.max_humidity == zone.maxDehumSp
-    assert c.min_humidity == zone.minDehumSp
-
-    c._zone.humidityMode = LENNOX_HUMIDITY_MODE_HUMIDIFY
-    assert c.target_humidity == c._zone.husp
-    assert c.max_humidity == zone.maxHumSp
-    assert c.min_humidity == zone.minHumSp
-
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-    zone1.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
-    assert c1.target_humidity == zone1.desp
-    assert c1.max_humidity == zone1.maxDehumSp
-    assert c1.min_humidity == zone1.minDehumSp
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c1.target_humidity is None
-    assert c1.max_humidity is None
-    assert c1.min_humidity is None
-    assert c.target_humidity == c._zone.husp
-    assert c.max_humidity == zone.maxHumSp
-    assert c.min_humidity == zone.minHumSp
+HUMIDITY_LIMITS = {"maxHumSp": 50, "minHumSp": 20, "maxDehumSp": 60, "minDehumSp": 35}
+HUMIDITY_SETPOINTS = {"desp": 45, "husp": 30}
 
 
-@pytest.mark.asyncio
-async def test_climate_set_humidity(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
+def _zone_humidity_messages(zone_id: int, mode: str) -> list[dict]:
+    return [
+        {"zones": [{"id": zone_id, "config": HUMIDITY_LIMITS}]},
+        {"zones": [{"id": zone_id, "status": {"period": {"humidityMode": mode, **HUMIDITY_SETPOINTS}}}]},
+    ]
 
-    assert zone.humidityMode == LENNOX_HUMIDITY_MODE_OFF
-    with caplog.at_level(logging.ERROR), patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_humidity(60)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "off" in str(ex)
-        assert "Unable to set humidity" in str(ex)
-        assert perform_humidify_setpoint.call_count == 0
 
-    zone.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
-    caplog.clear()
-    with caplog.at_level(logging.ERROR), patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-        caplog.clear()
-        await c.async_set_humidity(60)
-        assert len(caplog.records) == 0
-        assert perform_humidify_setpoint.call_count == 1
-        call = perform_humidify_setpoint.mock_calls[0]
-        desp = call.kwargs["r_desp"]
-        assert desp == 60
-        assert "r_husp" not in call.kwargs
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "setup", "expected"),
+    [
+        pytest.param(
+            ZONE_0_CLIMATE,
+            _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_OFF),
+            {"humidity": None, "min_humidity": None, "max_humidity": None},
+            id="zone_0_humidity_off",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_DEHUMIDIFY),
+            {"humidity": 45, "min_humidity": 35, "max_humidity": 60},
+            id="zone_0_dehumidify",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_HUMIDIFY),
+            {"humidity": 30, "min_humidity": 20, "max_humidity": 50},
+            id="zone_0_humidify",
+        ),
+        pytest.param(
+            ZONE_1_CLIMATE,
+            _zone_humidity_messages(1, LENNOX_HUMIDITY_MODE_DEHUMIDIFY),
+            {"humidity": 45, "min_humidity": 35, "max_humidity": 60},
+            id="zone_1_dehumidify",
+        ),
+        pytest.param(
+            ZONE_1_CLIMATE,
+            [CENTRAL_MODE, *_zone_humidity_messages(1, LENNOX_HUMIDITY_MODE_DEHUMIDIFY)],
+            {"humidity": None, "min_humidity": None, "max_humidity": None},
+            id="zone_1_central_disabled",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_humidity_attributes(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    entity_unique_id: str,
+    setup: list[dict],
+    expected: dict,
+) -> None:
+    """The humidity attributes follow the zone humidity mode and are unavailable when the zone is disabled."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    for message in setup:
+        await send_lennox_message(message)
 
-    zone.humidityMode = LENNOX_HUMIDITY_MODE_HUMIDIFY
-    caplog.clear()
-    with caplog.at_level(logging.ERROR), patch.object(zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
-        caplog.clear()
-        await c.async_set_humidity(60)
-        assert len(caplog.records) == 0
-        assert perform_humidify_setpoint.call_count == 1
-        call = perform_humidify_setpoint.mock_calls[0]
-        husp = call.kwargs["r_husp"]
-        assert husp == 60
-        assert "r_desp" not in call.kwargs
+    state = hass.states.get(entity_id)
+    assert {key: state.attributes.get(key) for key in expected} == expected
 
-    zone1: lennox_zone = system.zone_list[1]
-    zone1.humidityMode = LENNOX_HUMIDITY_MODE_DEHUMIDIFY
-    c1 = S30Climate(hass, manager, system, zone1)
-    caplog.clear()
-    with caplog.at_level(logging.ERROR), patch.object(zone1, "perform_humidify_setpoint") as perform_humidify_setpoint:
-        caplog.clear()
-        await c1.async_set_humidity(60)
-        assert len(caplog.records) == 0
-        assert perform_humidify_setpoint.call_count == 1
-        call = perform_humidify_setpoint.mock_calls[0]
-        desp = call.kwargs["r_desp"]
-        assert desp == 60
-        assert "r_husp" not in call.kwargs
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    caplog.clear()
-    with caplog.at_level(logging.ERROR), patch.object(zone1, "perform_humidify_setpoint") as perform_humidify_setpoint:
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c1.async_set_humidity(60)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "Unable to set" in str(ex)
-        assert "is disabled" in str(ex)
-        assert perform_humidify_setpoint.call_count == 0
 
-    await conf_test_exception_handling(zone, "perform_humidify_setpoint", c, c.async_set_humidity, humidity=60)
+async def _set_humidity(hass: HomeAssistant, entity_id: str, humidity: int) -> None:
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_HUMIDITY,
+        {TargetKey.ENTITY_ID: entity_id, ATTR_HUMIDITY: humidity},
+        blocking=True,
+    )
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "setup", "expected_kwargs"),
+    [
+        pytest.param(
+            ZONE_0_CLIMATE,
+            _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_DEHUMIDIFY),
+            {"r_desp": 40},
+            id="zone_0_dehumidify",
+        ),
+        pytest.param(
+            ZONE_0_CLIMATE,
+            _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_HUMIDIFY),
+            {"r_husp": 40},
+            id="zone_0_humidify",
+        ),
+        pytest.param(
+            ZONE_1_CLIMATE,
+            _zone_humidity_messages(1, LENNOX_HUMIDITY_MODE_DEHUMIDIFY),
+            {"r_desp": 40},
+            id="zone_1_dehumidify",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_humidity(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    entity_unique_id: str,
+    setup: list[dict],
+    expected_kwargs: dict,
+) -> None:
+    """Setting humidity sends the setpoint for the active humidity mode to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    for message in setup:
+        await send_lennox_message(message)
+
+    with patch.object(lennox_zone, "perform_humidify_setpoint") as perform_humidify_setpoint:
+        await _set_humidity(hass, entity_id, 40)
+
+    perform_humidify_setpoint.assert_called_once_with(**expected_kwargs)
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "setup"),
+    [
+        pytest.param(ZONE_0_CLIMATE, _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_OFF), id="humidity_off"),
+        pytest.param(
+            ZONE_1_CLIMATE,
+            [CENTRAL_MODE, *_zone_humidity_messages(1, LENNOX_HUMIDITY_MODE_DEHUMIDIFY)],
+            id="zone_disabled_central",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_humidity_not_supported(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    entity_unique_id: str,
+    setup: list[dict],
+) -> None:
+    """When humidity is off or the zone is disabled the entity has no humidity feature, so the service is rejected."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    for message in setup:
+        await send_lennox_message(message)
+
+    with patch.object(lennox_zone, "perform_humidify_setpoint") as perform_humidify_setpoint, pytest.raises(ServiceNotSupported):
+        await _set_humidity(hass, entity_id, 40)
+
+    perform_humidify_setpoint.assert_not_called()
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_humidity_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending a humidity setpoint are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    for message in _zone_humidity_messages(0, LENNOX_HUMIDITY_MODE_DEHUMIDIFY):
+        await send_lennox_message(message)
+
+    with patch.object(lennox_zone, "perform_humidify_setpoint", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await _set_humidity(hass, entity_id, 60)
+
+    assert expected_message in str(excinfo.value)
 
 
 @pytest.mark.asyncio
