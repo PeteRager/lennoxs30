@@ -39,7 +39,16 @@ from lennoxs30api.s30api_async import (
 import pytest
 
 from homeassistant.components.climate import ClimateEntityFeature
-from homeassistant.components.climate.const import ATTR_MAX_TEMP, ATTR_MIN_TEMP, PRESET_AWAY, PRESET_NONE, HVACAction, HVACMode
+from homeassistant.components.climate.const import (
+    ATTR_MAX_TEMP,
+    ATTR_MIN_TEMP,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
+    PRESET_AWAY,
+    PRESET_NONE,
+    HVACAction,
+    HVACMode,
+)
 from homeassistant.const import ATTR_TEMPERATURE, Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -192,143 +201,82 @@ async def test_climate_target_temperature(
 
 
 @pytest.mark.asyncio
-async def test_climate_target_temperature_high_f(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize(
+    ("target_attr", "unit_system", "zone_0_target", "zone_1_target"),
+    [
+        (ATTR_TARGET_TEMP_HIGH, METRIC_SYSTEM, 22, 22),
+        (ATTR_TARGET_TEMP_HIGH, US_CUSTOMARY_SYSTEM, 72, 72),
+        (ATTR_TARGET_TEMP_LOW, METRIC_SYSTEM, 18, 15),
+        (ATTR_TARGET_TEMP_LOW, US_CUSTOMARY_SYSTEM, 64, 59),
+    ],
+    ids=["high-metric", "high-imperial", "low-metric", "low-imperial"],
+)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_target_temperature_range(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    target_attr: str,
+    unit_system: UnitSystem,
+    zone_0_target: float,
+    zone_1_target: float,
+) -> None:
+    """The high and low target temperatures are the zone setpoints in heat and cool mode, and zone 1 has none in central zoning mode."""
+    zone_0_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    zone_1_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    assert zone_0_entity_id is not None
+    assert zone_1_entity_id is not None
 
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_high is None
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_high is None
+    await send_lennox_message(
+        {
+            "zones": [
+                {"id": 0, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}},
+                {"id": 1, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}},
+            ]
+        }
+    )
+    assert hass.states.get(zone_0_entity_id).attributes[target_attr] == zone_0_target
+    assert hass.states.get(zone_1_entity_id).attributes[target_attr] == zone_1_target
 
-    system.single_setpoint_mode = False
-    assert zone.systemMode == LENNOX_HVAC_HEAT
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_high is None
-    assert zone1.systemMode == LENNOX_HVAC_COOL
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_high is None
-
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    zone1.systemMode = LENNOX_HVAC_HEAT_COOL
-
-    assert c.is_single_setpoint_active() is False
-    assert c.target_temperature_high == zone.csp
-    assert c1.target_temperature_high == zone1.csp
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.target_temperature_high == zone.csp
-    assert c1.target_temperature_high is None
-
-
-@pytest.mark.asyncio
-async def test_climate_target_temperature_high_c(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    manager.is_metric = True
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_high is None
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_high is None
-
-    system.single_setpoint_mode = False
-    assert zone.systemMode == LENNOX_HVAC_HEAT
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_high is None
-    assert zone1.systemMode == LENNOX_HVAC_COOL
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_high is None
-
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    zone1.systemMode = LENNOX_HVAC_HEAT_COOL
-
-    assert c.is_single_setpoint_active() is False
-    assert c.target_temperature_high == zone.cspC
-    assert c1.target_temperature_high == zone1.cspC
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.target_temperature_high == zone.cspC
-    assert c1.target_temperature_high is None
+    await send_lennox_message({"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}})
+    assert hass.states.get(zone_0_entity_id).attributes[target_attr] == zone_0_target
 
 
 @pytest.mark.asyncio
-async def test_climate_target_temperature_low_f(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize(
+    ("unit_system", "expected_target"),
+    [(METRIC_SYSTEM, 22.5), (US_CUSTOMARY_SYSTEM, 73)],
+    ids=["metric", "imperial"],
+)
+@pytest.mark.parametrize("single_setpoint_mode", [True])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_single_setpoint_target_temperature(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    unit_system: UnitSystem,
+    expected_target: float,
+) -> None:
+    """In single setpoint mode the zones expose one target temperature and no high or low targets, even in heat and cool mode."""
+    zone_0_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    zone_1_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    assert zone_0_entity_id is not None
+    assert zone_1_entity_id is not None
 
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_low is None
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_low is None
-
-    system.single_setpoint_mode = False
-    assert zone.systemMode == LENNOX_HVAC_HEAT
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_low is None
-    assert zone1.systemMode == LENNOX_HVAC_COOL
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_low is None
-
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    zone1.systemMode = LENNOX_HVAC_HEAT_COOL
-
-    assert c.is_single_setpoint_active() is False
-    assert c.target_temperature_low == zone.hsp
-    assert c1.target_temperature_low == zone1.hsp
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.target_temperature_low == zone.hsp
-    assert c1.target_temperature_low is None
-
-
-@pytest.mark.asyncio
-async def test_climate_target_temperature_low_c(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    manager.is_metric = True
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_low is None
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_low is None
-
-    system.single_setpoint_mode = False
-    assert zone.systemMode == LENNOX_HVAC_HEAT
-    assert c.is_single_setpoint_active() is True
-    assert c.target_temperature_low is None
-    assert zone1.systemMode == LENNOX_HVAC_COOL
-    assert c1.is_single_setpoint_active() is True
-    assert c1.target_temperature_low is None
-
-    zone.systemMode = LENNOX_HVAC_HEAT_COOL
-    zone1.systemMode = LENNOX_HVAC_HEAT_COOL
-
-    assert c.is_single_setpoint_active() is False
-    assert c.target_temperature_low == zone.hspC
-    assert c1.target_temperature_low == zone1.hspC
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.target_temperature_low == zone.hspC
-    assert c1.target_temperature_low is None
+    await send_lennox_message(
+        {
+            "zones": [
+                {"id": 0, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}},
+                {"id": 1, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT_COOL}}},
+            ]
+        }
+    )
+    for entity_id in (zone_0_entity_id, zone_1_entity_id):
+        attributes = hass.states.get(entity_id).attributes
+        assert attributes[ATTR_TEMPERATURE] == expected_target
+        assert ATTR_TARGET_TEMP_HIGH not in attributes
+        assert ATTR_TARGET_TEMP_LOW not in attributes
 
 
 @pytest.mark.asyncio
