@@ -7,10 +7,11 @@
 
 from contextlib import contextmanager
 import logging
+from typing import Any
 from unittest.mock import DEFAULT, MagicMock, call, patch
 
-from custom_components.lennoxs30 import DOMAIN, Manager
-from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
@@ -45,6 +46,8 @@ from homeassistant.components.climate import (
     SERVICE_SET_HUMIDITY,
     SERVICE_SET_HVAC_MODE,
     SERVICE_SET_PRESET_MODE,
+    SERVICE_SET_TEMPERATURE,
+    SERVICE_TURN_OFF,
     ClimateEntityFeature,
 )
 from homeassistant.components.climate.const import (
@@ -65,12 +68,12 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported
+from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event, async_track_state_report_event
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 
-from tests.conftest import LennoxMessageSender, conf_test_exception_handling, lennox_messages_with_files
+from tests.conftest import LennoxMessageSender, lennox_messages_with_files
 
 # Setpoint limits of zones 0 and 1 in tests/messages/system_04_furn_ac_zoning_zones.json, keyed by the imperial attribute name.
 ZONE_0_IMPERIAL_LIMITS = {"minCsp": 61, "maxCsp": 99, "minHsp": 40, "maxHsp": 86}
@@ -1283,240 +1286,183 @@ async def test_climate_set_fan_mode_command_error(
     assert expected_message in str(excinfo.value)
 
 
-@pytest.mark.asyncio
-async def test_climate_set_temperature(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
-
-    with patch.object(lennox_zone, "is_zone_disabled") as is_zone_disabled, caplog.at_level(logging.ERROR):
-        caplog.clear()
-        is_zone_disabled.return_value = True
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature()
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "is disabled" in str(ex)
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature()
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "no temperature" in str(ex)
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature(temperature=70, target_temp_high=71)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "provide either temperature or temp_high" in str(ex)
-        assert "70" in str(ex)
-        assert "71" in str(ex)
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature(temperature=70, target_temp_low=68)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "provide either temperature or temp_high" in str(ex)
-        assert "70" in str(ex)
-        assert "68" in str(ex)
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature(target_temp_low=68)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "must provide both temp_high / low" in str(ex)
-        assert "68" in str(ex)
-
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature(target_temp_high=72)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "must provide both temp_high / low" in str(ex)
-        assert "72" in str(ex)
-
-    system.single_setpoint_mode = True
-    with caplog.at_level(logging.ERROR):
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_temperature(target_temp_high=72, target_temp_low=60)
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "zone in single setpoint mode must provide [temperature]" in str(ex)
-
-    assert manager.is_metric is False
-    assert zone.systemMode == "cool"
-    assert system.single_setpoint_mode is True
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(hvac_mode="heat", temperature=72)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 1
-            assert async_set_hvac_mode.call_args[0][0] == "heat"
-            assert perform_setpoint.call_count == 1
-            assert perform_setpoint.call_args_list[0].kwargs["r_sp"] == 72
-
-    zone.systemMode = "cool"
-    system.single_setpoint_mode = False
-    assert manager.is_metric is False
-    assert zone.systemMode == "cool"
-    assert system.single_setpoint_mode is False
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(hvac_mode="heat", temperature=72)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 1
-            assert async_set_hvac_mode.call_args[0][0] == "heat"
-            assert perform_setpoint.call_count == 1
-            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 72
-    zone.systemMode = "heat"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(hvac_mode="heat", temperature=73)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 73
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(temperature=74)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 74
-
-    zone.systemMode = None
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_temperature(temperature=73)
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "System Mode is [None]" in str(ex)
-
-    zone.systemMode = "cool"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(temperature=74)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_csp"] == 74
-
-    zone.systemMode = "off"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_temperature(temperature=73)
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "System Mode is [off]" in str(ex)
-
-    system.single_setpoint_mode = False
-    zone.systemMode = "off"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            ex: HomeAssistantError = None
-            try:
-                await c.async_set_temperature(temperature=73)
-            except HomeAssistantError as err:
-                ex = err
-            assert ex is not None
-            assert "System Mode is [off]" in str(ex)
-    system.single_setpoint_mode = False
-
-    zone.systemMode = "cool"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(target_temp_high=74, target_temp_low=65)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_hsp"] == 65
-            assert perform_setpoint.call_args_list[0].kwargs["r_csp"] == 74
-
-    manager.is_metric = True
-    zone.systemMode = "cool"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(target_temp_high=30, target_temp_low=20)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_hspC"] == 20
-            assert perform_setpoint.call_args_list[0].kwargs["r_cspC"] == 30
-
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(temperature=30)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_cspC"] == 30
-
-    zone.systemMode = "heat"
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(temperature=20)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_hspC"] == 20
-
-    system.single_setpoint_mode = True
-    with patch.object(c, "async_set_hvac_mode") as async_set_hvac_mode, patch.object(zone, "perform_setpoint") as perform_setpoint:
-        with caplog.at_level(logging.ERROR):
-            caplog.clear()
-            await c.async_set_temperature(temperature=20)
-            assert len(caplog.records) == 0
-            assert async_set_hvac_mode.call_count == 0
-            assert perform_setpoint.call_args_list[0].kwargs["r_spC"] == 20
-
-    await conf_test_exception_handling(zone, "perform_setpoint", c, c.async_set_temperature, temperature=20)
+async def _set_temperature(hass: HomeAssistant, entity_id: str, **data: Any) -> None:
+    """Call the climate set_temperature service for the entity."""
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_TEMPERATURE,
+        {TargetKey.ENTITY_ID: entity_id, **data},
+        blocking=True,
+    )
 
 
-@pytest.mark.asyncio
-async def test_climate_turn_off(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
+def _zone_1_system_mode(system_mode: str) -> dict:
+    """Message setting the zone 1 system mode."""
+    return {"zones": [{"id": 1, "status": {"period": {"systemMode": system_mode}}}]}
 
-    with patch.object(zone, "setHVACMode") as setHVACMode:
-        await c.async_turn_off()
-        assert setHVACMode.call_count == 1
-        assert setHVACMode.await_args[0][0] == LENNOX_HVAC_OFF
+
+@pytest.mark.parametrize("single_setpoint_mode", [True])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_temperature_single_setpoint_rejects_range(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A zone in single setpoint mode has no range feature, so a high and low pair is rejected."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(_zone_1_system_mode(LENNOX_HVAC_COOL))
+
+    with patch.object(lennox_zone, "perform_setpoint") as perform_setpoint, pytest.raises(ServiceValidationError):
+        await _set_temperature(hass, entity_id, **{ATTR_TARGET_TEMP_HIGH: 72, ATTR_TARGET_TEMP_LOW: 60})
+
+    perform_setpoint.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("single_setpoint_mode", "unit_system", "system_mode", "service_data", "expected_kwargs"),
+    [
+        pytest.param(True, METRIC_SYSTEM, LENNOX_HVAC_HEAT, {ATTR_TEMPERATURE: 20}, {"r_spC": 20}, id="single_setpoint_metric"),
+        pytest.param(True, US_CUSTOMARY_SYSTEM, LENNOX_HVAC_COOL, {ATTR_TEMPERATURE: 72}, {"r_sp": 72}, id="single_setpoint_imperial"),
+        pytest.param(False, METRIC_SYSTEM, LENNOX_HVAC_COOL, {ATTR_TEMPERATURE: 30}, {"r_cspC": 30}, id="cool_metric"),
+        pytest.param(False, US_CUSTOMARY_SYSTEM, LENNOX_HVAC_COOL, {ATTR_TEMPERATURE: 74}, {"r_csp": 74}, id="cool_imperial"),
+        pytest.param(False, METRIC_SYSTEM, LENNOX_HVAC_HEAT, {ATTR_TEMPERATURE: 20}, {"r_hspC": 20}, id="heat_metric"),
+        pytest.param(False, US_CUSTOMARY_SYSTEM, LENNOX_HVAC_HEAT, {ATTR_TEMPERATURE: 73}, {"r_hsp": 73}, id="heat_imperial"),
+        pytest.param(
+            False,
+            US_CUSTOMARY_SYSTEM,
+            LENNOX_HVAC_HEAT_COOL,
+            {ATTR_TARGET_TEMP_HIGH: 74, ATTR_TARGET_TEMP_LOW: 65},
+            {"r_csp": 74, "r_hsp": 65},
+            id="range_imperial",
+        ),
+        pytest.param(
+            False,
+            METRIC_SYSTEM,
+            LENNOX_HVAC_HEAT_COOL,
+            {ATTR_TARGET_TEMP_HIGH: 30, ATTR_TARGET_TEMP_LOW: 20},
+            {"r_cspC": 30, "r_hspC": 20},
+            id="range_metric",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_temperature_setpoint(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    system_mode: str,
+    service_data: dict,
+    expected_kwargs: dict,
+) -> None:
+    """Each setpoint is sent with the argument matching the zone's mode, units and single setpoint mode."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(_zone_1_system_mode(system_mode))
+
+    with patch.object(lennox_zone, "perform_setpoint") as perform_setpoint:
+        await _set_temperature(hass, entity_id, **service_data)
+
+    perform_setpoint.assert_awaited_once_with(**expected_kwargs)
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize("unit_system", [US_CUSTOMARY_SYSTEM])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_temperature_changes_hvac_mode(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A temperature with an hvac mode switches the zone to that mode before setting the setpoint."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(_zone_1_system_mode(LENNOX_HVAC_COOL))
+
+    with (
+        patch.object(lennox_zone, "setHVACMode") as set_hvac_mode,
+        patch.object(lennox_zone, "perform_setpoint") as perform_setpoint,
+    ):
+        await _set_temperature(hass, entity_id, **{ATTR_HVAC_MODE: HVACMode.HEAT, ATTR_TEMPERATURE: 72})
+
+    set_hvac_mode.assert_awaited_once_with(LENNOX_HVAC_HEAT)
+    perform_setpoint.assert_awaited_once_with(r_hsp=72)
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_temperature_zone_disabled(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A zone disabled by central zoning has no temperature feature, so the service is rejected."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(CENTRAL_MODE)
+
+    with patch.object(lennox_zone, "perform_setpoint") as perform_setpoint, pytest.raises(ServiceNotSupported):
+        await _set_temperature(hass, entity_id, **{ATTR_TEMPERATURE: 74})
+
+    perform_setpoint.assert_not_called()
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_temperature_system_off(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """A zone that is off cannot take a temperature, and nothing is sent to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(_zone_1_system_mode(LENNOX_HVAC_OFF))
+
+    with patch.object(lennox_zone, "perform_setpoint") as perform_setpoint, pytest.raises(HomeAssistantError) as excinfo:
+        await _set_temperature(hass, entity_id, **{ATTR_TEMPERATURE: 30})
+
+    assert "System Mode is [off]" in str(excinfo.value)
+    perform_setpoint.assert_not_called()
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_temperature_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending a setpoint are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    await send_lennox_message(_zone_1_system_mode(LENNOX_HVAC_COOL))
+
+    with patch.object(lennox_zone, "perform_setpoint", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await _set_temperature(hass, entity_id, **{ATTR_TEMPERATURE: 30})
+
+    assert expected_message in str(excinfo.value)
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_turn_off(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Turning off the zone sends the off system mode to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+
+    with patch.object(lennox_zone, "setHVACMode") as set_hvac_mode:
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_TURN_OFF,
+            {TargetKey.ENTITY_ID: entity_id},
+            blocking=True,
+        )
+
+    set_hvac_mode.assert_awaited_once_with(LENNOX_HVAC_OFF)
