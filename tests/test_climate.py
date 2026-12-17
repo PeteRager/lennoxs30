@@ -856,40 +856,53 @@ async def test_climate_set_humidity_command_error(
     assert expected_message in str(excinfo.value)
 
 
-@pytest.mark.asyncio
-async def test_climate_current_humidity(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "zoning_messages"),
+    [
+        pytest.param(ZONE_0_CLIMATE, [], id="zone_0_zoned"),
+        pytest.param(ZONE_0_CLIMATE, [CENTRAL_MODE], id="zone_0_central"),
+        pytest.param(ZONE_1_CLIMATE, [], id="zone_1_zoned"),
+        pytest.param(ZONE_1_CLIMATE, [CENTRAL_MODE], id="zone_1_central"),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_current_humidity(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    entity_unique_id: str,
+    zoning_messages: list[dict],
+) -> None:
+    """The current humidity is reported from the zone status, regardless of zoning mode."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    zone_id = 0 if entity_unique_id == ZONE_0_CLIMATE else 1
+    await send_lennox_message({"zones": [{"id": zone_id, "status": {"humidity": 45, "humidityStatus": LENNOX_STATUS_GOOD}}]})
+    for message in zoning_messages:
+        await send_lennox_message(message)
 
-    assert zone.humidityStatus == LENNOX_STATUS_GOOD
-    assert c.current_humidity == zone.humidity
+    assert hass.states.get(entity_id).attributes.get("current_humidity") == 45
 
-    assert zone1.humidityStatus == LENNOX_STATUS_GOOD
-    assert c1.current_humidity == zone1.humidity
 
-    # Zoning mode should not change humidity
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert zone.humidityStatus == LENNOX_STATUS_GOOD
-    assert c.current_humidity == zone.humidity
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize("bad_status", sorted(LENNOX_BAD_STATUS))
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_current_humidity_bad_status(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    caplog: pytest.LogCaptureFixture,
+    bad_status: str,
+) -> None:
+    """A bad humidity status hides the current humidity and logs a warning."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    await send_lennox_message({"zones": [{"id": 0, "status": {"humidity": 45, "humidityStatus": LENNOX_STATUS_GOOD}}]})
 
-    assert zone1.humidityStatus == LENNOX_STATUS_GOOD
-    assert c1.current_humidity == zone1.humidity
+    with caplog.at_level(logging.WARNING):
+        await send_lennox_message({"zones": [{"id": 0, "status": {"humidityStatus": bad_status}}]})
 
-    system.zoningMode = LENNOX_ZONING_MODE_ZONED
-
-    for bad_status in LENNOX_BAD_STATUS:
-        caplog.clear()
-        with caplog.at_level(logging.WARNING):
-            zone.humidityStatus = bad_status
-            assert c.current_humidity is None
-            assert len(caplog.records) == 1
-            msg = caplog.messages[0]
-            assert bad_status in msg
+    assert hass.states.get(entity_id).attributes.get("current_humidity") is None
+    assert f"humidityStatus [{bad_status}]" in caplog.text
 
 
 @pytest.mark.asyncio
