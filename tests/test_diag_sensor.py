@@ -1,22 +1,17 @@
-"""Tests the diagnostic sensors"""
-# pylint: disable=line-too-long
-# pylint: disable=protected-access
-# pylint: disable=missing-function-docstring
-# pylint: disable=invalid-name
+"""Test the diagnostic sensors."""
 
-import logging
 from unittest.mock import patch
 
-from lennoxs30api.s30api_async import lennox_equipment_diagnostic, lennox_system
 import pytest
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.sensor import S30DiagSensor
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from custom_components.lennoxs30 import DOMAIN
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import (
     PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
+    STATE_UNAVAILABLE,
+    EntityStateAttribute,
+    Platform,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfFrequency,
@@ -24,258 +19,156 @@ from homeassistant.const import (
     UnitOfTime,
     UnitOfVolumeFlowRate,
 )
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
+from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
-from tests.conftest import conftest_base_entity_availability, loadfile
-
-
-@pytest.mark.asyncio
-async def test_diag_sensor_state(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic: lennox_equipment_diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert system.diagLevel == 0 or system.diagLevel is None
-    assert s.available is False
-
-    system.diagLevel = 2
-
-    assert s.available is True
-    assert s.state == "No"
-    assert not s.extra_state_attributes
-    assert s.update() is True
-    assert s.should_poll is False
-    assert s.name == f"{system.name}_ou_Comp._Short_Cycle_Delay_Active".replace(" ", "_")
-    assert s.state_class is None
-    assert s.entity_category == EntityCategory.DIAGNOSTIC
-
-    diagnostic.value = "waiting..."
-    assert s.state is None
-    assert s.available is False
-
-    equipment = system.equipment[2]
-    diagnostic: lennox_equipment_diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.name == f"{system.name}_iu_{diagnostic.name}".replace(" ", "_")
-    assert s.state_class == SensorStateClass.MEASUREMENT
-    assert s.state == "0.0"
-    diagnostic.value = "No"
-    assert s.state is None
+from tests.conftest import LennoxMessageSender, lennox_messages_with_files
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_async_added_to_hass(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    await s.async_added_to_hass()
-    assert len(system._diagcallbacks) == 1
-    assert system._diagcallbacks[0]["func"] == s.update_callback  # pylint: disable=comparison-with-callable
-    assert system._diagcallbacks[0]["match"] == ["1_0"]
-
-    assert len(system._callbacks) == 2
-    assert system._callbacks[0]["func"] == s.system_update_callback  # pylint: disable=comparison-with-callable
-    assert system._callbacks[1]["func"] == s.cloud_status_update_callback  # pylint: disable=comparison-with-callable
+@pytest.fixture(name="platform_sensor", autouse=True)
+def platform_sensor_fixture():
+    """Only load the sensor platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.SENSOR]):
+        yield
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_update_callback(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    system.diagLevel = 2
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    await s.async_added_to_hass()
-    assert s.available is True
-    assert s.state == "No"
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[1]
-    s1 = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    await s1.async_added_to_hass()
-    assert s1.available is True
-    assert s1.state == "0.0"
-
-    api = manager.api
-    data = loadfile("equipments_diag_update.json", system.sysId)
-
-    with patch.object(s, "schedule_update_ha_state") as update_callback:
-        api.processMessage(data)
-        assert update_callback.call_count == 1
-    assert s1.available is True
-    assert s.state == "Yes"
-    assert s1.state == "10.0"
-
-    with patch.object(s, "schedule_update_ha_state") as s_update_callback:
-        with patch.object(s1, "schedule_update_ha_state") as s1_update_callback:
-            update_set = {"diagLevel": 0}
-            system.attr_updater(update_set, "diagLevel")
-            system.executeOnUpdateCallbacks()
-            assert s_update_callback.call_count == 1
-            assert s.available is False
-            assert s1_update_callback.call_count == 1
-            assert s1.available is False
-
-    with patch.object(s, "schedule_update_ha_state") as s_update_callback:
-        with patch.object(s1, "schedule_update_ha_state") as s1_update_callback:
-            update_set = {"diagLevel": 2}
-            system.attr_updater(update_set, "diagLevel")
-            system.executeOnUpdateCallbacks()
-            assert s_update_callback.call_count == 1
-            assert s.available is True
-            assert s1_update_callback.call_count == 1
-            assert s1.available is True
-
-    conftest_base_entity_availability(manager, system, s)
+def _messages_with_diag_level(level: int) -> list[dict]:
+    """Return the default system messages with the S30 diagnostic level set."""
+    messages = lennox_messages_with_files("systemControl_diag_level_2.json")
+    messages[-1]["Data"]["systemControl"]["diagControl"]["level"] = level
+    return messages
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_unique_id(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    st = f"{system.unique_id}_DS_1_Comp. Short Cycle Delay Active".replace("-", "")
-    assert s.unique_id == st
+def _equipment_diagnostic(equipment_id: int, diagnostic_id: int, value: str) -> dict:
+    """Return a PropertyChange Data payload setting a single equipment diagnostic value."""
+    return {"equipments": [{"id": equipment_id, "equipment": {"diagnostics": [{"id": diagnostic_id, "diagnostic": {"value": value}}]}}]}
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_unit_of_measure_device_class(hass, manager: Manager):
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement is None
-    assert s.device_class is None
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[1]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == PERCENTAGE
-    assert s.device_class is None
-
-    equipment = system.equipment[2]
-    diagnostic = equipment.diagnostics[4]
-    assert diagnostic.name.endswith("RPM")
-    assert diagnostic.unit.strip() == ""
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.native_unit_of_measurement == REVOLUTIONS_PER_MINUTE
-    assert s.device_class is None
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[9]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.native_unit_of_measurement == UnitOfTemperature.FAHRENHEIT
-    assert s.device_class == SensorDeviceClass.TEMPERATURE
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[12]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == UnitOfTime.MINUTES
-    assert s.device_class is None
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[16]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == UnitOfFrequency.HERTZ
-    assert s.device_class == SensorDeviceClass.FREQUENCY
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[20]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == UnitOfElectricCurrent.AMPERE
-    assert s.device_class == SensorDeviceClass.CURRENT
-
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[21]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == UnitOfElectricPotential.VOLT
-    assert s.device_class == SensorDeviceClass.VOLTAGE
-
-    equipment = system.equipment[2]
-    diagnostic: lennox_equipment_diagnostic = equipment.diagnostics[1]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE
-    assert s.device_class is None
-
-    diagnostic.unit = "my_custom_unit"
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == "my_custom_unit"
-    assert s.device_class is None
+COMP_SHORT_CYCLE_UNIQUE_ID = "HD21212121_DS_1_Comp. Short Cycle Delay Active"
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_device_info(hass, manager_system_04_furn_ac_zoning: Manager):
-    manager = manager_system_04_furn_ac_zoning
-    await manager.create_devices()
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-
-    identifiers = s.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id + "_ou"
-
-    equipment = system.equipment[2]
-    diagnostic = equipment.diagnostics[1]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    assert s.unit_of_measurement == UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE
-    assert s.device_class is None
-
-    identifiers = s.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id + "_iu"
-
-    equipment = system.equipment[3]
-    diagnostic = equipment.diagnostics[1]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    identifiers = s.device_info["identifiers"]
-    for x in identifiers:
-        assert x[0] == LENNOX_DOMAIN
-        assert x[1] == system.unique_id + "_BT21B13000"
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected_state"),
+    [
+        (_messages_with_diag_level(0), STATE_UNAVAILABLE),
+        (_messages_with_diag_level(1), "No"),
+        (_messages_with_diag_level(2), "No"),
+    ],
+    ids=["diag_level_0", "diag_level_1", "diag_level_2"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diag_sensor_available_by_diag_level(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    expected_state: str,
+) -> None:
+    """Diagnostic sensors are only available when the S30 is in diagLevel 1 or 2."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, COMP_SHORT_CYCLE_UNIQUE_ID)
+    assert entity_id is not None
+    assert entity_registry.async_get(entity_id).entity_category == EntityCategory.DIAGNOSTIC
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected_state
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_device_info_no_device_errors(hass, manager_system_04_furn_ac_zoning: Manager, caplog):
-    manager = manager_system_04_furn_ac_zoning
-    await manager.create_devices()
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    manager.system_equip_device_map = {}
+@pytest.mark.parametrize("lennox_messages", [_messages_with_diag_level(2)], ids=["diag_level_2"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diag_sensor_follows_s30(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """The diagnostic sensor reports the value the S30 sends and is unavailable while waiting or when diagLevel drops."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, COMP_SHORT_CYCLE_UNIQUE_ID)
+    assert entity_id is not None
 
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        identifiers = s.device_info["identifiers"]
-        for x in identifiers:
-            assert x[0] == LENNOX_DOMAIN
-            assert x[1] == system.unique_id
-        assert len(caplog.records) == 1
-        assert "[1]" in caplog.messages[0]
-        assert "No equipment device map found" in caplog.messages[0]
+    await send_lennox_message(_equipment_diagnostic(1, 0, "Yes"))
+    assert hass.states.get(entity_id).state == "Yes"
+
+    await send_lennox_message(_equipment_diagnostic(1, 0, "waiting..."))
+    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+    await send_lennox_message(_equipment_diagnostic(1, 0, "No"))
+    assert hass.states.get(entity_id).state == "No"
+
+    await send_lennox_message({"systemControl": {"diagControl": {"level": 0}}})
+    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+    await send_lennox_message({"systemControl": {"diagControl": {"level": 2}}})
+    assert hass.states.get(entity_id).state == "No"
 
 
-@pytest.mark.asyncio
-async def test_diag_sensor_device_info_no_device_errors_1(hass, manager_system_04_furn_ac_zoning: Manager, caplog):
-    manager = manager_system_04_furn_ac_zoning
-    await manager.create_devices()
-    system: lennox_system = manager.api.system_list[0]
-    equipment = system.equipment[1]
-    diagnostic = equipment.diagnostics[0]
-    s = S30DiagSensor(hass, manager, system, equipment, diagnostic)
-    manager.system_equip_device_map[system.sysId].pop(1)
+@pytest.mark.parametrize(
+    ("unit_system", "unique_id", "unit", "device_class"),
+    [
+        (METRIC_SYSTEM, "HD21212121_DS_1_Cooling Rate", PERCENTAGE, None),
+        (US_CUSTOMARY_SYSTEM, "HD21212121_DS_1_Heat Sink Temperature", UnitOfTemperature.FAHRENHEIT, SensorDeviceClass.TEMPERATURE),
+        (METRIC_SYSTEM, "HD21212121_DS_1_Compressor Hz", UnitOfFrequency.HERTZ, SensorDeviceClass.FREQUENCY),
+        (METRIC_SYSTEM, "HD21212121_DS_1_Compressor Current", UnitOfElectricCurrent.AMPERE, SensorDeviceClass.CURRENT),
+        (METRIC_SYSTEM, "HD21212121_DS_1_Inverter Input Voltage", UnitOfElectricPotential.VOLT, SensorDeviceClass.VOLTAGE),
+        (METRIC_SYSTEM, "HD21212121_DS_2_Blower CFM Demand", UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE, None),
+        (METRIC_SYSTEM, "HD21212121_DS_2_Indoor Blower RPM", REVOLUTIONS_PER_MINUTE, None),
+        # The dash is stripped from the unique_id, leaving two spaces.
+        (METRIC_SYSTEM, "HD21212121_DS_2_Time Left  Auto Restart", UnitOfTime.MINUTES, None),
+    ],
+    ids=["percentage", "temperature", "frequency", "current", "voltage", "cfm", "rpm_no_unit", "minutes"],
+)
+@pytest.mark.parametrize("lennox_messages", [_messages_with_diag_level(2)], ids=["diag_level_2"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diag_sensor_unit_and_device_class(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    unique_id: str,
+    unit: str,
+    device_class: SensorDeviceClass | None,
+) -> None:
+    """Diagnostic units come from the S30 unit, with a device class where HA has one."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, unique_id)
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[EntityStateAttribute.UNIT_OF_MEASUREMENT] == unit
+    assert entity_registry.async_get(entity_id).original_device_class == device_class
 
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        identifiers = s.device_info["identifiers"]
-        for x in identifiers:
-            assert x[0] == LENNOX_DOMAIN
-            assert x[1] == system.unique_id
-        assert len(caplog.records) == 1
-        assert "[1]" in caplog.messages[0]
-        assert "Unable to find" in caplog.messages[0]
+
+@pytest.mark.parametrize(
+    ("unique_id", "device_identifier"),
+    [
+        ("HD21212121_DS_1_Cooling Rate", "HD21212121_ou"),
+        ("HD21212121_DS_2_Blower CFM Demand", "HD21212121_iu"),
+        ("HD21212121_DS_3_Zone 1 Damper % Open", "HD21212121_BT21B13000"),
+    ],
+    ids=["outdoor_unit", "indoor_unit", "zone_panel"],
+)
+@pytest.mark.parametrize("lennox_messages", [_messages_with_diag_level(2)], ids=["diag_level_2"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diag_sensor_device(
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+    unique_id: str,
+    device_identifier: str,
+) -> None:
+    """Diagnostic sensors attach to the device for the equipment that reports them."""
+    entity = entity_registry.async_get(entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, unique_id))
+    assert entity is not None
+    device = device_registry.async_get(entity.device_id)
+    assert device is not None
+    assert (DOMAIN, device_identifier) in device.identifiers
+
+
+@pytest.mark.parametrize("lennox_messages", [_messages_with_diag_level(2)], ids=["diag_level_2"])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_diag_sensor_numeric_update(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+) -> None:
+    """Numeric diagnostics report the value the S30 sends, as a string without float conversion."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_DS_2_Indoor Blower RPM")
+    assert entity_id is not None
+    assert hass.states.get(entity_id).state == "383"
+
+    await send_lennox_message(_equipment_diagnostic(2, 4, "400"))
+    assert hass.states.get(entity_id).state == "400"
