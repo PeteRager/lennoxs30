@@ -39,6 +39,7 @@ from lennoxs30api.s30api_async import (
     lennox_zone,
 )
 import pytest
+from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN, SERVICE_SET_PRESET_MODE, ClimateEntityFeature
 from homeassistant.components.climate.const import (
@@ -532,106 +533,54 @@ async def test_climate_set_preset_mode_command_error(
     assert expected_message in str(excinfo.value)
 
 
-@pytest.mark.asyncio
-async def test_climate_extra_state_attributes(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    attrs = c.extra_state_attributes
-    assert attrs["allergenDefender"] == zone.allergenDefender
-    assert attrs["damper"] == zone.damper
-    assert attrs["demand"] == zone.demand
-    assert attrs["fan"] == "off"
-    assert attrs["humidityMode"] == zone.humidityMode
-    assert attrs["humOperation"] == zone.humOperation
-    assert attrs["tempOperation"] == zone.tempOperation
-    assert attrs["ventilation"] == zone.ventilation
-    assert attrs["heatCoast"] == zone.heatCoast
-    assert attrs["defrost"] == zone.defrost
-    assert attrs["balancePoint"] == zone.balancePoint
-    assert attrs["aux"] == zone.aux
-    assert attrs["coolCoast"] == zone.coolCoast
-    assert attrs["ssr"] == zone.ssr
-    assert attrs["zoneEnabled"] is True
-    assert attrs["zoningMode"] == system.zoningMode
+ZONE_EXTRA_STATE_ATTRIBUTES = (
+    "allergenDefender",
+    "damper",
+    "demand",
+    "fan",
+    "humidityMode",
+    "humOperation",
+    "tempOperation",
+    "ventilation",
+    "heatCoast",
+    "defrost",
+    "balancePoint",
+    "aux",
+    "coolCoast",
+    "ssr",
+    "zoneEnabled",
+    "zoningMode",
+)
+ZONE_0_FAN_ON = {"zones": [{"id": 0, "status": {"fan": True}}]}
 
-    zone.fan = True
-    attrs = c.extra_state_attributes
-    assert attrs["allergenDefender"] == zone.allergenDefender
-    assert attrs["damper"] == zone.damper
-    assert attrs["demand"] == zone.demand
-    assert attrs["fan"] == "on"
-    assert attrs["humidityMode"] == zone.humidityMode
-    assert attrs["humOperation"] == zone.humOperation
-    assert attrs["tempOperation"] == zone.tempOperation
-    assert attrs["ventilation"] == zone.ventilation
-    assert attrs["heatCoast"] == zone.heatCoast
-    assert attrs["defrost"] == zone.defrost
-    assert attrs["balancePoint"] == zone.balancePoint
-    assert attrs["aux"] == zone.aux
-    assert attrs["coolCoast"] == zone.coolCoast
-    assert attrs["ssr"] == zone.ssr
-    assert attrs["zoneEnabled"] is True
-    assert attrs["zoningMode"] == system.zoningMode
 
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-    attrs = c1.extra_state_attributes
-    assert attrs["allergenDefender"] == zone1.allergenDefender
-    assert attrs["damper"] == zone1.damper
-    assert attrs["demand"] == zone1.demand
-    assert attrs["fan"] == "on" if zone1.fan else "off"
-    assert attrs["humidityMode"] == zone1.humidityMode
-    assert attrs["humOperation"] == zone1.humOperation
-    assert attrs["tempOperation"] == zone1.tempOperation
-    assert attrs["ventilation"] == zone1.ventilation
-    assert attrs["heatCoast"] == zone1.heatCoast
-    assert attrs["defrost"] == zone1.defrost
-    assert attrs["balancePoint"] == zone1.balancePoint
-    assert attrs["aux"] == zone1.aux
-    assert attrs["coolCoast"] == zone1.coolCoast
-    assert attrs["ssr"] == zone1.ssr
-    assert attrs["zoneEnabled"] is True
-    assert attrs["zoningMode"] == system.zoningMode
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "setup"),
+    [
+        pytest.param(ZONE_0_CLIMATE, [], id="zone_0"),
+        pytest.param(ZONE_0_CLIMATE, [ZONE_0_FAN_ON], id="zone_0_fan_on"),
+        pytest.param(ZONE_1_CLIMATE, [], id="zone_1"),
+        pytest.param(ZONE_0_CLIMATE, [CENTRAL_MODE], id="central_mode"),
+        pytest.param(ZONE_1_CLIMATE, [CENTRAL_MODE], id="central_mode_zone_disabled"),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_extra_state_attributes(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    snapshot: SnapshotAssertion,
+    entity_unique_id: str,
+    setup: list[dict],
+) -> None:
+    """The zone attributes reported in the state match the S30 zone and system state."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    for message in setup:
+        await send_lennox_message(message)
 
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    attrs = c.extra_state_attributes
-    assert attrs["allergenDefender"] == zone.allergenDefender
-    assert attrs["damper"] == zone.damper
-    assert attrs["demand"] == zone.demand
-    assert attrs["fan"] == "on" if zone.fan else "off"
-    assert attrs["humidityMode"] == zone.humidityMode
-    assert attrs["humOperation"] == zone.humOperation
-    assert attrs["tempOperation"] == zone.tempOperation
-    assert attrs["ventilation"] == zone.ventilation
-    assert attrs["heatCoast"] == zone.heatCoast
-    assert attrs["defrost"] == zone.defrost
-    assert attrs["balancePoint"] == zone.balancePoint
-    assert attrs["aux"] == zone.aux
-    assert attrs["coolCoast"] == zone.coolCoast
-    assert attrs["ssr"] == zone.ssr
-    assert attrs["zoneEnabled"] is True
-    assert attrs["zoningMode"] == system.zoningMode
-
-    attrs = c1.extra_state_attributes
-    assert attrs["allergenDefender"] is None
-    assert attrs["damper"] is None
-    assert attrs["demand"] is None
-    assert attrs["fan"] is None
-    assert attrs["humidityMode"] is None
-    assert attrs["humOperation"] is None
-    assert attrs["tempOperation"] is None
-    assert attrs["ventilation"] is None
-    assert attrs["heatCoast"] is None
-    assert attrs["defrost"] is None
-    assert attrs["balancePoint"] is None
-    assert attrs["aux"] is None
-    assert attrs["coolCoast"] is None
-    assert attrs["ssr"] is None
-    assert attrs["zoneEnabled"] is False
-    assert attrs["zoningMode"] == system.zoningMode
+    state = hass.states.get(entity_id)
+    assert {key: state.attributes.get(key) for key in ZONE_EXTRA_STATE_ATTRIBUTES} == snapshot
 
 
 @pytest.mark.asyncio
