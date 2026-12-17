@@ -11,10 +11,13 @@ from unittest.mock import patch
 
 from lennoxs30api.s30api_async import LENNOX_NONE_STR, lennox_zone
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
+from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN, Manager
 from custom_components.lennoxs30.const import LENNOX_MFG, VENTILATION_EQUIPMENT_ID
 from custom_components.lennoxs30.device import S30AuxiliaryUnit, S30ControllerDevice, S30IndoorUnit, S30OutdoorUnit, S30VentilationUnit
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
 
@@ -474,3 +477,31 @@ async def test_S30VentilationUnit_device_model(hass, manager_2_systems: Manager)
     system.ventilationUnitType = "1_stage_hrv"
     vent = S30VentilationUnit(hass, manager.config_entry, system, s30)
     assert vent.device_model == "1_stage_hrv"
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_devices_registry_snapshot(hass: HomeAssistant, lennox_config_entry: MockConfigEntry, snapshot: SnapshotAssertion) -> None:
+    """The devices registered for the config entry match the snapshot, including how they link to the controller."""
+    device_registry = dr.async_get(hass)
+    devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
+
+    def _via_name(device: dr.DeviceEntry) -> str | None:
+        if device.via_device_id is None:
+            return None
+        return device_registry.async_get(device.via_device_id).name
+
+    # Registry ids are generated at random, so the snapshot refers to devices by name.
+    summary = [
+        {
+            "name": device.name,
+            "manufacturer": device.manufacturer,
+            "model": device.model,
+            "hw_version": device.hw_version,
+            "sw_version": device.sw_version,
+            "area_id": device.area_id,
+            "identifiers": sorted(map(list, device.identifiers)),
+            "via_device": _via_name(device),
+        }
+        for device in sorted(devices, key=lambda device: device.name or "")
+    ]
+    assert summary == snapshot
