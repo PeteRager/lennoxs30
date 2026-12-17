@@ -41,18 +41,21 @@ def _two_system_cloud_messages() -> list[dict]:
 
 
 class TestTwoSystemCloudAccount:
-    """A cloud account with two systems, each system's devices are registered under its own root device."""
+    """A cloud account with two systems registers each system's devices under its own root device."""
 
     @pytest.fixture(name="lennox_messages")
     def lennox_messages_fixture(self) -> list[dict]:
+        """Return the messages for both systems."""
         return _two_system_cloud_messages()
 
     @pytest.fixture(name="lennox_login_response")
     def lennox_login_response_fixture(self) -> dict:
+        """Return the cloud login response listing both systems."""
         return loadfile("login_response_2_systems.json")
 
     @pytest.fixture(name="lennox_config_entry")
     def lennox_config_entry_fixture(self) -> MockConfigEntry:
+        """Return a cloud config entry."""
         return create_lennox_cloud_config_entry()
 
     @pytest.mark.usefixtures("load_lennox_config_entry")
@@ -96,7 +99,7 @@ class TestTwoSystemCloudAccount:
 
 
 def _messages_without_outdoor_unit() -> list[dict]:
-    """Default local system messages with no outdoor unit type and its equipment removed."""
+    """Default local system messages without the outdoor unit type or its equipment."""
     outdoor_unit_equipment_id = 1
     no_outdoor_message = {
         "SenderID": LOCAL_SYSTEM_ID,
@@ -131,7 +134,7 @@ async def test_create_devices_no_outdoor(hass: HomeAssistant, lennox_config_entr
 
 
 def _messages_without_indoor_unit() -> list[dict]:
-    """Default local system messages with no indoor unit type and its equipment removed."""
+    """Default local system messages without the indoor unit type or its equipment."""
     indoor_unit_equipment_id = 2
     no_indoor_message = {
         "SenderID": LOCAL_SYSTEM_ID,
@@ -164,7 +167,7 @@ async def test_create_devices_no_indoor(hass: HomeAssistant, lennox_config_entry
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_devices_furn_ac_zoning_ble(hass: HomeAssistant, lennox_config_entry: MockConfigEntry) -> None:
-    """BLE devices are registered under the system; the BLE thermostat is not, it is registered as a zone device."""
+    """BLE devices are registered under the system. The BLE thermostat is not; it is registered as a zone device."""
     device_registry = dr.async_get(hass)
     devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
     by_identifier = {identifier[1]: device for device in devices for identifier in device.identifiers}
@@ -186,7 +189,7 @@ async def test_devices_furn_ac_zoning_ble(hass: HomeAssistant, lennox_config_ent
 
 
 def _messages_without_equipment() -> list[dict]:
-    """Default local system messages without the equipment message and with no ventilation unit."""
+    """Default local system messages without the equipment message or the ventilation unit."""
     no_ventilation_message = {
         "SenderID": LOCAL_SYSTEM_ID,
         "MessageType": "PropertyChange",
