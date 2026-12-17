@@ -5,6 +5,7 @@ extend = "../pyproject.toml"
 
 extend-ignore = [
     "B904",   # Use raise from to specify exception cause
+    "D",      # Docstrings are not required in tests; test names are descriptive (mirrors pylint disables in tests/__init__.py)
     "N806",   # Variable {name} in function should be snake_case
     "N815",   # Variable {name} in class scope should not be mixedCase
     "RUF018", # Avoid assignment expressions in assert statements
