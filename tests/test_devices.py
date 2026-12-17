@@ -20,6 +20,8 @@ from custom_components.lennoxs30.device import S30AuxiliaryUnit, S30ControllerDe
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
+from tests.conftest import LOCAL_SYSTEM_ID, lennox_messages_with_files
+
 
 @pytest.mark.asyncio
 async def test_create_devices_multiple_times(hass, manager_2_systems: Manager):
@@ -465,18 +467,33 @@ async def test_create_devices_zone_name_missing(hass, manager: Manager, caplog):
     assert "create_devices active zone missing name" in caplog.text
 
 
-@pytest.mark.asyncio
-async def test_S30VentilationUnit_device_model(hass, manager_2_systems: Manager):
-    manager = manager_2_systems
-    system = manager.api.system_list[1]
-    s30 = S30ControllerDevice(hass, manager.config_entry, system)
-    system.ventilationUnitType = "ventilation"
-    vent = S30VentilationUnit(hass, manager.config_entry, system, s30)
-    assert vent.device_model == "Fresh Air Damper"
+def _messages_with_ventilation_unit(unit_type: str) -> list[dict]:
+    """Default local system messages with the ventilation unit type set to unit_type."""
+    ventilation_message = {
+        "SenderID": LOCAL_SYSTEM_ID,
+        "MessageType": "PropertyChange",
+        "Data": {"system": {"config": {"options": {"ventilation": {"unitType": unit_type}}}}},
+    }
+    return [*lennox_messages_with_files(), ventilation_message]
 
-    system.ventilationUnitType = "1_stage_hrv"
-    vent = S30VentilationUnit(hass, manager.config_entry, system, s30)
-    assert vent.device_model == "1_stage_hrv"
+
+@pytest.mark.parametrize(
+    ("lennox_messages", "expected_model"),
+    [
+        (_messages_with_ventilation_unit("ventilation"), "Fresh Air Damper"),
+        (_messages_with_ventilation_unit("1_stage_hrv"), "1_stage_hrv"),
+    ],
+    ids=["fresh_air_damper", "1_stage_hrv"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_ventilation_device_model(hass: HomeAssistant, lennox_config_entry: MockConfigEntry, expected_model: str) -> None:
+    """The ventilator device in the registry is modelled from the configured ventilation unit type."""
+    device_registry = dr.async_get(hass)
+    devices = dr.async_entries_for_config_entry(device_registry, lennox_config_entry.entry_id)
+    ventilators = [device for device in devices if any(identifier[1].endswith("_ventilation") for identifier in device.identifiers)]
+
+    assert len(ventilators) == 1
+    assert ventilators[0].model == expected_model
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
