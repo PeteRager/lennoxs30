@@ -2,7 +2,6 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_HVAC_COOL,
     LENNOX_HVAC_EMERGENCY_HEAT,
@@ -15,6 +14,7 @@ from lennoxs30api.s30api_async import (
 from lennoxs30api.s30exception import S30Exception
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.climate.const import HVACMode
 from homeassistant.components.select import ATTR_OPTION, DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
 from homeassistant.const import STATE_UNKNOWN, Platform, TargetKey

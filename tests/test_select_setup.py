@@ -2,13 +2,13 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.const import CONF_CREATE_PARAMETERS, UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT
 from lennoxs30api.s30api_async import LENNOX_NONE_STR, LENNOX_VENTILATION_2_SPEED_HRV
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import CONF_CREATE_PARAMETERS, UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

@@ -19,6 +19,13 @@ import logging
 import os
 from unittest.mock import DEFAULT, AsyncMock, patch
 
+from freezegun.api import FrozenDateTimeFactory
+from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
+from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP, LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
+import pytest
+from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_fire_time_changed, async_mock_service
+
 from custom_components.lennoxs30 import DOMAIN, DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.const import (
     CONF_ALLERGEN_DEFENDER_SWITCH,
@@ -36,13 +43,6 @@ from custom_components.lennoxs30.const import (
     CONF_MESSAGE_DEBUG_LOGGING,
     CONF_PII_IN_MESSAGE_LOGS,
 )
-from freezegun.api import FrozenDateTimeFactory
-from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
-from lennoxs30api.s30api_async import LENNOX_OUTDOOR_UNIT_HP, LENNOX_PRODUCT_TYPE_S40, lennox_system, s30api_async
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_UNAUTHORIZED, S30Exception
-import pytest
-from pytest_homeassistant.common import MockConfigEntry, assert_setup_component, async_fire_time_changed, async_mock_service
-
 from homeassistant import config_entries
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity

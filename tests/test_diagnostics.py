@@ -2,11 +2,11 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
 import pytest
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 from syrupy.assertion import SnapshotAssertion
 
+from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 

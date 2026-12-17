@@ -8,9 +8,6 @@
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import Manager
-from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
-from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from lennoxs30api.s30api_async import (
     LENNOX_BAD_STATUS,
     LENNOX_HUMID_OPERATION_DEHUMID,
@@ -37,6 +34,9 @@ from lennoxs30api.s30api_async import (
 )
 import pytest
 
+from custom_components.lennoxs30 import Manager
+from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.components.climate.const import PRESET_AWAY, PRESET_NONE, HVACAction, HVACMode
 from homeassistant.const import UnitOfTemperature

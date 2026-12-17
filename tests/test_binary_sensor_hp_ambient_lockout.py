@@ -2,10 +2,10 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
 from lennoxs30api.lennox_errors import LennoxErrorCodes
 import pytest
 
+from custom_components.lennoxs30 import DOMAIN
 from homeassistant.const import STATE_OFF, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er

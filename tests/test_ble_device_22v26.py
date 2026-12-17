@@ -4,14 +4,14 @@
 # pylint: disable=protected-access
 import logging
 
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.binary_sensor import _create_ble_binary_sensors
 from custom_components.lennoxs30.binary_sensor_ble import BleBinarySensor, BleCommStatusBinarySensor
 from custom_components.lennoxs30.sensor import _create_ble_sensors
 from custom_components.lennoxs30.sensor_ble import S40BleSensor
-from lennoxs30api.s30api_async import lennox_system
-import pytest
-
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfTime
 from homeassistant.helpers.entity import EntityCategory
 

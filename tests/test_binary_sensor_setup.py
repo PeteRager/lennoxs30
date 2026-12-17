@@ -4,12 +4,12 @@ from collections.abc import Callable
 import logging
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er

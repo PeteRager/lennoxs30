@@ -20,6 +20,7 @@ extend-ignore = [
 
 [lint.isort]
 known-first-party = [
+    "custom_components",
     "homeassistant",
     "tests",
 ]

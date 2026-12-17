@@ -13,6 +13,10 @@
 import logging
 from unittest.mock import patch
 
+from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_LOGIN, S30Exception
+import pytest
+import voluptuous as vol
+
 from custom_components.lennoxs30 import (
     DEFAULT_LOCAL_POLL_INTERVAL,
     DEFAULT_POLL_INTERVAL,
@@ -54,10 +58,6 @@ from custom_components.lennoxs30.const import (
     LENNOX_DOMAIN,
 )
 from custom_components.lennoxs30.util import redact_email
-from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_LOGIN, S30Exception
-import pytest
-import voluptuous as vol
-
 from homeassistant import config_entries
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_HOSTS, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.helpers import config_validation as cv

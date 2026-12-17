@@ -1,11 +1,12 @@
 import logging
 from unittest.mock import Mock
 
+from lennoxs30api.s30api_async import lennox_system
+import pytest
+
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.climate import S30Climate, async_setup_entry
 from custom_components.lennoxs30.const import MANAGER
-from lennoxs30api.s30api_async import lennox_system
-import pytest
 
 
 @pytest.mark.asyncio

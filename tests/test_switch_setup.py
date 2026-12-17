@@ -2,13 +2,13 @@
 
 from unittest.mock import patch
 
-from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.const import CONF_ALLERGEN_DEFENDER_SWITCH, CONF_CREATE_PARAMETERS
 from lennoxs30api.s30api_async import LENNOX_NONE_STR, LENNOX_VENTILATION_DAMPER
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
+from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import CONF_ALLERGEN_DEFENDER_SWITCH, CONF_CREATE_PARAMETERS
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
