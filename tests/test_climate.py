@@ -1000,34 +1000,39 @@ async def test_climate_hvac_mode(
 
 
 @pytest.mark.asyncio
-async def test_climate_hvac_modes(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    zone: lennox_zone = system.zone_list[1]
-    c = S30Climate(hass, manager, system, zone)
+@pytest.mark.parametrize(
+    ("cooling_option", "heating_option", "central_zoning", "expected_modes"),
+    [
+        (True, True, False, ["off", "heat", "cool", "heat_cool"]),
+        (False, True, False, ["off", "heat"]),
+        (True, False, False, ["off", "cool"]),
+        (False, False, False, ["off"]),
+        # A zone disabled by central zoning offers no hvac modes.
+        (True, True, True, []),
+    ],
+    ids=["heat_and_cool", "heat_only", "cool_only", "neither", "central_zoning_disabled"],
+)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_hvac_modes(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    cooling_option: bool,
+    heating_option: bool,
+    central_zoning: bool,
+    expected_modes: list[str],
+) -> None:
+    """The hvac modes depend on the zone's heating and cooling options, and a disabled zone offers none."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    assert entity_id is not None
 
-    modes = c.hvac_modes
-    assert len(modes) == 4
-    assert HVACMode.OFF in modes
-    assert HVACMode.HEAT in modes
-    assert HVACMode.COOL in modes
-    assert HVACMode.HEAT_COOL in modes
+    messages = {"zones": [{"id": 1, "config": {"coolingOption": cooling_option, "heatingOption": heating_option}}]}
+    if central_zoning:
+        messages["system"] = {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}
+    await send_lennox_message(messages)
 
-    zone.coolingOption = False
-    modes = c.hvac_modes
-    assert len(modes) == 2
-    assert HVACMode.OFF in modes
-    assert HVACMode.HEAT in modes
-
-    zone.heatingOption = False
-    modes = c.hvac_modes
-    assert len(modes) == 1
-    assert HVACMode.OFF in modes
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    modes = c.hvac_modes
-    assert len(modes) == 0
+    assert sorted(hass.states.get(entity_id).attributes["hvac_modes"]) == sorted(expected_modes)
 
 
 @pytest.mark.asyncio
