@@ -5,8 +5,9 @@
 # pylint: disable=protected-access
 # pylint: disable=line-too-long
 
+from contextlib import contextmanager
 import logging
-from unittest.mock import patch
+from unittest.mock import DEFAULT, MagicMock, call, patch
 
 from custom_components.lennoxs30 import DOMAIN, Manager
 from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
@@ -33,12 +34,13 @@ from lennoxs30api.s30api_async import (
     LENNOX_TEMP_OPERATION_OFF,
     LENNOX_ZONING_MODE_CENTRAL,
     LENNOX_ZONING_MODE_ZONED,
+    S30Exception,
     lennox_system,
     lennox_zone,
 )
 import pytest
 
-from homeassistant.components.climate import ClimateEntityFeature
+from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN, SERVICE_SET_PRESET_MODE, ClimateEntityFeature
 from homeassistant.components.climate.const import (
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
@@ -50,7 +52,7 @@ from homeassistant.components.climate.const import (
     HVACAction,
     HVACMode,
 )
-from homeassistant.const import ATTR_TEMPERATURE, Platform, UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey, UnitOfTemperature
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -369,153 +371,165 @@ async def test_climate_preset_mode(
     assert preset_mode(zone_0_entity_id) == PRESET_NONE
 
 
-@pytest.mark.asyncio
-async def test_climate_set_preset_mode(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+MANUAL_AWAY_ON = {"occupancy": {"manualAway": True}}
+MANUAL_AWAY_OFF = {"occupancy": {"manualAway": False}}
+SMART_AWAY_ON = {"occupancy": {"smartAway": {"config": {"enabled": True}, "status": {"setpointState": LENNOX_SA_SETPOINT_STATE_AWAY}}}}
+SMART_AWAY_OFF = {"occupancy": {"smartAway": {"config": {"enabled": False}, "status": {"state": LENNOX_SA_STATE_DISABLED}}}}
+CENTRAL_MODE = {"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}}
+WINTER_SCHEDULE = {"schedules": [{"id": 2, "schedule": {"name": "winter"}}]}
 
-    assert system.get_manual_away_mode() is True
-    assert system.get_smart_away_mode() is False
-    with patch.object(system, "set_manual_away_mode") as set_manual_away:
-        with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-            await c.async_set_preset_mode(PRESET_CANCEL_AWAY_MODE)
-            assert set_manual_away.call_count == 1
-            arg0 = set_manual_away.await_args[0][0]
-            assert arg0 is False
-            assert cancel_smart_away.call_count == 0
 
-    system.sa_enabled = True
-    system.sa_setpointState = LENNOX_SA_SETPOINT_STATE_AWAY
-    assert system.get_manual_away_mode() is True
-    assert system.get_smart_away_mode() is True
-    with patch.object(system, "set_manual_away_mode") as set_manual_away:
-        with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-            await c.async_set_preset_mode(PRESET_CANCEL_AWAY_MODE)
-            assert set_manual_away.call_count == 1
-            arg0 = set_manual_away.await_args[0][0]
-            assert arg0 is False
-            assert cancel_smart_away.call_count == 1
+@contextmanager
+def _record_preset_commands():
+    """Replace the away, schedule, and hold commands with mocks that record calls in order."""
+    recorder = MagicMock()
+    with (
+        patch.multiple(lennox_system, set_manual_away_mode=DEFAULT, cancel_smart_away=DEFAULT) as system_mocks,
+        patch.multiple(lennox_zone, setSchedule=DEFAULT, setScheduleHold=DEFAULT, setManualMode=DEFAULT) as zone_mocks,
+    ):
+        for name, mock in {**system_mocks, **zone_mocks}.items():
+            recorder.attach_mock(mock, name)
+        yield recorder
 
-    system.manualAwayMode = False
-    system.sa_enabled = True
-    assert system.get_manual_away_mode() is False
-    assert system.get_smart_away_mode() is True
-    with patch.object(system, "set_manual_away_mode") as set_manual_away:
-        with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-            await c.async_set_preset_mode(PRESET_CANCEL_AWAY_MODE)
-            assert set_manual_away.call_count == 0
-            assert cancel_smart_away.call_count == 1
 
-    system.manualAwayMode = False
-    system.sa_enabled = False
-    assert system.get_manual_away_mode() is False
-    assert system.get_smart_away_mode() is False
-    with caplog.at_level(logging.WARNING), patch.object(system, "set_manual_away_mode") as set_manual_away:
-        with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-            caplog.clear()
-            await c.async_set_preset_mode(PRESET_CANCEL_AWAY_MODE)
-            assert set_manual_away.call_count == 0
-            assert cancel_smart_away.call_count == 0
-            assert len(caplog.records) == 1
-            msg = caplog.messages[0]
-            assert "Ignoring request to cancel away mode because system is not in away mode" in msg
+async def _set_preset(hass: HomeAssistant, entity_id: str, preset: str) -> None:
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_PRESET_MODE,
+        {TargetKey.ENTITY_ID: entity_id, ATTR_PRESET_MODE: preset},
+        blocking=True,
+    )
 
-    system.manualAwayMode = False
-    system.sa_enabled = False
-    system.sa_state = LENNOX_SA_STATE_DISABLED
-    assert system.get_manual_away_mode() is False
-    assert system.get_smart_away_mode() is False
-    with patch.object(system, "set_manual_away_mode") as set_manual_away:
-        with patch.object(system, "cancel_smart_away") as cancel_smart_away:
-            await c.async_set_preset_mode(PRESET_AWAY)
-            assert set_manual_away.call_count == 1
-            arg0 = set_manual_away.await_args[0][0]
-            assert arg0 is True
-            assert cancel_smart_away.call_count == 0
 
-    system.manualAwayMode = True
-    system.sa_enabled = False
-    system.sa_state = LENNOX_SA_STATE_DISABLED
-    assert system.get_manual_away_mode() is True
-    assert system.get_smart_away_mode() is False
-    with patch.object(system, "set_manual_away_mode") as set_manual_away, patch.object(zone, "setSchedule") as zone_set_schedule:
-        await c.async_set_preset_mode("winter")
-        assert set_manual_away.call_count == 1
-        arg0 = set_manual_away.await_args[0][0]
-        assert arg0 is False
-        assert zone_set_schedule.call_count == 1
-        arg0 = zone_set_schedule.await_args[0][0]
-        assert arg0 == "winter"
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("setup", "preset", "expected_calls"),
+    [
+        pytest.param(
+            [MANUAL_AWAY_ON, SMART_AWAY_OFF], PRESET_CANCEL_AWAY_MODE, [call.set_manual_away_mode(False)], id="cancel_manual_away"
+        ),
+        pytest.param(
+            [MANUAL_AWAY_ON, SMART_AWAY_ON],
+            PRESET_CANCEL_AWAY_MODE,
+            [call.set_manual_away_mode(False), call.cancel_smart_away()],
+            id="cancel_manual_and_smart_away",
+        ),
+        pytest.param([MANUAL_AWAY_OFF, SMART_AWAY_ON], PRESET_CANCEL_AWAY_MODE, [call.cancel_smart_away()], id="cancel_smart_away"),
+        pytest.param([MANUAL_AWAY_OFF, SMART_AWAY_OFF], PRESET_AWAY, [call.set_manual_away_mode(True)], id="away"),
+        pytest.param(
+            [MANUAL_AWAY_ON, SMART_AWAY_OFF],
+            "winter",
+            [call.set_manual_away_mode(False), call.setSchedule("winter")],
+            id="schedule_clears_manual_away",
+        ),
+        pytest.param(
+            [MANUAL_AWAY_OFF, SMART_AWAY_ON],
+            "winter",
+            [call.cancel_smart_away(), call.setSchedule("winter")],
+            id="schedule_clears_smart_away",
+        ),
+        pytest.param([MANUAL_AWAY_OFF, SMART_AWAY_OFF], PRESET_CANCEL_HOLD, [call.setScheduleHold(False)], id="cancel_hold"),
+        pytest.param([MANUAL_AWAY_OFF, SMART_AWAY_OFF, CENTRAL_MODE], PRESET_NONE, [call.setManualMode()], id="none"),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_preset_mode(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    setup: list[dict],
+    preset: str,
+    expected_calls: list,
+) -> None:
+    """Setting a preset clears any conflicting away mode, then sends the matching command to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    await send_lennox_message(WINTER_SCHEDULE)
+    for message in setup:
+        await send_lennox_message(message)
 
-    system.manualAwayMode = False
-    system.sa_enabled = True
-    system.sa_state = LENNOX_SA_STATE_DISABLED
-    assert system.get_manual_away_mode() is False
-    assert system.get_smart_away_mode() is True
-    with patch.object(system, "cancel_smart_away") as cancel_smart_away, patch.object(zone, "setSchedule") as zone_set_schedule:
-        await c.async_set_preset_mode("winter")
-        assert cancel_smart_away.call_count == 1
-        assert zone_set_schedule.call_count == 1
-        arg0 = zone_set_schedule.await_args[0][0]
-        assert arg0 == "winter"
+    with _record_preset_commands() as recorder:
+        await _set_preset(hass, entity_id, preset)
 
-    system.manualAwayMode = False
-    system.sa_enabled = False
-    system.sa_state = LENNOX_SA_STATE_DISABLED
-    assert system.get_manual_away_mode() is False
-    assert system.get_smart_away_mode() is False
-    with patch.object(zone, "setScheduleHold") as zone_set_schedule_hold:
-        await c.async_set_preset_mode(PRESET_CANCEL_HOLD)
-        assert zone_set_schedule_hold.call_count == 1
-        arg0 = zone_set_schedule_hold.await_args[0][0]
-        assert arg0 is False
+    assert recorder.mock_calls == expected_calls
 
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
 
-    system.manualAwayMode = False
-    system.sa_enabled = False
-    system.sa_state = LENNOX_SA_STATE_DISABLED
-    assert system.get_manual_away_mode() is False
-    assert system.get_smart_away_mode() is False
-    with patch.object(zone, "setManualMode") as zone_set_manual_mode:
-        await c.async_set_preset_mode(PRESET_NONE)
-        assert zone_set_manual_mode.call_count == 1
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_cancel_away_mode_when_not_away(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Cancelling away mode when the system is not away logs a warning and sends nothing."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    await send_lennox_message(MANUAL_AWAY_OFF)
+    await send_lennox_message(SMART_AWAY_OFF)
 
-    with pytest.raises(HomeAssistantError) as hae:
-        await c.async_set_preset_mode(PRESET_SCHEDULE_OVERRIDE)
-    assert PRESET_SCHEDULE_OVERRIDE in str(hae.value)
+    with caplog.at_level(logging.WARNING), _record_preset_commands() as recorder:
+        await _set_preset(hass, entity_id, PRESET_CANCEL_AWAY_MODE)
 
-    system.manualAwayMode = False
-    system.sa_enabled = False
-    system.sa_state = LENNOX_SA_STATE_DISABLED
-    await conf_test_exception_handling(zone, "setManualMode", c, c.async_set_preset_mode, preset_mode=PRESET_NONE)
+    assert recorder.mock_calls == []
+    assert "Ignoring request to cancel away mode because system is not in away mode" in caplog.text
 
-    # Should not be able to set preset when zone is disabled.
-    with caplog.at_level(logging.ERROR), patch.object(zone1, "setSchedule") as zone_set_scheduele:
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c1.async_set_preset_mode("winter")
-        except HomeAssistantError as err:
-            ex = err
-        assert zone_set_scheduele.call_count == 0
-        assert ex is not None
-        assert "disabled" in str(ex)
 
-    with caplog.at_level(logging.ERROR), patch.object(zone1, "setSchedule") as zone_set_scheduele:
-        caplog.clear()
-        ex: HomeAssistantError = None
-        try:
-            await c.async_set_preset_mode("invalid_preset")
-        except HomeAssistantError as err:
-            ex = err
-        assert ex is not None
-        assert "invalid_preset" in str(ex)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "setup", "preset", "expected_message"),
+    [
+        pytest.param(ZONE_0_CLIMATE, [], PRESET_SCHEDULE_OVERRIDE, PRESET_SCHEDULE_OVERRIDE, id="schedule_override"),
+        pytest.param(ZONE_0_CLIMATE, [], "invalid_preset", "invalid_preset", id="unknown_preset"),
+        pytest.param(ZONE_1_CLIMATE, [CENTRAL_MODE], "winter", "does not support action", id="zone_disabled"),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_preset_mode_rejected(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    entity_unique_id: str,
+    setup: list[dict],
+    preset: str,
+    expected_message: str,
+) -> None:
+    """Presets that cannot be set are rejected and nothing is sent to the S30."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    await send_lennox_message(WINTER_SCHEDULE)
+    for message in setup:
+        await send_lennox_message(message)
+
+    with _record_preset_commands() as recorder, pytest.raises(HomeAssistantError) as excinfo:
+        await _set_preset(hass, entity_id, preset)
+
+    assert recorder.mock_calls == []
+    assert expected_message in str(excinfo.value)
+
+
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_set_preset_mode_command_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    error: Exception,
+    expected_message: str,
+) -> None:
+    """Failures sending a preset are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    await send_lennox_message(CENTRAL_MODE)
+
+    with patch.object(lennox_zone, "setManualMode", side_effect=error), pytest.raises(HomeAssistantError) as excinfo:
+        await _set_preset(hass, entity_id, PRESET_NONE)
+
+    assert expected_message in str(excinfo.value)
 
 
 @pytest.mark.asyncio
