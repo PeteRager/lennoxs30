@@ -1,0 +1,101 @@
+# serializer version: 1
+# name: test_climate_extra_state_attributes[central_mode-False]
+  dict({
+    'allergenDefender': False,
+    'aux': False,
+    'balancePoint': 'none',
+    'coolCoast': False,
+    'damper': 100,
+    'defrost': False,
+    'demand': 0,
+    'fan': 'off',
+    'heatCoast': False,
+    'humOperation': 'off',
+    'humidityMode': 'dehumidify',
+    'ssr': False,
+    'tempOperation': 'off',
+    'ventilation': True,
+    'zoneEnabled': True,
+    'zoningMode': 'central',
+  })
+# ---
+# name: test_climate_extra_state_attributes[central_mode_zone_disabled-False]
+  dict({
+    'allergenDefender': None,
+    'aux': None,
+    'balancePoint': None,
+    'coolCoast': None,
+    'damper': None,
+    'defrost': None,
+    'demand': None,
+    'fan': None,
+    'heatCoast': None,
+    'humOperation': None,
+    'humidityMode': None,
+    'ssr': None,
+    'tempOperation': None,
+    'ventilation': None,
+    'zoneEnabled': False,
+    'zoningMode': 'central',
+  })
+# ---
+# name: test_climate_extra_state_attributes[zone_0-False]
+  dict({
+    'allergenDefender': False,
+    'aux': False,
+    'balancePoint': 'none',
+    'coolCoast': False,
+    'damper': 100,
+    'defrost': False,
+    'demand': 0,
+    'fan': 'off',
+    'heatCoast': False,
+    'humOperation': 'off',
+    'humidityMode': 'dehumidify',
+    'ssr': False,
+    'tempOperation': 'off',
+    'ventilation': True,
+    'zoneEnabled': True,
+    'zoningMode': 'zoned',
+  })
+# ---
+# name: test_climate_extra_state_attributes[zone_0_fan_on-False]
+  dict({
+    'allergenDefender': False,
+    'aux': False,
+    'balancePoint': 'none',
+    'coolCoast': False,
+    'damper': 100,
+    'defrost': False,
+    'demand': 0,
+    'fan': 'on',
+    'heatCoast': False,
+    'humOperation': 'off',
+    'humidityMode': 'dehumidify',
+    'ssr': False,
+    'tempOperation': 'off',
+    'ventilation': True,
+    'zoneEnabled': True,
+    'zoningMode': 'zoned',
+  })
+# ---
+# name: test_climate_extra_state_attributes[zone_1-False]
+  dict({
+    'allergenDefender': False,
+    'aux': False,
+    'balancePoint': 'none',
+    'coolCoast': False,
+    'damper': 100,
+    'defrost': False,
+    'demand': 0,
+    'fan': 'off',
+    'heatCoast': False,
+    'humOperation': 'off',
+    'humidityMode': 'dehumidify',
+    'ssr': False,
+    'tempOperation': 'off',
+    'ventilation': True,
+    'zoneEnabled': True,
+    'zoningMode': 'zoned',
+  })
+# ---
