@@ -42,6 +42,7 @@ from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.components.climate.const import (
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
+    ATTR_PRESET_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     PRESET_AWAY,
@@ -321,47 +322,51 @@ async def test_climate_updates_on_subscribed_message(
 
 
 @pytest.mark.asyncio
-async def test_climate_preset_mode(hass, manager_mz: Manager):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_preset_mode(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, send_lennox_message: LennoxMessageSender
+) -> None:
+    """The preset mode follows manual away, smart away, the zone schedule, the schedule override, and zoning."""
+    zone_0_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    zone_1_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
 
-    assert system.get_manual_away_mode() is True
-    assert c.preset_mode == PRESET_AWAY
-    system.manualAwayMode = False
-    assert zone.scheduleId == zone.getManualModeScheduleId()
-    assert c.preset_mode == PRESET_NONE
-    system.sa_enabled = True
-    assert zone.scheduleId == zone.getManualModeScheduleId()
-    assert c.preset_mode == PRESET_NONE
-    system.sa_setpointState = LENNOX_SA_SETPOINT_STATE_AWAY
-    assert c.preset_mode == PRESET_AWAY
-    system.sa_setpointState = LENNOX_SA_SETPOINT_STATE_HOME
-    assert c.preset_mode == PRESET_NONE
+    def preset_mode(entity_id: str) -> str | None:
+        return hass.states.get(entity_id).attributes.get(ATTR_PRESET_MODE)
 
-    zone.scheduleId = 2
-    assert c.preset_mode == "winter"
-    zone.overrideActive = True
-    assert c.preset_mode == PRESET_SCHEDULE_OVERRIDE
+    # Zone 0 starts in manual mode.
+    assert preset_mode(zone_0_entity_id) == PRESET_NONE
+    await send_lennox_message({"occupancy": {"manualAway": True}})
+    assert preset_mode(zone_0_entity_id) == PRESET_AWAY
+    await send_lennox_message({"occupancy": {"manualAway": False}})
+    assert preset_mode(zone_0_entity_id) == PRESET_NONE
+    await send_lennox_message({"occupancy": {"smartAway": {"config": {"enabled": True}}}})
+    assert preset_mode(zone_0_entity_id) == PRESET_NONE
+    await send_lennox_message({"occupancy": {"smartAway": {"status": {"setpointState": LENNOX_SA_SETPOINT_STATE_AWAY}}}})
+    assert preset_mode(zone_0_entity_id) == PRESET_AWAY
+    await send_lennox_message({"occupancy": {"smartAway": {"status": {"setpointState": LENNOX_SA_SETPOINT_STATE_HOME}}}})
+    assert preset_mode(zone_0_entity_id) == PRESET_NONE
 
-    # Zoning tests, switching the central mode disabled all zone except zone 0
-    zone1.scheduleId = 2
-    assert c1.preset_mode == "winter"
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-    assert c.preset_mode == PRESET_SCHEDULE_OVERRIDE
-    assert c1.preset_mode is None
+    await send_lennox_message({"schedules": [{"id": 2, "schedule": {"name": "winter"}}]})
+    await send_lennox_message({"zones": [{"id": 0, "config": {"scheduleId": 2}}]})
+    assert preset_mode(zone_0_entity_id) == "winter"
+    await send_lennox_message({"zones": [{"id": 0, "config": {"scheduleHold": {"scheduleId": 32, "enabled": True}}}]})
+    assert preset_mode(zone_0_entity_id) == PRESET_SCHEDULE_OVERRIDE
 
-    zone.overrideActive = False
-    with patch.object(system, "getSchedule") as get_schedule:
-        get_schedule.return_value = None
-        assert c.preset_mode == PRESET_NONE
+    # Central zoning disables zone 1, so it has no preset while zone 0 keeps its override.
+    await send_lennox_message({"zones": [{"id": 1, "config": {"scheduleId": 2}}]})
+    assert preset_mode(zone_1_entity_id) == "winter"
+    await send_lennox_message({"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}})
+    assert preset_mode(zone_0_entity_id) == PRESET_SCHEDULE_OVERRIDE
+    assert ATTR_PRESET_MODE not in hass.states.get(zone_1_entity_id).attributes
 
-    zone.scheduleId = None
-    assert c.preset_mode == PRESET_NONE
+    # A schedule that does not exist, or no schedule at all, reports none.
+    await send_lennox_message({"zones": [{"id": 0, "config": {"scheduleHold": {"scheduleId": 32, "enabled": False}}}]})
+    assert preset_mode(zone_0_entity_id) == "winter"
+    await send_lennox_message({"zones": [{"id": 0, "config": {"scheduleId": 5}}]})
+    assert preset_mode(zone_0_entity_id) == PRESET_NONE
+    await send_lennox_message({"zones": [{"id": 0, "config": {"scheduleId": None}}]})
+    assert preset_mode(zone_0_entity_id) == PRESET_NONE
 
 
 @pytest.mark.asyncio
