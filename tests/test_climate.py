@@ -33,7 +33,6 @@ from lennoxs30api.s30api_async import (
     LENNOX_TEMP_OPERATION_COOLING,
     LENNOX_TEMP_OPERATION_OFF,
     LENNOX_ZONING_MODE_CENTRAL,
-    LENNOX_ZONING_MODE_ZONED,
     S30Exception,
     lennox_system,
     lennox_zone,
@@ -905,75 +904,62 @@ async def test_climate_current_humidity_bad_status(
     assert f"humidityStatus [{bad_status}]" in caplog.text
 
 
-@pytest.mark.asyncio
-async def test_climate_current_temperature_f(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = False
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
+@pytest.mark.parametrize(
+    ("entity_unique_id", "zoning_messages"),
+    [
+        pytest.param(ZONE_0_CLIMATE, [], id="zone_0_zoned"),
+        pytest.param(ZONE_0_CLIMATE, [CENTRAL_MODE], id="zone_0_central"),
+        pytest.param(ZONE_1_CLIMATE, [], id="zone_1_zoned"),
+        pytest.param(ZONE_1_CLIMATE, [CENTRAL_MODE], id="zone_1_central"),
+    ],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_current_temperature(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    unit_system: UnitSystem,
+    entity_unique_id: str,
+    zoning_messages: list[dict],
+) -> None:
+    """The current temperature is reported in the unit system, regardless of zoning mode."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, entity_unique_id)
+    zone_id = 0 if entity_unique_id == ZONE_0_CLIMATE else 1
+    temperature = 70 if unit_system is US_CUSTOMARY_SYSTEM else 21
+    await send_lennox_message(
+        {"zones": [{"id": zone_id, "status": {"temperature": 70, "temperatureC": 21, "temperatureStatus": LENNOX_STATUS_GOOD}}]}
+    )
+    for message in zoning_messages:
+        await send_lennox_message(message)
 
-    assert zone.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c.current_temperature == zone.temperature
-    assert zone1.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c1.current_temperature == zone1.temperature
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-
-    assert zone.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c.current_temperature == zone.temperature
-    assert zone1.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c1.current_temperature == zone1.temperature
-
-    system.zoningMode = LENNOX_ZONING_MODE_ZONED
-
-    for bad_status in LENNOX_BAD_STATUS:
-        caplog.clear()
-        with caplog.at_level(logging.WARNING):
-            zone.temperatureStatus = bad_status
-            assert c.current_temperature is None
-            warnings = [record for record in caplog.records if "has bad data quality" in record.message]
-            assert len(warnings) == 1
-            msg = warnings[0].message
-            assert bad_status in msg
+    assert hass.states.get(entity_id).attributes.get("current_temperature") == temperature
 
 
-@pytest.mark.asyncio
-async def test_climate_current_temperature_c(hass, manager_mz: Manager, caplog):
-    manager = manager_mz
-    system: lennox_system = manager.api.system_list[0]
-    manager.is_metric = True
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
+@pytest.mark.parametrize("bad_status", sorted(LENNOX_BAD_STATUS))
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_current_temperature_bad_status(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    caplog: pytest.LogCaptureFixture,
+    unit_system: UnitSystem,
+    bad_status: str,
+) -> None:
+    """A bad temperature status hides the current temperature and logs a warning."""
+    entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    await send_lennox_message(
+        {"zones": [{"id": 0, "status": {"temperature": 70, "temperatureC": 21, "temperatureStatus": LENNOX_STATUS_GOOD}}]}
+    )
 
-    assert zone.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c.current_temperature == zone.temperatureC
-    assert zone1.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c1.current_temperature == zone1.temperatureC
+    with caplog.at_level(logging.WARNING):
+        await send_lennox_message({"zones": [{"id": 0, "status": {"temperatureStatus": bad_status}}]})
 
-    # Should have no affect
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-
-    assert zone.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c.current_temperature == zone.temperatureC
-    assert zone1.temperatureStatus == LENNOX_STATUS_GOOD
-    assert c1.current_temperature == zone1.temperatureC
-
-    system.zoningMode = LENNOX_ZONING_MODE_ZONED
-
-    for bad_status in LENNOX_BAD_STATUS:
-        caplog.clear()
-        with caplog.at_level(logging.WARNING):
-            zone.temperatureStatus = bad_status
-            assert c.current_temperature is None
-            warnings = [record for record in caplog.records if "has bad data quality" in record.message]
-            assert len(warnings) == 1
-            msg = warnings[0].message
-            assert bad_status in msg
+    assert hass.states.get(entity_id).attributes.get("current_temperature") is None
+    assert f"temperatureStatus [{bad_status}]" in caplog.text
 
 
 @pytest.mark.asyncio
