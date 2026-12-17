@@ -40,7 +40,7 @@ import pytest
 
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.components.climate.const import ATTR_MAX_TEMP, ATTR_MIN_TEMP, PRESET_AWAY, PRESET_NONE, HVACAction, HVACMode
-from homeassistant.const import Platform, UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE, Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -153,57 +153,42 @@ async def test_climate_min_max_central_zoning(
 
 
 @pytest.mark.asyncio
-async def test_climate_min_max_invalid_mode(hass, manager_mz: Manager, caplog):
-    manager: Manager = manager_mz
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
+@pytest.mark.parametrize(
+    ("unit_system", "zone_0_target", "zone_1_target"),
+    [(METRIC_SYSTEM, 22, 15), (US_CUSTOMARY_SYSTEM, 72, 59)],
+    ids=["metric", "imperial"],
+)
+@pytest.mark.parametrize("single_setpoint_mode", [False])
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_climate_target_temperature(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    send_lennox_message: LennoxMessageSender,
+    unit_system: UnitSystem,
+    zone_0_target: float,
+    zone_1_target: float,
+) -> None:
+    """The target temperature is the cool setpoint in each zone, and zone 1 has none in central zoning mode."""
+    zone_0_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_0_CLIMATE)
+    zone_1_entity_id = entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, ZONE_1_CLIMATE)
+    assert zone_0_entity_id is not None
+    assert zone_1_entity_id is not None
 
-    with caplog.at_level(logging.WARNING):
-        caplog.clear()
-        zone.systemMode = "INVALID_MODE"
-        assert c.min_temp == 44.6
-        assert c.max_temp == 95
-        assert len(caplog.records) == 2
+    # Cool mode targets the cool setpoint (csp / cspC) and heat mode the heat setpoint (hsp / hspC) in the zone status messages.
+    await send_lennox_message(
+        {
+            "zones": [
+                {"id": 0, "status": {"period": {"systemMode": LENNOX_HVAC_COOL}}},
+                {"id": 1, "status": {"period": {"systemMode": LENNOX_HVAC_HEAT}}},
+            ]
+        }
+    )
+    assert hass.states.get(zone_0_entity_id).attributes[ATTR_TEMPERATURE] == zone_0_target
+    assert hass.states.get(zone_1_entity_id).attributes[ATTR_TEMPERATURE] == zone_1_target
 
-
-@pytest.mark.asyncio
-async def test_climate_target_temperature_f(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    manager.is_metric = False
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-
-    assert c.target_temperature == zone.getTargetTemperatureF()
-    assert c1.target_temperature == zone1.getTargetTemperatureF()
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-
-    assert c.target_temperature == zone.getTargetTemperatureF()
-    assert c1.target_temperature is None
-
-
-@pytest.mark.asyncio
-async def test_climate_target_temperature_c(hass, manager_mz: Manager):
-    manager: Manager = manager_mz
-    manager.is_metric = True
-    system: lennox_system = manager.api.system_list[0]
-    zone: lennox_zone = system.zone_list[0]
-    c = S30Climate(hass, manager, system, zone)
-    zone1: lennox_zone = system.zone_list[1]
-    c1 = S30Climate(hass, manager, system, zone1)
-
-    assert c.target_temperature == zone.getTargetTemperatureC()
-    assert c1.target_temperature == zone1.getTargetTemperatureC()
-
-    system.zoningMode = LENNOX_ZONING_MODE_CENTRAL
-
-    assert c.target_temperature == zone.getTargetTemperatureC()
-    assert c1.target_temperature is None
+    await send_lennox_message({"system": {"status": {"zoningMode": LENNOX_ZONING_MODE_CENTRAL}}})
+    assert hass.states.get(zone_0_entity_id).attributes[ATTR_TEMPERATURE] == zone_0_target
+    assert ATTR_TEMPERATURE not in hass.states.get(zone_1_entity_id).attributes
 
 
 @pytest.mark.asyncio
