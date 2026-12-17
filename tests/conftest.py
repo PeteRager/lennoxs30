@@ -17,7 +17,7 @@ from datetime import timedelta
 import json
 import logging
 import os
-from unittest.mock import DEFAULT, AsyncMock, patch
+from unittest.mock import DEFAULT, AsyncMock, MagicMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 from lennoxs30api.lennox_equipment import lennox_equipment, lennox_equipment_parameter
@@ -105,6 +105,22 @@ async def start_ha(hass, domains, caplog):
 async def caplog_setup_text(caplog):
     """Return setup log of integration."""
     return caplog.text
+
+
+@pytest.fixture
+def mock_setup_entry() -> Generator[AsyncMock]:
+    """Override async_setup_entry so config flow tests don't set up the integration."""
+    with patch("custom_components.lennoxs30.async_setup_entry", return_value=True) as mock_setup_entry:
+        yield mock_setup_entry
+
+
+@pytest.fixture
+def mock_manager() -> Generator[MagicMock]:
+    """Replace the Manager the config flow uses to validate the connection."""
+    with patch("custom_components.lennoxs30.config_flow.Manager", autospec=True) as mock_manager_cls:
+        mock_manager_cls.return_value.connect = AsyncMock()
+        mock_manager_cls.return_value.async_shutdown = AsyncMock()
+        yield mock_manager_cls
 
 
 def loadfile(name: str, sysId: str | None = None) -> json:
@@ -450,42 +466,6 @@ def config_entry_local() -> config_entries.ConfigEntry:
 
     config.data = data
 
-    return config
-
-
-@pytest.fixture
-def config_entry_cloud() -> config_entries.ConfigEntry:
-    """Return a cloud config entry."""
-    config_entries.UPDATE_ENTRY_CONFIG_ENTRY_ATTRS = {}
-    config = config_entries.ConfigEntry(
-        version=1,
-        minor_version=0,
-        domain=DOMAIN,
-        title="10.0.0.1",
-        data={},
-        source="User",
-        unique_id="12345",
-        discovery_keys={},
-        options=None,
-        subentries_data=[],
-    )
-    config.data = {}
-    config.data[CONF_CLOUD_CONNECTION] = True
-    config.data[CONF_EMAIL] = "pete.rage@rage.com"
-    config.data[CONF_PASSWORD] = "secret"
-    config.data[CONF_APP_ID] = "ha_prod"
-    config.data[CONF_CREATE_SENSORS] = True
-    config.data[CONF_ALLERGEN_DEFENDER_SWITCH] = True
-    config.data[CONF_SCAN_INTERVAL] = 10
-    config.data[CONF_INIT_WAIT_TIME] = 30
-    config.data[CONF_FAST_POLL_INTERVAL] = 1.0
-    config.data[CONF_FAST_POLL_COUNT] = 5
-    config.data[CONF_TIMEOUT] = 30
-    config.data[CONF_FAST_POLL_COUNT] = 5
-    config.data[CONF_PII_IN_MESSAGE_LOGS] = False
-    config.data[CONF_MESSAGE_DEBUG_LOGGING] = False
-    config.data[CONF_LOG_MESSAGES_TO_FILE] = False
-    config.data[CONF_MESSAGE_DEBUG_FILE] = ""
     return config
 
 

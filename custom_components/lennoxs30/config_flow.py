@@ -161,7 +161,8 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         _LOGGER.debug("async_step_cloud user_input [%s]", dict_redact_fields(user_input))
         if user_input is not None:
-            await self.async_set_unique_id(DOMAIN + "_" + user_input[CONF_EMAIL])
+            # Must match the unique id create_entry assigns, so duplicates are detected before connecting.
+            await self.async_set_unique_id(DOMAIN + "_" + redact_email(user_input[CONF_EMAIL]))
             self._abort_if_unique_id_configured()
             try:
                 await self.try_to_connect(user_input)
