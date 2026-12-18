@@ -326,8 +326,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def native_target_temperature_high(self) -> float | None:
         """Return the highbound native target temperature we try to reach."""
-        if self.is_single_setpoint_active():
-            return None
         if self._manager.is_metric is False:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("climate:native_target_temperature_high name [%s] temperature [%s] F", self._myname, self._zone.csp)
@@ -346,8 +344,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def native_target_temperature_low(self) -> float | None:
         """Return the lowbound native target temperature we try to reach."""
-        if self.is_single_setpoint_active():
-            return None
         if self._manager.is_metric is False:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("climate:native_target_temperature_low name [%s] temperature [%s] F", self._myname, self._zone.hsp)
