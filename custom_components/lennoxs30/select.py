@@ -206,6 +206,12 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
 class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the humidity mode."""
 
+    OPTION_TO_MODE = {
+        "normal": LENNOX_DEHUMIDIFICATION_MODE_MEDIUM,
+        "max": LENNOX_DEHUMIDIFICATION_MODE_HIGH,
+        "climate IQ": LENNOX_DEHUMIDIFICATION_MODE_AUTO,
+    }
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -253,32 +259,20 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
     @property
     def current_option(self) -> str | None:
         """Return the current dehumidification mode."""
-        if self._system.dehumidificationMode == LENNOX_DEHUMIDIFICATION_MODE_HIGH:
-            return "max"
-        if self._system.dehumidificationMode == LENNOX_DEHUMIDIFICATION_MODE_MEDIUM:
-            return "normal"
-        if self._system.dehumidificationMode == LENNOX_DEHUMIDIFICATION_MODE_AUTO:
-            return "climate IQ"
+        for option, mode in self.OPTION_TO_MODE.items():
+            if self._system.dehumidificationMode == mode:
+                return option
         return None
 
     @property
     def options(self) -> list:
         """Return the available dehumidification modes."""
-        return ["normal", "max", "climate IQ"]
+        return list(self.OPTION_TO_MODE)
 
     async def async_select_option(self, option: str) -> None:
         """Set the dehumidification mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
-        mode = None
-        if option == "max":
-            mode = LENNOX_DEHUMIDIFICATION_MODE_HIGH
-        elif option == "normal":
-            mode = LENNOX_DEHUMIDIFICATION_MODE_MEDIUM
-        elif option == "climate IQ":
-            mode = LENNOX_DEHUMIDIFICATION_MODE_AUTO
-        else:
-            msg = f"DehumidificationModeSelect select option - invalid mode [{option}] requested must be in [normal, climate IQ, max]"
-            raise HomeAssistantError(msg)
+        mode = self.OPTION_TO_MODE[option]
         try:
             await self._system.set_dehumidificationMode(mode)
         except S30Exception as ex:
@@ -405,6 +399,12 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the ventilation mode."""
 
+    OPTION_TO_METHOD = {
+        LENNOX_VENTILATION_MODE_ON: "ventilation_on",
+        LENNOX_VENTILATION_MODE_OFF: "ventilation_off",
+        LENNOX_VENTILATION_MODE_INSTALLER: "ventilation_installer",
+    }
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -463,15 +463,7 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Set the ventilation mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
-        if option == LENNOX_VENTILATION_MODE_ON:
-            set_mode = self._system.ventilation_on
-        elif option == LENNOX_VENTILATION_MODE_OFF:
-            set_mode = self._system.ventilation_off
-        elif option == LENNOX_VENTILATION_MODE_INSTALLER:
-            set_mode = self._system.ventilation_installer
-        else:
-            msg = f"select_option [{self._myname}] invalid mode [{option}]"
-            raise HomeAssistantError(msg)
+        set_mode = getattr(self._system, self.OPTION_TO_METHOD[option])
         try:
             await set_mode()
         except Exception as ex:
@@ -574,9 +566,6 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         """Set the HVAC mode."""
         _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
-        if self._zone.is_zone_disabled:
-            msg = f"Unable to set hvac_mode as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(msg)
         try:
             hvac_mode = option if option != HVACMode.HEAT_COOL else LENNOX_HVAC_HEAT_COOL
             _LOGGER.info(

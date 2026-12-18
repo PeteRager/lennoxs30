@@ -71,7 +71,7 @@ FAN_MODES = [FAN_AUTO, FAN_ON, FAN_CIRCULATE]
 DOMAIN = "lennoxs30"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     """Set up the climate entity."""
     _LOGGER.debug("climate:async_setup_platform enter")
     climate_list = []
@@ -94,7 +94,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         _LOGGER.debug("climate:async_setup_platform exit - created [%d] entitites", len(climate_list))
     else:
         _LOGGER.error("climate:async_setup_platform exit - no climate entities found")
-    return True
 
 
 class S30Climate(S30BaseEntityMixin, ClimateEntity):

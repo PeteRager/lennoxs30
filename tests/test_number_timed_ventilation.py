@@ -148,3 +148,19 @@ async def test_timed_ventilation_s30_update(
     await send_lennox_message({"system": {"status": {"ventilationRemainingTime": 630}}})
 
     assert hass.states.get(entity_id).state == "10"
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_timed_ventilation_set_value_nan(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    """NaN passes the service range check, so it is rejected as a HomeAssistantError before reaching the system."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, TIMED_VENTILATION_UNIQUE_ID)
+
+    with patch.object(lennox_system, "ventilation_timed") as ventilation_timed, pytest.raises(HomeAssistantError, match="invalid value"):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {TargetKey.ENTITY_ID: entity_id, ATTR_VALUE: "nan"},
+            blocking=True,
+        )
+
+    ventilation_timed.assert_not_called()

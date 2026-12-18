@@ -229,3 +229,33 @@ async def test_equipment_parameter_number_availability(
 
     await send_lennox_message({"equipments": [{"id": 0, "equipment": {"parameters": [{"parameter": {"pid": 72, "enabled": True}}]}}]})
     assert hass.states.get(entity_id).state == "0.0"
+
+
+@pytest.mark.parametrize(
+    ("side_effect", "expected_message"),
+    [
+        (S30Exception("This is the error", 100, 200), "This is the error"),
+        (Exception("This is the error"), "unexpected exception"),
+    ],
+    ids=["s30_exception", "unexpected_exception"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_equipment_parameter_number_zonetest_service_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    side_effect: Exception,
+    expected_message: str,
+) -> None:
+    """S30 and unexpected errors from the zone test call are raised as HomeAssistantError."""
+    entity_id = entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, ZONE_TEST_UNIQUE_ID)
+
+    with (
+        patch.object(lennox_system, "set_zone_test_parameter_value", side_effect=side_effect),
+        pytest.raises(HomeAssistantError, match=expected_message),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_zonetest_parameter",
+            {TargetKey.ENTITY_ID: entity_id, "value": 60.0, "enabled": True},
+            blocking=True,
+        )

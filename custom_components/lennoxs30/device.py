@@ -27,7 +27,7 @@ class Device:
         return None
 
     @property
-    def unique_name(self) -> str:
+    def unique_name(self) -> str:  # pragma: no cover
         """Generate Unique Name."""
         raise NotImplementedError
 
@@ -194,9 +194,7 @@ class S30AuxiliaryUnit(Device):
     @property
     def device_model(self) -> str | None:
         """Return device model."""
-        if self.equipment is not None:
-            return self.equipment.unit_model_number
-        return None
+        return self.equipment.unit_model_number
 
     def register_device(self) -> None:
         """Register the device with HASS."""

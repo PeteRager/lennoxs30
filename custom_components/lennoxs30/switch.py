@@ -35,7 +35,7 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "lennoxs30"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     """Set up the switch entities."""
     _LOGGER.debug("switch:async_setup_platform enter")
 
@@ -70,8 +70,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if len(switch_list) != 0:
         async_add_entities(switch_list, update_before_add=True)
         _LOGGER.debug("switch:async_setup_platform  created [%d] switch entitites", len(switch_list))
-        return True
-    return False
 
 
 class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
