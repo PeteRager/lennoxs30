@@ -1,10 +1,5 @@
 """Support for Lennoxs30 outdoor temperature sensor."""
 
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 import logging
 from typing import Any, ClassVar
 
@@ -61,96 +56,13 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "lennoxs30"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:  # noqa: C901
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     """Set up the home assistant entities."""
     sensor_list = []
     created_ble_devices: set[tuple[str, int]] = set()
     manager: Manager = hass.data[DOMAIN][entry.unique_id][MANAGER]
     for system in manager.api.system_list:
-        if system.outdoorTemperatureStatus != LENNOX_STATUS_NOT_EXIST:
-            _LOGGER.debug("Create S30OutdoorTempSensor system [%s]", system.sysId)
-            sensor = S30OutdoorTempSensor(hass, manager, system)
-            sensor_list.append(sensor)
-
-        if manager.create_inverter_power:
-            _LOGGER.debug("Create S30InverterPowerSensor system [%s]", system.sysId)
-            if system.diagLevel != 2:
-                _LOGGER.warning("Power Inverter Sensor requires S30 to be in diagLevel 2, currently in [%s]", system.diagLevel)
-            if system.internetStatus or system.relayServerConnected:
-                _LOGGER.warning(
-                    "To prevent S30 instability - Power Inverter Sensor requires S30 to be isolated from internet - "
-                    "internetStatus [%s] relayServerConnected [%s] - https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md",
-                    system.internetStatus,
-                    system.relayServerConnected,
-                )
-            power_sensor = S30InverterPowerSensor(hass, manager, system)
-            sensor_list.append(power_sensor)
-
-        if manager.create_diagnostic_sensors:
-            _LOGGER.debug("Create Diagnostic Sensors system [%s]", system.sysId)
-            if system.diagLevel != 2:
-                _LOGGER.warning("Diagnostics requires S30 to be in diagLevel 2, currently in [%s]", system.diagLevel)
-            if system.internetStatus or system.relayServerConnected:
-                _LOGGER.warning(
-                    "To prevent S30 instability - diagnostics requires S30 to be isolated from internet - "
-                    "internetStatus [%s] relayServerConnected [%s] - https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md",
-                    system.internetStatus,
-                    system.relayServerConnected,
-                )
-
-            for eq in system.equipment.values():
-                equip: lennox_equipment = eq
-                if equip.equipment_id != 0:
-                    for diagnostic in equip.diagnostics.values():
-                        if diagnostic.valid:
-                            _LOGGER.debug(
-                                "Create Diagsensor system [%s] eid [%s] did [%s] name [%s]",
-                                system.sysId,
-                                equip.equipment_id,
-                                diagnostic.diagnostic_id,
-                                diagnostic.name,
-                            )
-                            diagsensor = S30DiagSensor(hass, manager, system, equip, diagnostic)
-                            sensor_list.append(diagsensor)
-
-        if system.is_s40:
-            for env in lennox_wt_env_sensors:
-                wt_sensor = WTEnvSensor(hass, manager, system, env)
-                sensor_list.append(wt_sensor)
-            if manager.is_metric:
-                for env in lennox_wt_env_sensors_metric:
-                    wt_sensor = WTEnvSensor(hass, manager, system, env)
-                    sensor_list.append(wt_sensor)
-            else:
-                for env in lennox_wt_env_sensors_us:
-                    wt_sensor = WTEnvSensor(hass, manager, system, env)
-                    sensor_list.append(wt_sensor)
-
-        for zone in system.zone_list:
-            if not zone.is_zone_active():
-                continue
-            if manager.create_sensors:
-                _LOGGER.debug("Create S30TempSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-                sensor_list.append(S30TempSensor(hass, manager, system, zone))
-                _LOGGER.debug("Create S30HumSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-                sensor_list.append(S30HumiditySensor(hass, manager, system, zone))
-            if zone.humidificationOption or zone.dehumidificationOption:
-                sensor_list.append(S30ZoneHumidityOperationSensor(hass, manager, system, zone))
-            sensor_list.append(S30ZoneDemandSensor(hass, manager, system, zone))
-
-        sensor_list.append(S30AlertSensor(hass, manager, system))
-        sensor_list.append(S30ActiveAlertsList(hass, manager, system))
-
-        sensor_list.extend(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
-
-        if manager.api.isLANConnection:
-            sensor_list.append(WifiRSSISensor(hass, manager, system))
-
-        for reminder in system.reminders.values():
-            # Slots the thermostat marks invalid (e.g. ventilation reminders without a ventilator) are skipped
-            if reminder.kind is not None and reminder.is_valid is not False:
-                _LOGGER.debug("Create S30ReminderSensor system [%s] kind [%s]", system.sysId, reminder.kind)
-                sensor_list.append(S30ReminderSensor(hass, manager, system, reminder))
+        sensor_list.extend(_create_system_sensors(hass, manager, system, created_ble_devices))
 
     @callback
     def async_add_ble_sensors(system: lennox_system) -> None:
@@ -164,6 +76,115 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     if len(sensor_list) != 0:
         async_add_entities(sensor_list, update_before_add=True)
+
+
+def _create_system_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system, created_ble_devices: set[tuple[str, int]]) -> list:
+    """Create all sensors for a system."""
+    sensor_list = []
+    if system.outdoorTemperatureStatus != LENNOX_STATUS_NOT_EXIST:
+        _LOGGER.debug("Create S30OutdoorTempSensor system [%s]", system.sysId)
+        sensor_list.append(S30OutdoorTempSensor(hass, manager, system))
+
+    if manager.create_inverter_power:
+        sensor_list.extend(_create_inverter_power_sensors(hass, manager, system))
+
+    if manager.create_diagnostic_sensors:
+        sensor_list.extend(_create_diagnostic_sensors(hass, manager, system))
+
+    if system.is_s40:
+        sensor_list.extend(_create_wt_env_sensors(hass, manager, system))
+
+    sensor_list.extend(_create_zone_sensors(hass, manager, system))
+
+    sensor_list.append(S30AlertSensor(hass, manager, system))
+    sensor_list.append(S30ActiveAlertsList(hass, manager, system))
+
+    sensor_list.extend(_create_new_ble_sensors(hass, manager, system, created_ble_devices))
+
+    if manager.api.isLANConnection:
+        sensor_list.append(WifiRSSISensor(hass, manager, system))
+
+    sensor_list.extend(_create_reminder_sensors(hass, manager, system))
+    return sensor_list
+
+
+def _create_inverter_power_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system) -> list:
+    """Create the power inverter sensor for a system."""
+    _LOGGER.debug("Create S30InverterPowerSensor system [%s]", system.sysId)
+    if system.diagLevel != 2:
+        _LOGGER.warning("Power Inverter Sensor requires S30 to be in diagLevel 2, currently in [%s]", system.diagLevel)
+    if system.internetStatus or system.relayServerConnected:
+        _LOGGER.warning(
+            "To prevent S30 instability - Power Inverter Sensor requires S30 to be isolated from internet - "
+            "internetStatus [%s] relayServerConnected [%s] - https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md",
+            system.internetStatus,
+            system.relayServerConnected,
+        )
+    return [S30InverterPowerSensor(hass, manager, system)]
+
+
+def _create_diagnostic_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system) -> list:
+    """Create the diagnostic sensors for a system."""
+    sensor_list = []
+    _LOGGER.debug("Create Diagnostic Sensors system [%s]", system.sysId)
+    if system.diagLevel != 2:
+        _LOGGER.warning("Diagnostics requires S30 to be in diagLevel 2, currently in [%s]", system.diagLevel)
+    if system.internetStatus or system.relayServerConnected:
+        _LOGGER.warning(
+            "To prevent S30 instability - diagnostics requires S30 to be isolated from internet - "
+            "internetStatus [%s] relayServerConnected [%s] - https://github.com/PeteRager/lennoxs30/blob/master/docs/diagnostics.md",
+            system.internetStatus,
+            system.relayServerConnected,
+        )
+
+    for eq in system.equipment.values():
+        equip: lennox_equipment = eq
+        if equip.equipment_id != 0:
+            for diagnostic in equip.diagnostics.values():
+                if diagnostic.valid:
+                    _LOGGER.debug(
+                        "Create Diagsensor system [%s] eid [%s] did [%s] name [%s]",
+                        system.sysId,
+                        equip.equipment_id,
+                        diagnostic.diagnostic_id,
+                        diagnostic.name,
+                    )
+                    sensor_list.append(S30DiagSensor(hass, manager, system, equip, diagnostic))
+    return sensor_list
+
+
+def _create_wt_env_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system) -> list:
+    """Create the wall thermostat environment sensors for an S40 system."""
+    unit_sensors = lennox_wt_env_sensors_metric if manager.is_metric else lennox_wt_env_sensors_us
+    return [WTEnvSensor(hass, manager, system, env) for env in [*lennox_wt_env_sensors, *unit_sensors]]
+
+
+def _create_zone_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system) -> list:
+    """Create the temperature, humidity, operation and demand sensors for each active zone."""
+    sensor_list = []
+    for zone in system.zone_list:
+        if not zone.is_zone_active():
+            continue
+        if manager.create_sensors:
+            _LOGGER.debug("Create S30TempSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
+            sensor_list.append(S30TempSensor(hass, manager, system, zone))
+            _LOGGER.debug("Create S30HumSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
+            sensor_list.append(S30HumiditySensor(hass, manager, system, zone))
+        if zone.humidificationOption or zone.dehumidificationOption:
+            sensor_list.append(S30ZoneHumidityOperationSensor(hass, manager, system, zone))
+        sensor_list.append(S30ZoneDemandSensor(hass, manager, system, zone))
+    return sensor_list
+
+
+def _create_reminder_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system) -> list:
+    """Create a reminder sensor for each valid reminder slot of a system."""
+    sensor_list = []
+    for reminder in system.reminders.values():
+        # Slots the thermostat marks invalid (e.g. ventilation reminders without a ventilator) are skipped
+        if reminder.kind is not None and reminder.is_valid is not False:
+            _LOGGER.debug("Create S30ReminderSensor system [%s] kind [%s]", system.sysId, reminder.kind)
+            sensor_list.append(S30ReminderSensor(hass, manager, system, reminder))
+    return sensor_list
 
 
 def _create_new_ble_sensors(

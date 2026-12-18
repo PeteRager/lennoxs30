@@ -79,12 +79,9 @@ async def test_entity_unavailable_while_cloud_offline(
     assert _zone_temperature_state(hass, entity_registry) == "20.5"
 
 
-# Need to have a derived class the inherits from both in order to have super() call works that need Entity
+# Combines the mixin with Entity so the mixin's __init__ runs in tests
 class TestEntity(S30BaseEntityMixin, Entity):
     __test__ = False
-
-    def __init__(self, manager: Manager, system: lennox_system):
-        super().__init__(manager, system)
 
 
 @pytest.mark.asyncio

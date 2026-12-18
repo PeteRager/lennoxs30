@@ -1,14 +1,6 @@
 """template conftest."""
 
-# pylint: disable=logging-not-lazy
-# pylint: disable=logging-fstring-interpolation
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
-# pylint: disable=missing-function-docstring
-# pylint: disable=protected-access
+# pylint: disable=redefined-outer-name  # pytest fixtures are injected by name, so parameters shadow fixture functions by design
 import asyncio
 from collections import deque
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
@@ -127,7 +119,7 @@ def loadfile(name: str, sysId: str | None = None) -> json:
     """Load a JSON message from tests/messages, optionally overriding its SenderID."""
     script_dir = os.path.dirname(__file__) + "/messages/"
     file_path = os.path.join(script_dir, name)
-    with open(file_path) as f:
+    with open(file_path, encoding="utf-8") as f:
         data = json.load(f)
     if sysId is not None:
         data["SenderID"] = sysId

@@ -303,7 +303,7 @@ async def test_manager_update_cloud_presence(manager: Manager, caplog):
         assert update_system_online_cloud.call_count == 0
         assert mock_subscribe.call_count == 0
         assert manager.last_cloud_presence_poll is not None
-        assert manager.last_cloud_presence_poll < time.time() and manager.last_cloud_presence_poll > time.time() - 10.0
+        assert time.time() - 10.0 < manager.last_cloud_presence_poll < time.time()
         assert len(caplog.records) == 0
         assert manager._reinitialize is False
 
@@ -320,7 +320,7 @@ async def test_manager_update_cloud_presence(manager: Manager, caplog):
         assert update_system_online_cloud.call_count == 1
         assert mock_subscribe.call_count == 0
         assert manager.last_cloud_presence_poll is not None
-        assert manager.last_cloud_presence_poll < time.time() and manager.last_cloud_presence_poll > time.time() - 10.0
+        assert time.time() - 10.0 < manager.last_cloud_presence_poll < time.time()
         assert len(caplog.records) == 0
         assert manager._reinitialize is False
 

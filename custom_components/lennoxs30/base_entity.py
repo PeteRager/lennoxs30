@@ -1,4 +1,3 @@
-# pylint: disable=line-too-long
 """Provides mixin to be used in all entities to drive availability from cloud status or connection status."""
 
 import logging

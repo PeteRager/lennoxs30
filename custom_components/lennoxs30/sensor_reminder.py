@@ -1,7 +1,5 @@
 """Support for Lennoxs30 maintenance reminder sensors."""
 
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 from datetime import datetime
 import logging
 from typing import Any

@@ -1,12 +1,5 @@
-"""SHelper functins."""
+"""Helper functions."""
 
-# pylint: disable=logging-not-lazy
-# pylint: disable=logging-fstring-interpolation
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 from __future__ import annotations
 
 import logging

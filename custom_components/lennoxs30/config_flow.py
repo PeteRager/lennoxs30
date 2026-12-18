@@ -1,8 +1,5 @@
 """Integration Configuration."""
 
-# pylint: disable=attribute-defined-outside-init
-# pylint: disable=line-too-long
-# pylint: disable=missing-function-docstring
 from __future__ import annotations
 
 import ipaddress
@@ -106,6 +103,11 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Lennox S30 configflow."""
 
     VERSION = 5
+
+    def __init__(self) -> None:
+        """Initialize the config flow."""
+        super().__init__()
+        self.config_input: dict[str, Any] = {}
 
     def _host_in_configuration_exists(self, host: str) -> bool:
         """Return True if host exists in configuration."""
@@ -238,7 +240,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             protocol = user_input[CONF_PROTOCOL]
             timeout = DEFAULT_LOCAL_TIMEOUT
 
-        self.manager = Manager(
+        manager = Manager(
             hass=self.hass,
             config=None,
             email=email,
@@ -258,8 +260,8 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             timeout=timeout,
             fast_poll_count=10,
         )
-        await self.manager.connect()
-        await self.manager.async_shutdown(None)
+        await manager.connect()
+        await manager.async_shutdown(None)
 
     async def async_step_import(self, user_input: dict[str, Any]) -> ConfigFlowResult:
         """Handle the import step."""
