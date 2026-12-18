@@ -12,6 +12,8 @@ _LOGGER = logging.getLogger(__name__)
 class S30BaseEntityMixin:
     """Base Class."""
 
+    _attr_has_entity_name = True
+
     def __init__(self, manager: Manager, system: lennox_system) -> None:
         """Initialize base mixin."""
         self._manager: Manager = manager
