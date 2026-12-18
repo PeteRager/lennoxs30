@@ -222,7 +222,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     # Compatibility for Home Assistant < 2026.11.0; remove in 2027.3.0.
     @property
-    def temperature_unit(self) -> UnitOfTemperature:
+    def temperature_unit(self) -> UnitOfTemperature:  # pragma: no cover
         """Return the unit of measurement."""
         return self.native_temperature_unit
 

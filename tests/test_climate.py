@@ -34,7 +34,7 @@ import pytest
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE
+from custom_components.lennoxs30.climate import PRESET_CANCEL_AWAY_MODE, PRESET_CANCEL_HOLD, PRESET_SCHEDULE_OVERRIDE, S30Climate
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
     SERVICE_SET_FAN_MODE,
@@ -56,16 +56,19 @@ from homeassistant.components.climate.const import (
     ATTR_PRESET_MODES,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
+    DEFAULT_MAX_TEMP,
+    DEFAULT_MIN_TEMP,
     PRESET_AWAY,
     PRESET_NONE,
     HVACAction,
     HVACMode,
 )
-from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey
+from homeassistant.const import ATTR_TEMPERATURE, Platform, TargetKey, UnitOfTemperature
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event, async_track_state_report_event
+from homeassistant.util.unit_conversion import TemperatureConverter
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
 
 from tests.conftest import LOCAL_SYSTEM_ID, LennoxMessageSender, lennox_messages_with_files, loadfile
@@ -1495,3 +1498,19 @@ async def test_climate_turn_off(
         )
 
     set_hvac_mode.assert_awaited_once_with(LENNOX_HVAC_OFF)
+
+
+@pytest.mark.parametrize("is_metric", [True, False], ids=["metric", "imperial"])
+def test_climate_min_max_unexpected_system_mode(caplog: pytest.LogCaptureFixture, is_metric: bool) -> None:
+    """An unexpected system mode logs a warning and returns the Home Assistant default limits."""
+    zone = MagicMock(systemMode="bogus", is_zone_disabled=False)
+    zone.name = "zone"
+    system = MagicMock(single_setpoint_mode=False)
+    system.name = "system"
+    entity = S30Climate(MagicMock(), MagicMock(is_metric=is_metric), system, zone)
+
+    unit = UnitOfTemperature.CELSIUS if is_metric else UnitOfTemperature.FAHRENHEIT
+    assert entity.min_temp == pytest.approx(TemperatureConverter.convert(DEFAULT_MIN_TEMP, UnitOfTemperature.CELSIUS, unit))
+    assert entity.max_temp == pytest.approx(TemperatureConverter.convert(DEFAULT_MAX_TEMP, UnitOfTemperature.CELSIUS, unit))
+    assert "min_temp - unexpected system mode [bogus]" in caplog.text
+    assert "max_temp - unexpected system mode [bogus]" in caplog.text
