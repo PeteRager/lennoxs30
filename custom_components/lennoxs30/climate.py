@@ -593,10 +593,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:
         """Set new target temperature."""
-        if self.is_zone_disabled:
-            err = f"Unable to set_temperature as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
-
         r_hvac_mode = None
         if kwargs.get(ATTR_HVAC_MODE) is not None:
             r_hvac_mode = kwargs.get(ATTR_HVAC_MODE)
