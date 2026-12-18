@@ -24,6 +24,8 @@ repos:
         name: pylint
         entry: pylint
         language: python
+        # pytest-homeassistant 2026.12.0 requires Python >= 3.14.2; pre-commit selects by major.minor only.
+        language_version: python3.14
         types: [python]
         require_serial: true
         additional_dependencies:
