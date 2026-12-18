@@ -820,7 +820,7 @@ class Manager:
                     num_active_zones,
                     num_zone_names,
                 )
-                if num_active_zones > 0 and num_zone_names == num_active_zones:
+                if 0 < num_active_zones == num_zone_names:
                     systems_with_zones += 1
             if got_message is False:
                 loops += 1

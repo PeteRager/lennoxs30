@@ -6,6 +6,16 @@
   "python.testing.unittestEnabled": false,
   "python.testing.pytestEnabled": true,
   "debugpy.debugJustMyCode": false,
+  "pylint.importStrategy": "fromEnvironment",
+  "pylint.args": [],
+  "pylint.severity": {
+    "convention": "Information",
+    "refactor": "Information",
+    "warning": "Warning",
+    "error": "Error",
+    "fatal": "Error",
+    "info": "Information"
+  },
   "cSpell.words": [
     "ASHRAE",
     "automations",

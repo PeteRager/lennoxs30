@@ -3,3 +3,4 @@ pytest-cov==7.1.0
 setuptools
 lennoxs30api==0.2.27
 ruff==0.17.7
+pylint==4.2.0
