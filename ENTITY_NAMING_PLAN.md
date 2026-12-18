@@ -75,7 +75,7 @@ Sentence case, no underscores, per HA convention.
   - `Home state`, `Internet status`, `Relay server`, `Cloud connected`
   - `Heat pump low ambient lockout`, `Auxiliary heat high ambient lockout`
   - Zone runtime: `Fan running`, `Auxiliary heat`, `Defrost`
-  - BLE: `Comm status`, plus each sensor's own name
+  - BLE: `Comm status`, plus each sensor's own name, sentence-cased (see Rules)
 - **button.py**: `Parameter update`, `Reset smart hub`, `Parameter reset`
 - **climate.py**: no name (`_attr_name = None`), so the entity takes the zone device's name
 - **number.py**
@@ -88,12 +88,13 @@ Sentence case, no underscores, per HA convention.
   - `Inverter energy`, `Alert`, `Active alerts`, `WiFi RSSI`
   - Diagnostics: `diagnostic.name` as reported by the S30 (drop the `<eq>_` prefix)
   - Reminders: `<kind> reminder` (for example `Filter 1 reminder`, `Humidifier pad reminder`)
-  - BLE / IAQ: the sensor's own name
+  - BLE / IAQ: the sensor's own name, sentence-cased (see Rules)
   - Weather (`wt_env`): `Weather <sensor name>` (for example `Weather dew point`)
 - **switch.py**: `Ventilation`, `Allergen defender`, `Manual away mode`, `Smart away enable`, `Zoning enable`, `Parameter safety`
 
 Rules:
 
+- Device-table names (BLE sensors such as `alarm_status`, `ble rssi`, `pm25 sta`) are sentence-cased for the entity name: first letter upper case, underscores replaced by spaces (`Alarm status`, `Ble rssi`, `Pm25 sta`). HA slugifies the name, so entity ids are unchanged.
 - Parameter and diagnostic names come from the device, so no translation is possible for them.
   For the static names, `strings.json` entity translations could be a later follow-up.
 - Names only need to be unique per device and domain (HA appends `_2` on a clash, as it does today).
@@ -119,6 +120,7 @@ Rules:
    - Update the matching `tests/conftest.py` log assertions (`name [{entity._myname}]` and `name [{entity.name}]`, at lines 758, 772 and 785) to `entity [{entity.log_name}]` in the same PR as the platform they check.
 4.2 **Convert each platform**
    - Order: binary_sensor, switch, button, number, select, sensor (all `sensor_*.py`), climate.
+   - Status: binary_sensor done (`binary_sensor.py`, `binary_sensor_ble.py`); button done. Remaining: switch, number, select, sensor, climate.
    - Per entity: replace `self._myname = ...` with `_attr_name` (class-level when static), delete the `name` property, and remove `_myname` (logs and errors switch to `log_name` per step 4.1b).
    - Remove the helpers' name-building code once unused (`helper_create_equipment_entity_name`, and the name use of `helper_create_zone_entity_name`; it is still needed for the zone device name).
    - Number zone setpoints already set `_attr_name = self._myname`; change to the short name.
