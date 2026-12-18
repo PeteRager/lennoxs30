@@ -292,7 +292,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def target_temperature(self) -> float | None:
+    def target_temperature(self) -> float | None:  # pragma: no cover
         """Return the temperature we try to reach."""
         return self.native_target_temperature
 
@@ -319,7 +319,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def current_temperature(self) -> float | None:
+    def current_temperature(self) -> float | None:  # pragma: no cover
         """Return the current temperature."""
         return self.native_current_temperature
 
@@ -339,7 +339,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def target_temperature_high(self) -> float | None:
+    def target_temperature_high(self) -> float | None:  # pragma: no cover
         """Return the highbound target temperature we try to reach."""
         return self.native_target_temperature_high
 
@@ -359,7 +359,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def target_temperature_low(self) -> float | None:
+    def target_temperature_low(self) -> float | None:  # pragma: no cover
         """Return the lowbound target temperature we try to reach."""
         return self.native_target_temperature_low
 
