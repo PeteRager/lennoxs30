@@ -561,7 +561,8 @@ class Manager:
         self.update_state(DS_CONNECTING)
         await self.connect_subscribe()
         await self.configuration_initialization()
-        if len(g_unique_id_update) != 0:
+        # Legacy v4 -> v5 migration hook, remove along with _upgrade_config's unique id flag.
+        if len(g_unique_id_update) != 0:  # pragma: no cover
             await self.unique_id_updates()
         # Launch the message pump loop
         self._retrieve_task = asyncio.create_task(self.message_pump_task())
