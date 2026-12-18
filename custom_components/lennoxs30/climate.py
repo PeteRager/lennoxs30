@@ -285,9 +285,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def native_target_temperature(self) -> float | None:
         """Return the native temperature we try to reach."""
-        if self.is_zone_disabled:
-            return None
-
         if self._manager.is_metric is False:
             return self._zone.getTargetTemperatureF()
         return self._zone.getTargetTemperatureC()
@@ -329,8 +326,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def native_target_temperature_high(self) -> float | None:
         """Return the highbound native target temperature we try to reach."""
-        if self.is_zone_disabled:
-            return None
         if self.is_single_setpoint_active():
             return None
         if self._manager.is_metric is False:
@@ -351,8 +346,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def native_target_temperature_low(self) -> float | None:
         """Return the lowbound native target temperature we try to reach."""
-        if self.is_zone_disabled:
-            return None
         if self.is_single_setpoint_active():
             return None
         if self._manager.is_metric is False:
@@ -407,8 +400,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def max_humidity(self) -> float | None:
         """Maximum humidity."""
-        if self.is_zone_disabled:
-            return None
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.maxDehumSp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
@@ -418,8 +409,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def min_humidity(self) -> float | None:
         """Minimum humidity."""
-        if self.is_zone_disabled:
-            return None
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.minDehumSp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
@@ -429,8 +418,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def target_humidity(self) -> float:
         """Target humidity."""
-        if self.is_zone_disabled:
-            return None
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.desp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
@@ -529,9 +516,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def preset_mode(self) -> str:
         """Returns current preset mode."""
-        if self.is_zone_disabled:
-            return None
-
         if self._system.get_away_mode():
             return PRESET_AWAY
         if self._zone.overrideActive:
@@ -550,8 +534,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     def preset_modes(self) -> list[str]:
         """Returns list of preset modes."""
         presets = []
-        if self.is_zone_disabled:
-            return presets
         for schedule in self._system.getSchedules():
             # Everything above 16 seems to be internal schedules
             if schedule.id >= LENNOX_MANUAL_MODE_SCHEDULE_START_INDEX:
@@ -619,15 +601,11 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def fan_mode(self) -> str:
         """Return the current fan mode."""
-        if self.is_zone_disabled:
-            return None
         return self._zone.getFanMode()
 
     @property
     def fan_modes(self) -> list[str]:
         """Return the list of available fan modes."""
-        if self.is_zone_disabled:
-            return []
         return FAN_MODES
 
     async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:
