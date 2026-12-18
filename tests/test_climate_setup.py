@@ -1,12 +1,13 @@
 """Tests the setup of climate entities."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30 import DOMAIN, climate
+from custom_components.lennoxs30.const import MANAGER
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -37,6 +38,29 @@ def platform_climate_fixture():
 async def test_climate_registered_for_active_zones(entity_registry: er.EntityRegistry, unique_id: str, expected: bool) -> None:
     """A climate entity is only registered for zones that are active."""
     assert (entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, unique_id) is not None) is expected
+
+
+@pytest.mark.parametrize(
+    ("system_list", "expected_log"),
+    [
+        ([], "no climate entities found"),
+        ([MagicMock(zone_list=[MagicMock(**{"is_zone_active.return_value": False})])], "no climate entities found"),
+    ],
+    ids=["no_systems", "all_zones_inactive"],
+)
+async def test_climate_setup_no_entities_logs_error(caplog: pytest.LogCaptureFixture, system_list: list, expected_log: str) -> None:
+    """Setup adds no entities and logs an error when there are no systems or no active zones."""
+    manager = MagicMock()
+    manager.api.system_list = system_list
+    hass = MagicMock()
+    hass.data = {DOMAIN: {"unique": {MANAGER: manager}}}
+    entry = MagicMock(unique_id="unique")
+    async_add_entities = MagicMock()
+
+    await climate.async_setup_entry(hass, entry, async_add_entities)
+
+    async_add_entities.assert_not_called()
+    assert expected_log in caplog.text
 
 
 @pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
