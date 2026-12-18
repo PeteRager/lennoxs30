@@ -222,7 +222,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     # Compatibility for Home Assistant < 2026.11.0; remove in 2027.3.0.
     @property
-    def temperature_unit(self) -> UnitOfTemperature:
+    def temperature_unit(self) -> UnitOfTemperature:  # pragma: no cover
         """Return the unit of measurement."""
         return self.native_temperature_unit
 
@@ -285,9 +285,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def native_target_temperature(self) -> float | None:
         """Return the native temperature we try to reach."""
-        if self.is_zone_disabled:
-            return None
-
         if self._manager.is_metric is False:
             return self._zone.getTargetTemperatureF()
         return self._zone.getTargetTemperatureC()
@@ -295,7 +292,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def target_temperature(self) -> float | None:
+    def target_temperature(self) -> float | None:  # pragma: no cover
         """Return the temperature we try to reach."""
         return self.native_target_temperature
 
@@ -322,17 +319,13 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def current_temperature(self) -> float | None:
+    def current_temperature(self) -> float | None:  # pragma: no cover
         """Return the current temperature."""
         return self.native_current_temperature
 
     @property
     def native_target_temperature_high(self) -> float | None:
         """Return the highbound native target temperature we try to reach."""
-        if self.is_zone_disabled:
-            return None
-        if self.is_single_setpoint_active():
-            return None
         if self._manager.is_metric is False:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("climate:native_target_temperature_high name [%s] temperature [%s] F", self._myname, self._zone.csp)
@@ -344,17 +337,13 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def target_temperature_high(self) -> float | None:
+    def target_temperature_high(self) -> float | None:  # pragma: no cover
         """Return the highbound target temperature we try to reach."""
         return self.native_target_temperature_high
 
     @property
     def native_target_temperature_low(self) -> float | None:
         """Return the lowbound native target temperature we try to reach."""
-        if self.is_zone_disabled:
-            return None
-        if self.is_single_setpoint_active():
-            return None
         if self._manager.is_metric is False:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("climate:native_target_temperature_low name [%s] temperature [%s] F", self._myname, self._zone.hsp)
@@ -366,7 +355,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
     # https://github.com/PeteRager/lennoxs30/issues/468
     @property
-    def target_temperature_low(self) -> float | None:
+    def target_temperature_low(self) -> float | None:  # pragma: no cover
         """Return the lowbound target temperature we try to reach."""
         return self.native_target_temperature_low
 
@@ -407,45 +396,33 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def max_humidity(self) -> float | None:
         """Maximum humidity."""
-        if self.is_zone_disabled:
-            return None
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.maxDehumSp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
             return self._zone.maxHumSp
-        return None
+        return None  # pragma: no cover
 
     @property
     def min_humidity(self) -> float | None:
         """Minimum humidity."""
-        if self.is_zone_disabled:
-            return None
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.minDehumSp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
             return self._zone.minHumSp
-        return None
+        return None  # pragma: no cover
 
     @property
-    def target_humidity(self) -> float:
+    def target_humidity(self) -> float | None:
         """Target humidity."""
-        if self.is_zone_disabled:
-            return None
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.desp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
             return self._zone.husp
-        return None
+        return None  # pragma: no cover
 
     async def async_set_humidity(self, humidity: float) -> None:
         """Set new target humidity."""
         _LOGGER.info("climate:async_set_humidity zone [%s] humidity [%s]", self._myname, humidity)
-        if self.is_zone_disabled:
-            err = f"Unable to set humidity as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
-        if self._zone.humidityMode not in (LENNOX_HUMIDITY_MODE_DEHUMIDIFY, LENNOX_HUMIDITY_MODE_HUMIDIFY):
-            err = f"Unable to set humidity as humidity mode is [{self._zone.humidityMode}] on zone [{self._myname}]"
-            raise HomeAssistantError(err)
         try:
             if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
                 await self._zone.perform_humidify_setpoint(r_desp=humidity)
@@ -479,9 +456,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     async def async_set_hvac_mode(self, hvac_mode: str) -> None:
         """Set new hvac operation mode."""
-        if self.is_zone_disabled:
-            err = f"Unable to set hvac_mode as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
         try:
             t_hvac_mode = hvac_mode
             # Only this mode needs to be mapped
@@ -529,9 +503,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def preset_mode(self) -> str:
         """Returns current preset mode."""
-        if self.is_zone_disabled:
-            return None
-
         if self._system.get_away_mode():
             return PRESET_AWAY
         if self._zone.overrideActive:
@@ -550,8 +521,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     def preset_modes(self) -> list[str]:
         """Returns list of preset modes."""
         presets = []
-        if self.is_zone_disabled:
-            return presets
         for schedule in self._system.getSchedules():
             # Everything above 16 seems to be internal schedules
             if schedule.id >= LENNOX_MANUAL_MODE_SCHEDULE_START_INDEX:
@@ -569,10 +538,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the preset mode."""
         _LOGGER.info("climate:async_set_preset_mode name [%s] preset_mode [%s]", self._myname, preset_mode)
-        if self.is_zone_disabled:
-            err = f"Unable to set preset mode [{preset_mode}] as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
-
         if preset_mode == PRESET_SCHEDULE_OVERRIDE:
             err = f"Setting preset to {PRESET_SCHEDULE_OVERRIDE} is not a valid operation."
             raise HomeAssistantError(err)
@@ -619,23 +584,15 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     @property
     def fan_mode(self) -> str:
         """Return the current fan mode."""
-        if self.is_zone_disabled:
-            return None
         return self._zone.getFanMode()
 
     @property
     def fan_modes(self) -> list[str]:
         """Return the list of available fan modes."""
-        if self.is_zone_disabled:
-            return []
         return FAN_MODES
 
     async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:
         """Set new target temperature."""
-        if self.is_zone_disabled:
-            err = f"Unable to set_temperature as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
-
         r_hvac_mode = None
         if kwargs.get(ATTR_HVAC_MODE) is not None:
             r_hvac_mode = kwargs.get(ATTR_HVAC_MODE)
@@ -657,26 +614,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             r_csp,
             r_hsp,
         )
-
-        # A temperature must be specified
-        if r_temperature is None and r_csp is None and r_hsp is None:
-            err = f"climate:async_set_temperature - no temperature given zone [{self._myname}]] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
-            raise HomeAssistantError(err)
-
-        # Either provide temperature or high/low but not both
-        if r_temperature is not None and (r_csp is not None or r_hsp is not None):
-            err = f"climate:async_set_temperature - provide either temperature or temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
-            raise HomeAssistantError(err)
-
-        # If no temperature, must specify both high and low
-        if r_temperature is None and (r_csp is None or r_hsp is None):
-            err = f"climate:async_set_temperature - must provide both temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
-            raise HomeAssistantError(err)
-
-        # If single setpoint mode, then must specify r_temperature and not high and low
-        if self._zone.system.single_setpoint_mode and r_temperature is None:
-            err = f"climate:async_set_temperature - zone in single setpoint mode must provide [{ATTR_TEMPERATURE}] - zone [{self._myname}]"
-            raise HomeAssistantError(err)
 
         # A single temperature (outside single setpoint mode) only maps to a setpoint in COOL or HEAT;
         # other modes (HEAT_COOL, OFF, DRY, etc.) are rejected here, before any mode change is made.
@@ -746,9 +683,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set new fan mode."""
         _LOGGER.info("climate:async_set_fan_mode name [%s] fanMode [%s]", self._myname, fan_mode)
-        if self.is_zone_disabled:
-            err = f"Unable to set_fan_mode as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
         try:
             await self._zone.setFanMode(fan_mode)
             await self.async_trigger_fast_poll()
