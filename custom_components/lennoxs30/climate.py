@@ -683,9 +683,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set new fan mode."""
         _LOGGER.info("climate:async_set_fan_mode name [%s] fanMode [%s]", self._myname, fan_mode)
-        if self.is_zone_disabled:
-            err = f"Unable to set_fan_mode as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
         try:
             await self._zone.setFanMode(fan_mode)
             await self.async_trigger_fast_poll()
