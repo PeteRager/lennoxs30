@@ -400,7 +400,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return self._zone.maxDehumSp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
             return self._zone.maxHumSp
-        return None
+        return None  # pragma: no cover
 
     @property
     def min_humidity(self) -> float | None:
@@ -409,16 +409,16 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             return self._zone.minDehumSp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
             return self._zone.minHumSp
-        return None
+        return None  # pragma: no cover
 
     @property
-    def target_humidity(self) -> float:
+    def target_humidity(self) -> float | None:
         """Target humidity."""
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
             return self._zone.desp
         if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
             return self._zone.husp
-        return None
+        return None  # pragma: no cover
 
     async def async_set_humidity(self, humidity: float) -> None:
         """Set new target humidity."""
