@@ -17,3 +17,16 @@ repos:
         args: [--fix]
       - id: ruff-format
         types_or: [python, pyi, jupyter]
+
+  - repo: local
+    hooks:
+      - id: pylint
+        name: pylint
+        entry: pylint
+        language: python
+        types: [python]
+        require_serial: true
+        additional_dependencies:
+          - pylint==4.2.0
+          - pytest-homeassistant==2026.12.0
+          - lennoxs30api==0.2.27
