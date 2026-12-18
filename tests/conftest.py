@@ -1,14 +1,5 @@
 """template conftest."""
 
-# pylint: disable=logging-not-lazy
-# pylint: disable=logging-fstring-interpolation
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
-# pylint: disable=missing-function-docstring
-# pylint: disable=protected-access
 # pylint: disable=redefined-outer-name  # pytest fixtures are injected by name, so parameters shadow fixture functions by design
 import asyncio
 from collections import deque

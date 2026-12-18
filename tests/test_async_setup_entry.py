@@ -1,14 +1,4 @@
 """Test config flow."""
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
-# pylint: disable=too-many-lines
-# pylint: disable=fixme
-# pylint: disable=missing-module-docstring
-# pylint: disable=missing-function-docstring
-# pylint: disable=protected-access
 
 import logging
 from unittest.mock import patch
