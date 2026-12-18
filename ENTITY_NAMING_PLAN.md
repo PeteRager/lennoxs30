@@ -95,6 +95,7 @@ Sentence case, no underscores, per HA convention.
 Rules:
 
 - Device-table names (BLE sensors such as `alarm_status`, `ble rssi`, `pm25 sta`) are sentence-cased for the entity name: first letter upper case, underscores replaced by spaces (`Alarm status`, `Ble rssi`, `Pm25 sta`). HA slugifies the name, so entity ids are unchanged.
+- Acronyms keep their conventional upper case: `RSSI`, `BLE RSSI`, `CO2`, `VOC`, and `PM25` (not `PM2.5`, whose slug would change the entity id to `pm2_5_sta`). Example: `Co2 sta` becomes `CO2 sta`.
 - Parameter and diagnostic names come from the device, so no translation is possible for them.
   For the static names, `strings.json` entity translations could be a later follow-up.
 - Names only need to be unique per device and domain (HA appends `_2` on a clash, as it does today).

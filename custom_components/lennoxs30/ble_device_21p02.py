@@ -7,7 +7,7 @@ from homeassistant.helpers.entity import EntityCategory
 lennox_21p02_sensors = [
     {
         "input_id": 4000,
-        "name": "Rssi",
+        "name": "RSSI",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.SIGNAL_STRENGTH,
         "entity_category": EntityCategory.DIAGNOSTIC,
@@ -22,7 +22,7 @@ lennox_21p02_sensors = [
     },
     {
         "input_id": 4004,
-        "name": "Ble rssi",
+        "name": "BLE RSSI",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.SIGNAL_STRENGTH,
         "entity_category": EntityCategory.DIAGNOSTIC,
@@ -31,7 +31,7 @@ lennox_21p02_sensors = [
     {
         "input_id": 4100,
         "status_id": 4102,
-        "name": "Pm25",
+        "name": "PM25",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.PM25,
         "uom": UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
@@ -39,7 +39,7 @@ lennox_21p02_sensors = [
     {
         "input_id": 4103,
         "status_id": 4104,
-        "name": "Co2",
+        "name": "CO2",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.CO2,
         "uom": UnitOfRatio.PARTS_PER_MILLION,
@@ -47,7 +47,7 @@ lennox_21p02_sensors = [
     {
         "input_id": 4105,
         "status_id": 4106,
-        "name": "Voc",
+        "name": "VOC",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
         "uom": UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
@@ -77,7 +77,7 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_pm25_sta",
         "status": "iaq_pm25_sta_valid",
-        "name": "Pm25 sta",
+        "name": "PM25 sta",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.PM25,
         "uom": UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
@@ -86,7 +86,7 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_pm25_lta",
         "status": "iaq_pm25_lta_valid",
-        "name": "Pm25 lta",
+        "name": "PM25 lta",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.PM25,
         "uom": UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
@@ -94,12 +94,12 @@ lennox_iaq_sensors = [
     },
     {
         "input": "iaq_pm25_component_score",
-        "name": "Pm25 component score",
+        "name": "PM25 component score",
     },
     {
         "input": "iaq_voc_sta",
         "status": "iaq_voc_sta_valid",
-        "name": "Voc sta",
+        "name": "VOC sta",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
         "uom": UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
@@ -108,7 +108,7 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_voc_lta",
         "status": "iaq_voc_lta_valid",
-        "name": "Voc lta",
+        "name": "VOC lta",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
         "uom": UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
@@ -116,12 +116,12 @@ lennox_iaq_sensors = [
     },
     {
         "input": "iaq_voc_component_score",
-        "name": "Voc component score",
+        "name": "VOC component score",
     },
     {
         "input": "iaq_co2_lta",
         "status": "iaq_co2_lta_valid",
-        "name": "Co2 lta",
+        "name": "CO2 lta",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.CO2,
         "uom": UnitOfRatio.PARTS_PER_MILLION,
@@ -130,7 +130,7 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_co2_sta",
         "status": "iaq_co2_sta_valid",
-        "name": "Co2 sta",
+        "name": "CO2 sta",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.CO2,
         "uom": UnitOfRatio.PARTS_PER_MILLION,
@@ -138,6 +138,6 @@ lennox_iaq_sensors = [
     },
     {
         "input": "iaq_co2_component_score",
-        "name": "Co2 component score",
+        "name": "CO2 component score",
     },
 ]

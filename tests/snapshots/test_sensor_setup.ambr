@@ -4436,12 +4436,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Ble rssi',
+    'object_id_base': 'System air_sensor BLE RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Ble rssi',
+    'original_name': 'System air_sensor BLE RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4455,7 +4455,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Ble rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor BLE RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -4491,12 +4491,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2',
+    'object_id_base': 'System air_sensor CO2',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.CO2: 'carbon_dioxide'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2',
+    'original_name': 'System air_sensor CO2',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4510,7 +4510,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'carbon_dioxide',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfRatio.PARTS_PER_MILLION: 'ppm'>,
     }),
@@ -4544,12 +4544,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2 component score',
+    'object_id_base': 'System air_sensor CO2 component score',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2 component score',
+    'original_name': 'System air_sensor CO2 component score',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4562,7 +4562,7 @@
 # name: test_sensors_snapshot[s30][sensor.system_air_sensor_system_air_sensor_co2_component_score-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2 component score',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2 component score',
     }),
     'context': <ANY>,
     'entity_id': 'sensor.system_air_sensor_system_air_sensor_co2_component_score',
@@ -4596,12 +4596,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2 lta',
+    'object_id_base': 'System air_sensor CO2 lta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.CO2: 'carbon_dioxide'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2 lta',
+    'original_name': 'System air_sensor CO2 lta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4615,7 +4615,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'carbon_dioxide',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2 lta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2 lta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfRatio.PARTS_PER_MILLION: 'ppm'>,
     }),
@@ -4651,12 +4651,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2 sta',
+    'object_id_base': 'System air_sensor CO2 sta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.CO2: 'carbon_dioxide'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2 sta',
+    'original_name': 'System air_sensor CO2 sta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4670,7 +4670,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'carbon_dioxide',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2 sta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2 sta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfRatio.PARTS_PER_MILLION: 'ppm'>,
     }),
@@ -4856,12 +4856,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25',
+    'object_id_base': 'System air_sensor PM25',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.PM25: 'pm25'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25',
+    'original_name': 'System air_sensor PM25',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4875,7 +4875,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'pm25',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -4909,12 +4909,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25 component score',
+    'object_id_base': 'System air_sensor PM25 component score',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25 component score',
+    'original_name': 'System air_sensor PM25 component score',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4927,7 +4927,7 @@
 # name: test_sensors_snapshot[s30][sensor.system_air_sensor_system_air_sensor_pm25_component_score-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25 component score',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25 component score',
     }),
     'context': <ANY>,
     'entity_id': 'sensor.system_air_sensor_system_air_sensor_pm25_component_score',
@@ -4961,12 +4961,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25 lta',
+    'object_id_base': 'System air_sensor PM25 lta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.PM25: 'pm25'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25 lta',
+    'original_name': 'System air_sensor PM25 lta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -4980,7 +4980,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'pm25',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25 lta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25 lta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -5016,12 +5016,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25 sta',
+    'object_id_base': 'System air_sensor PM25 sta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.PM25: 'pm25'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25 sta',
+    'original_name': 'System air_sensor PM25 sta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5035,7 +5035,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'pm25',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25 sta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25 sta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -5071,12 +5071,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Rssi',
+    'object_id_base': 'System air_sensor RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Rssi',
+    'original_name': 'System air_sensor RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5090,7 +5090,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -5184,12 +5184,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc',
+    'object_id_base': 'System air_sensor VOC',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS: 'volatile_organic_compounds'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc',
+    'original_name': 'System air_sensor VOC',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5203,7 +5203,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'volatile_organic_compounds',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -5237,12 +5237,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc component score',
+    'object_id_base': 'System air_sensor VOC component score',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc component score',
+    'original_name': 'System air_sensor VOC component score',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5255,7 +5255,7 @@
 # name: test_sensors_snapshot[s30][sensor.system_air_sensor_system_air_sensor_voc_component_score-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc component score',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC component score',
     }),
     'context': <ANY>,
     'entity_id': 'sensor.system_air_sensor_system_air_sensor_voc_component_score',
@@ -5289,12 +5289,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc lta',
+    'object_id_base': 'System air_sensor VOC lta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS: 'volatile_organic_compounds'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc lta',
+    'original_name': 'System air_sensor VOC lta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5308,7 +5308,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'volatile_organic_compounds',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc lta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC lta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -5344,12 +5344,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc sta',
+    'object_id_base': 'System air_sensor VOC sta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS: 'volatile_organic_compounds'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc sta',
+    'original_name': 'System air_sensor VOC sta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5363,7 +5363,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'volatile_organic_compounds',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc sta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC sta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -5512,12 +5512,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Basement Ble rssi',
+    'object_id_base': 'System Basement BLE RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Basement Ble rssi',
+    'original_name': 'System Basement BLE RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5531,7 +5531,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement Ble rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement BLE RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -5839,12 +5839,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Basement Rssi',
+    'object_id_base': 'System Basement RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Basement Rssi',
+    'original_name': 'System Basement RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -5858,7 +5858,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement Rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -6398,12 +6398,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom Ble rssi',
+    'object_id_base': 'System Master Bedroom BLE RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Master Bedroom Ble rssi',
+    'original_name': 'System Master Bedroom BLE RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -6417,7 +6417,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom Ble rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom BLE RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -6566,12 +6566,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom Rssi',
+    'object_id_base': 'System Master Bedroom RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Master Bedroom Rssi',
+    'original_name': 'System Master Bedroom RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -6585,7 +6585,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom Rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -11892,12 +11892,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Ble rssi',
+    'object_id_base': 'System air_sensor BLE RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Ble rssi',
+    'original_name': 'System air_sensor BLE RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -11911,7 +11911,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Ble rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor BLE RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -11947,12 +11947,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2',
+    'object_id_base': 'System air_sensor CO2',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.CO2: 'carbon_dioxide'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2',
+    'original_name': 'System air_sensor CO2',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -11966,7 +11966,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'carbon_dioxide',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfRatio.PARTS_PER_MILLION: 'ppm'>,
     }),
@@ -12000,12 +12000,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2 component score',
+    'object_id_base': 'System air_sensor CO2 component score',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2 component score',
+    'original_name': 'System air_sensor CO2 component score',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12018,7 +12018,7 @@
 # name: test_sensors_snapshot[s40_weather][sensor.system_air_sensor_system_air_sensor_co2_component_score-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2 component score',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2 component score',
     }),
     'context': <ANY>,
     'entity_id': 'sensor.system_air_sensor_system_air_sensor_co2_component_score',
@@ -12052,12 +12052,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2 lta',
+    'object_id_base': 'System air_sensor CO2 lta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.CO2: 'carbon_dioxide'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2 lta',
+    'original_name': 'System air_sensor CO2 lta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12071,7 +12071,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'carbon_dioxide',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2 lta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2 lta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfRatio.PARTS_PER_MILLION: 'ppm'>,
     }),
@@ -12107,12 +12107,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Co2 sta',
+    'object_id_base': 'System air_sensor CO2 sta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.CO2: 'carbon_dioxide'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Co2 sta',
+    'original_name': 'System air_sensor CO2 sta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12126,7 +12126,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'carbon_dioxide',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Co2 sta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor CO2 sta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfRatio.PARTS_PER_MILLION: 'ppm'>,
     }),
@@ -12312,12 +12312,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25',
+    'object_id_base': 'System air_sensor PM25',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.PM25: 'pm25'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25',
+    'original_name': 'System air_sensor PM25',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12331,7 +12331,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'pm25',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -12365,12 +12365,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25 component score',
+    'object_id_base': 'System air_sensor PM25 component score',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25 component score',
+    'original_name': 'System air_sensor PM25 component score',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12383,7 +12383,7 @@
 # name: test_sensors_snapshot[s40_weather][sensor.system_air_sensor_system_air_sensor_pm25_component_score-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25 component score',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25 component score',
     }),
     'context': <ANY>,
     'entity_id': 'sensor.system_air_sensor_system_air_sensor_pm25_component_score',
@@ -12417,12 +12417,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25 lta',
+    'object_id_base': 'System air_sensor PM25 lta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.PM25: 'pm25'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25 lta',
+    'original_name': 'System air_sensor PM25 lta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12436,7 +12436,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'pm25',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25 lta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25 lta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -12472,12 +12472,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Pm25 sta',
+    'object_id_base': 'System air_sensor PM25 sta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.PM25: 'pm25'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Pm25 sta',
+    'original_name': 'System air_sensor PM25 sta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12491,7 +12491,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'pm25',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Pm25 sta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor PM25 sta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -12527,12 +12527,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Rssi',
+    'object_id_base': 'System air_sensor RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Rssi',
+    'original_name': 'System air_sensor RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12546,7 +12546,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -12640,12 +12640,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc',
+    'object_id_base': 'System air_sensor VOC',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS: 'volatile_organic_compounds'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc',
+    'original_name': 'System air_sensor VOC',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12659,7 +12659,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'volatile_organic_compounds',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -12693,12 +12693,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc component score',
+    'object_id_base': 'System air_sensor VOC component score',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc component score',
+    'original_name': 'System air_sensor VOC component score',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12711,7 +12711,7 @@
 # name: test_sensors_snapshot[s40_weather][sensor.system_air_sensor_system_air_sensor_voc_component_score-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc component score',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC component score',
     }),
     'context': <ANY>,
     'entity_id': 'sensor.system_air_sensor_system_air_sensor_voc_component_score',
@@ -12745,12 +12745,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc lta',
+    'object_id_base': 'System air_sensor VOC lta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS: 'volatile_organic_compounds'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc lta',
+    'original_name': 'System air_sensor VOC lta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12764,7 +12764,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'volatile_organic_compounds',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc lta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC lta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -12800,12 +12800,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor Voc sta',
+    'object_id_base': 'System air_sensor VOC sta',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS: 'volatile_organic_compounds'>,
     'original_icon': None,
-    'original_name': 'System air_sensor Voc sta',
+    'original_name': 'System air_sensor VOC sta',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12819,7 +12819,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'volatile_organic_compounds',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor Voc sta',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor System air_sensor VOC sta',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfDensity.MICROGRAMS_PER_CUBIC_METER: 'μg/m³'>,
     }),
@@ -12968,12 +12968,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Basement Ble rssi',
+    'object_id_base': 'System Basement BLE RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Basement Ble rssi',
+    'original_name': 'System Basement BLE RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -12987,7 +12987,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement Ble rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement BLE RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -13295,12 +13295,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Basement Rssi',
+    'object_id_base': 'System Basement RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Basement Rssi',
+    'original_name': 'System Basement RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -13314,7 +13314,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement Rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement System Basement RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -13854,12 +13854,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom Ble rssi',
+    'object_id_base': 'System Master Bedroom BLE RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Master Bedroom Ble rssi',
+    'original_name': 'System Master Bedroom BLE RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -13873,7 +13873,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom Ble rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom BLE RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),
@@ -14022,12 +14022,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom Rssi',
+    'object_id_base': 'System Master Bedroom RSSI',
     'options': dict({
     }),
     'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
     'original_icon': None,
-    'original_name': 'System Master Bedroom Rssi',
+    'original_name': 'System Master Bedroom RSSI',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -14041,7 +14041,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom Rssi',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom System Master Bedroom RSSI',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
     }),

@@ -7,7 +7,7 @@ from homeassistant.helpers.entity import EntityCategory
 lennox_22v26_sensors = [
     {
         "input_id": 4000,
-        "name": "Rssi",
+        "name": "RSSI",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.SIGNAL_STRENGTH,
         "entity_category": EntityCategory.DIAGNOSTIC,
@@ -24,7 +24,7 @@ lennox_22v26_sensors = [
     },
     {
         "input_id": 4004,
-        "name": "Ble rssi",
+        "name": "BLE RSSI",
         "state_class": SensorStateClass.MEASUREMENT,
         "device_class": SensorDeviceClass.SIGNAL_STRENGTH,
         "entity_category": EntityCategory.DIAGNOSTIC,

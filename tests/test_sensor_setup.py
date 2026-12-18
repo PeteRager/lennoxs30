@@ -208,7 +208,7 @@ async def test_ble_sensor_missing_inputs(entity_registry: er.EntityRegistry, cap
     errors = _sensor_errors(caplog)
     assert len(errors) == 2
     assert "Master Bedroom" in errors[0]
-    assert "Rssi" in errors[0]
+    assert "RSSI" in errors[0]
     assert "input_id [4000]" in errors[0]
     assert "Master Bedroom" in errors[1]
     assert "Temperature" in errors[1]
