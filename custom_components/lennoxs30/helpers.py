@@ -28,7 +28,7 @@ from homeassistant.const import (
 
 from .const import LENNOX_DOMAIN
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
     from . import Manager
 
 _LOGGER = logging.getLogger(__name__)

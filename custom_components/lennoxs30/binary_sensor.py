@@ -91,8 +91,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if len(sensor_list) != 0:
         async_add_entities(sensor_list, update_before_add=True)
         _LOGGER.debug("binary_sensor:async_setup_platform exit - created [%d] entitites", len(sensor_list))
-    else:
-        _LOGGER.warning("binary_sensor:async_setup_platform exit - no S30HomeStateBinarySensor found - this should not happen")
 
 
 def _create_new_ble_binary_sensors(
@@ -510,18 +508,17 @@ class S30CloudConnectedStatus(S30BaseEntityMixin, BinarySensorEntity):
     @property
     def available(self) -> bool:
         """Return entity availability."""
-        if self._system.cloud_status is None:
+        cloud_status = self._system.cloud_status
+        if cloud_status not in ("online", "offline"):
+            if cloud_status is not None:
+                _LOGGER.warning("S30CloudConnectedStatus unexpected cloud status [%s]", cloud_status)
             return False
         return super().available
 
     @property
     def is_on(self) -> bool:
         """Return entity state."""
-        if self._system.cloud_status == "online":
-            return True
-        if self._system.cloud_status == "offline":
-            return False
-        return None
+        return self._system.cloud_status == "online"
 
     @property
     def device_info(self) -> DeviceInfo:

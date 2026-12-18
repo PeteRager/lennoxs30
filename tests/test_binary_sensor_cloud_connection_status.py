@@ -92,3 +92,34 @@ async def test_cloud_connected_status_subscription(
     state = hass.states.get(entity_id)
     assert state is not None
     assert state.state == STATE_ON
+
+
+@pytest.mark.parametrize(
+    ("status", "expect_warning"),
+    [(None, False), ("bogus", True)],
+    ids=["none", "unexpected"],
+)
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_cloud_connected_status_unknown_is_unavailable(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    mock_lennox_api: MockLennoxApi,
+    send_lennox_message: LennoxMessageSender,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+    status: str | None,
+    expect_warning: bool,
+) -> None:
+    """A missing or unexpected cloud status makes the sensor unavailable, and only unexpected values are logged."""
+    entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, UNIQUE_ID)
+    assert entity_id is not None
+
+    await send_lennox_message({})
+
+    freezer.tick(CLOUD_PRESENCE_POLL_INTERVAL)
+    await mock_lennox_api.async_set_cloud_status(status)
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == STATE_UNAVAILABLE
+    assert ("unexpected cloud status" in caplog.text) is expect_warning

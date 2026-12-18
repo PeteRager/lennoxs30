@@ -6,6 +6,8 @@
 # pylint: disable=protected-access
 # pylint: disable=line-too-long
 
+from unittest.mock import MagicMock, patch
+
 from lennoxs30api.s30api_async import LENNOX_NONE_STR
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -13,6 +15,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import LENNOX_MFG
+from custom_components.lennoxs30.device import S30IndoorUnit, S30OutdoorUnit
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
@@ -271,3 +274,25 @@ async def test_devices_registry_snapshot(hass: HomeAssistant, lennox_config_entr
         for device in sorted(devices, key=lambda device: device.name or "")
     ]
     assert summary == snapshot
+
+
+@pytest.mark.parametrize(
+    ("device_class", "equipment_method", "unit_type_attr", "expected_name"),
+    [
+        pytest.param(S30OutdoorUnit, "get_outdoor_unit_equipment", "outdoorUnitType", "Home outdoor unit", id="outdoor_unit"),
+        pytest.param(S30IndoorUnit, "get_indoor_unit_equipment", "indoorUnitType", "Home indoor unit", id="indoor_unit"),
+    ],
+)
+def test_unit_register_device_generic_name(device_class, equipment_method, unit_type_attr, expected_name) -> None:
+    """Without an equipment type name or unit type, a unit is registered under a generic name."""
+    system = MagicMock()
+    system.name = "Home"
+    setattr(system, unit_type_attr, None)
+    getattr(system, equipment_method).return_value = MagicMock(equipment_type_name=None, unit_serial_number=None)
+    unit = device_class(MagicMock(), MagicMock(entry_id="entry"), system, MagicMock(device_id="controller"))
+    registry = MagicMock()
+
+    with patch.object(dr, "async_get", return_value=registry):
+        unit.register_device()
+
+    assert registry.async_get_or_create.call_args.kwargs["name"] == expected_name
