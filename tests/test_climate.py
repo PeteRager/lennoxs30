@@ -89,6 +89,13 @@ def _set_single_setpoint_mode(node: object, value: str) -> None:
             _set_single_setpoint_mode(child, value)
 
 
+@pytest.fixture(name="platform_climate", autouse=True)
+def platform_climate_fixture():
+    """Only load the climate platform."""
+    with patch("custom_components.lennoxs30.PLATFORMS", [Platform.CLIMATE]):
+        yield
+
+
 @pytest.fixture(name="lennox_messages")
 def lennox_messages_single_setpoint_fixture(single_setpoint_mode: bool) -> list[dict]:
     """The local system messages, with the system's single setpoint mode set as parametrized."""
