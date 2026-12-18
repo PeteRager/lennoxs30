@@ -32,6 +32,11 @@ class S30BaseEntityMixin:
         await super().async_added_to_hass()
 
     @property
+    def log_name(self) -> str | None:
+        """Identify the entity in log and error messages."""
+        return self.entity_id or self.unique_id
+
+    @property
     def base_ignore_cloud_status(self) -> bool:
         """Override to ignore cloud status in the entity."""
         return False

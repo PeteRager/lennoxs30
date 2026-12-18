@@ -60,7 +60,7 @@ async def test_reset_smarthub_blocked_by_safety(
     reset_smart_controller.assert_not_called()
     assert "Unable to reset controller" in str(excinfo.value)
     assert "safety switch is on" in str(excinfo.value)
-    assert "reset_smarthub" in str(excinfo.value)
+    assert entity_id in str(excinfo.value)
 
 
 @pytest.mark.parametrize(
@@ -88,5 +88,5 @@ async def test_reset_smarthub_command_error(
         await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
 
     assert expected_message in str(excinfo.value)
-    assert "reset_smarthub" in str(excinfo.value)
+    assert entity_id in str(excinfo.value)
     await fire_parameter_safety_rearm(hass, freezer)

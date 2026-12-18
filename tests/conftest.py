@@ -782,5 +782,5 @@ async def conf_test_button_info_async_press(target, method_name: str, entity: Sw
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
-        assert f"name [{entity._myname}]" in msg
+        assert f"entity [{entity.log_name}]" in msg
         assert f"{entity.__class__.__name__}::async_press" in msg

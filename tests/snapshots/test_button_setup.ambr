@@ -1,5 +1,5 @@
 # serializer version: 1
-# name: test_buttons_snapshot[button.basement_system_system_parameter_update-entry]
+# name: test_buttons_snapshot[button.basement_system_parameter_update-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -13,20 +13,20 @@
     'disabled_by': None,
     'domain': 'button',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'button.basement_system_system_parameter_update',
-    'has_entity_name': False,
+    'entity_id': 'button.basement_system_parameter_update',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_parameter_update',
+    'object_id_base': 'Parameter update',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_parameter_update',
+    'original_name': 'Parameter update',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -36,20 +36,20 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_buttons_snapshot[button.basement_system_system_parameter_update-state]
+# name: test_buttons_snapshot[button.basement_system_parameter_update-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_parameter_update',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Parameter update',
     }),
     'context': <ANY>,
-    'entity_id': 'button.basement_system_system_parameter_update',
+    'entity_id': 'button.basement_system_parameter_update',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'unknown',
   })
 # ---
-# name: test_buttons_snapshot[button.basement_system_system_reset_smarthub-entry]
+# name: test_buttons_snapshot[button.basement_system_reset_smart_hub-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -63,20 +63,20 @@
     'disabled_by': None,
     'domain': 'button',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'button.basement_system_system_reset_smarthub',
-    'has_entity_name': False,
+    'entity_id': 'button.basement_system_reset_smart_hub',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_reset_smarthub',
+    'object_id_base': 'Reset smart hub',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_reset_smarthub',
+    'original_name': 'Reset smart hub',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -86,20 +86,20 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_buttons_snapshot[button.basement_system_system_reset_smarthub-state]
+# name: test_buttons_snapshot[button.basement_system_reset_smart_hub-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reset_smarthub',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Reset smart hub',
     }),
     'context': <ANY>,
-    'entity_id': 'button.basement_system_system_reset_smarthub',
+    'entity_id': 'button.basement_system_reset_smart_hub',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'unknown',
   })
 # ---
-# name: test_buttons_snapshot[button.basement_system_zoning_controller_zone_1_to_4_system_zoning_controller_zone_1_to_4_parameter_reset-entry]
+# name: test_buttons_snapshot[button.basement_system_zoning_controller_zone_1_to_4_parameter_reset-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -113,20 +113,20 @@
     'disabled_by': None,
     'domain': 'button',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'button.basement_system_zoning_controller_zone_1_to_4_system_zoning_controller_zone_1_to_4_parameter_reset',
-    'has_entity_name': False,
+    'entity_id': 'button.basement_system_zoning_controller_zone_1_to_4_parameter_reset',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Zoning_Controller_(zone_1_to_4)_parameter_reset',
+    'object_id_base': 'Parameter reset',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_Zoning_Controller_(zone_1_to_4)_parameter_reset',
+    'original_name': 'Parameter reset',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -136,13 +136,13 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_buttons_snapshot[button.basement_system_zoning_controller_zone_1_to_4_system_zoning_controller_zone_1_to_4_parameter_reset-state]
+# name: test_buttons_snapshot[button.basement_system_zoning_controller_zone_1_to_4_parameter_reset-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Zoning Controller (zone 1 to 4) System_Zoning_Controller_(zone_1_to_4)_parameter_reset',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Zoning Controller (zone 1 to 4) Parameter reset',
     }),
     'context': <ANY>,
-    'entity_id': 'button.basement_system_zoning_controller_zone_1_to_4_system_zoning_controller_zone_1_to_4_parameter_reset',
+    'entity_id': 'button.basement_system_zoning_controller_zone_1_to_4_parameter_reset',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
