@@ -615,26 +615,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             r_hsp,
         )
 
-        # A temperature must be specified
-        if r_temperature is None and r_csp is None and r_hsp is None:
-            err = f"climate:async_set_temperature - no temperature given zone [{self._myname}]] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
-            raise HomeAssistantError(err)
-
-        # Either provide temperature or high/low but not both
-        if r_temperature is not None and (r_csp is not None or r_hsp is not None):
-            err = f"climate:async_set_temperature - provide either temperature or temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
-            raise HomeAssistantError(err)
-
-        # If no temperature, must specify both high and low
-        if r_temperature is None and (r_csp is None or r_hsp is None):
-            err = f"climate:async_set_temperature - must provide both temp_high / low - zone [{self._myname}] hvacMode [{r_hvac_mode}] temperature [{r_temperature}] temp_high [{r_csp}] temp_low [{r_hsp}]"
-            raise HomeAssistantError(err)
-
-        # If single setpoint mode, then must specify r_temperature and not high and low
-        if self._zone.system.single_setpoint_mode and r_temperature is None:
-            err = f"climate:async_set_temperature - zone in single setpoint mode must provide [{ATTR_TEMPERATURE}] - zone [{self._myname}]"
-            raise HomeAssistantError(err)
-
         # A single temperature (outside single setpoint mode) only maps to a setpoint in COOL or HEAT;
         # other modes (HEAT_COOL, OFF, DRY, etc.) are rejected here, before any mode change is made.
         target_hvac_mode = r_hvac_mode if r_hvac_mode is not None else self.hvac_mode
