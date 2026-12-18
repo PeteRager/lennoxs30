@@ -456,9 +456,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     async def async_set_hvac_mode(self, hvac_mode: str) -> None:
         """Set new hvac operation mode."""
-        if self.is_zone_disabled:
-            err = f"Unable to set hvac_mode as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
         try:
             t_hvac_mode = hvac_mode
             # Only this mode needs to be mapped
