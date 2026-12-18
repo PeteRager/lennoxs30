@@ -1,10 +1,5 @@
 """Support for Lennoxs30 WiFi RSSI sensor."""
 
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 import logging
 from typing import Any
 

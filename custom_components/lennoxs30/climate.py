@@ -1,10 +1,4 @@
 """Support for Lennoxs30 Climate Entity."""
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
-# pylint: disable=abstract-method
 
 from __future__ import annotations
 

@@ -1,9 +1,5 @@
 """Support for Lennoxs30 cloud api."""
 # pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 
 import asyncio
 from asyncio.locks import Event

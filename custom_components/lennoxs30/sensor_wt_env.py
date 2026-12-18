@@ -1,10 +1,5 @@
 """Support for Lennoxs30 weather (WT env) sensors."""
 
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 import logging
 
 from lennoxs30api import lennox_system

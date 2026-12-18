@@ -1,9 +1,4 @@
 """Support for Lennoxs30 button entities."""
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 
 import logging
 

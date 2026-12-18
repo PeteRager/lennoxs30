@@ -1,11 +1,5 @@
 """Support for Lennoxs30 outdoor temperature sensor."""
 
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
-# pylint: disable=abstract-method
 import logging
 from typing import Any
 

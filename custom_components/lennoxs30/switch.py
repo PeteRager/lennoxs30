@@ -1,9 +1,4 @@
 """Support for Lennoxs30 ventilation and allergend defender switches."""
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
-# pylint: disable=invalid-name
 
 from datetime import datetime
 import logging

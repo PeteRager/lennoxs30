@@ -1,9 +1,5 @@
 """Support for binary sensors."""
 
-# pylint: disable=global-statement
-# pylint: disable=broad-except
-# pylint: disable=unused-argument
-# pylint: disable=line-too-long
 from __future__ import annotations
 
 import logging
