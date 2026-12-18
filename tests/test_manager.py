@@ -4,11 +4,12 @@ import asyncio
 import logging
 import time
 from unittest import mock
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 from lennoxs30api.s30api_async import lennox_system
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT, EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.lennoxs30 import (
     DS_CONNECTED,
@@ -19,8 +20,10 @@ from custom_components.lennoxs30 import (
     RETRY_INTERVAL_SECONDS,
     Manager,
 )
+from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
 from tests.conftest import conftest_close_coroutine
@@ -1113,6 +1116,63 @@ async def test_manager_unique_id_update_errors(manager_us_customary_units: Manag
         assert "Failed to update device unique_ids" in caplog.messages[0]
 
 
+@pytest.mark.asyncio
+async def test_manager_update_entity_unique_ids(manager_us_customary_units: Manager, hass: HomeAssistant):
+    """Verify only this config entry's 123_ lennoxs30 entities are re-keyed to the system unique id."""
+    manager = manager_us_customary_units
+    system = manager.api.system_list[0]
+    entry = MockConfigEntry(domain=LENNOX_DOMAIN)
+    entry.add_to_hass(hass)
+    manager.config_entry = entry
+    other_entry = MockConfigEntry(domain=LENNOX_DOMAIN)
+    other_entry.add_to_hass(hass)
+    ent_reg = er.async_get(hass)
+    to_update = ent_reg.async_get_or_create("sensor", LENNOX_DOMAIN, "123_abc_temp", config_entry=entry)
+    already_new = ent_reg.async_get_or_create("sensor", LENNOX_DOMAIN, "SN1234_already", config_entry=entry)
+    other_platform = ent_reg.async_get_or_create("sensor", "other", "123_other_platform", config_entry=entry)
+    other_config = ent_reg.async_get_or_create("sensor", LENNOX_DOMAIN, "123_other_entry", config_entry=other_entry)
+
+    with patch.object(type(system), "unique_id", new_callable=PropertyMock, return_value="SN1234"):
+        await manager._update_entity_unique_ids(system)
+
+    assert ent_reg.async_get(to_update.entity_id).unique_id == "SN1234_abc_temp"
+    assert ent_reg.async_get(already_new.entity_id).unique_id == "SN1234_already"
+    assert ent_reg.async_get(other_platform.entity_id).unique_id == "123_other_platform"
+    assert ent_reg.async_get(other_config.entity_id).unique_id == "123_other_entry"
+
+
+@pytest.mark.asyncio
+async def test_manager_update_device_unique_ids(manager_us_customary_units: Manager, hass: HomeAssistant):
+    """Verify only this config entry's 123 and 123_ lennoxs30 device identifiers are re-keyed to the system unique id."""
+    manager = manager_us_customary_units
+    system = manager.api.system_list[0]
+    entry = MockConfigEntry(domain=LENNOX_DOMAIN)
+    entry.add_to_hass(hass)
+    manager.config_entry = entry
+    other_entry = MockConfigEntry(domain=LENNOX_DOMAIN)
+    other_entry.add_to_hass(hass)
+    dev_reg = dr.async_get(hass)
+
+    def add_device(config_entry: MockConfigEntry, identifier: str) -> dr.DeviceEntry:
+        # The autouse disable_device_registry fixture stubs the instance method, so call the real class method.
+        return dr.DeviceRegistry.async_get_or_create(
+            dev_reg, config_entry_id=config_entry.entry_id, identifiers={(LENNOX_DOMAIN, identifier)}
+        )
+
+    with_suffix = add_device(entry, "123_zone1")
+    bare = add_device(entry, "123")
+    already_new = add_device(entry, "SN1234_zone2")
+    other_device = add_device(other_entry, "123_zone3")
+
+    with patch.object(type(system), "unique_id", new_callable=PropertyMock, return_value="SN1234"):
+        await manager._update_device_unique_ids(system)
+
+    assert dev_reg.async_get(with_suffix.id).identifiers == {(LENNOX_DOMAIN, "SN1234_zone1")}
+    assert dev_reg.async_get(bare.id).identifiers == {(LENNOX_DOMAIN, "SN1234")}
+    assert dev_reg.async_get(already_new.id).identifiers == {(LENNOX_DOMAIN, "SN1234_zone2")}
+    assert dev_reg.async_get(other_device.id).identifiers == {(LENNOX_DOMAIN, "123_zone3")}
+
+
 # There are problems with Event Loops that makes this test fail.  Needs fixing.
 # @pytest.mark.asyncio
 # async def test_manager_event_wait_mp_wakeup(manager_us_customary_units: Manager, caplog):
@@ -1124,3 +1184,21 @@ async def test_manager_unique_id_update_errors(manager_us_customary_units: Manag
 #    manager.mp_wakeup_event.set()
 #    res = await manager.event_wait_mp_wakeup(2.0)
 #    assert res == True
+
+
+def test_manager_execute_connection_state_callbacks_continues_after_error(manager: Manager, caplog):
+    """Verify a failing connection state callback is logged and does not stop the remaining callbacks."""
+    manager.connected = True
+    failing = mock.MagicMock(side_effect=KeyError("this is the error"))
+    received: list[bool] = []
+    manager.register_connection_state_callback(failing)
+    manager.register_connection_state_callback(received.append)
+
+    with caplog.at_level(logging.ERROR):
+        manager.execute_connection_state_callbacks()
+
+    failing.assert_called_once_with(True)
+    assert received == [True]
+    assert len(caplog.records) == 1
+    assert "execute_connection_state_callbacks - failed" in caplog.messages[0]
+    assert "this is the error" in caplog.text
