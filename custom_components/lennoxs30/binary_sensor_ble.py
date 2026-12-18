@@ -105,7 +105,7 @@ class BleBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         """Create the object."""
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
-        self._attr_name = sensor_dict["name"].replace("_", " ").capitalize()
+        self._attr_name = sensor_dict["name"]
         self._ble_device: LennoxBle = ble_device
         self._sensor_dict: dict = sensor_dict
         self._sensor_value: LennoxBleInput = sensor_value

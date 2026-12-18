@@ -208,10 +208,10 @@ async def test_ble_sensor_missing_inputs(entity_registry: er.EntityRegistry, cap
     errors = _sensor_errors(caplog)
     assert len(errors) == 2
     assert "Master Bedroom" in errors[0]
-    assert "rssi" in errors[0]
+    assert "Rssi" in errors[0]
     assert "input_id [4000]" in errors[0]
     assert "Master Bedroom" in errors[1]
-    assert "temperature" in errors[1]
+    assert "Temperature" in errors[1]
     assert "status_id [4051]" in errors[1]
 
     assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_BLE_512_4000") is None
