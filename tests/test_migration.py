@@ -123,7 +123,7 @@ async def test_entry_at_current_version_not_migrated(hass: HomeAssistant, mock_s
     assert await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.data == LOCAL_ENTRY_DATA
-    assert g_unique_id_update == {}
+    assert not g_unique_id_update
 
 
 @pytest.mark.parametrize(("version", "update_requested"), [(4, True), (5, False)])
