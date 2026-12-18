@@ -117,6 +117,22 @@ async def test_manager_configuration_initialization_ignores_none_zone_names(mana
     assert exc_info.value.error_code == EC_CONFIG_TIMEOUT
 
 
+@pytest.mark.asyncio
+async def test_manager_create_devices_warns_for_active_zone_without_name(manager: Manager, caplog):
+    """Verify create_devices logs a warning with a fallback name for an active zone that has no name."""
+    system: lennox_system = manager.api.system_list[0]
+    active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
+    active_zone.name = None
+
+    with caplog.at_level(logging.WARNING):
+        await manager.create_devices()
+
+    messages = [record.getMessage() for record in caplog.records if "missing name" in record.getMessage()]
+    assert len(messages) == 1
+    assert f"zone_id [{active_zone.id}]" in messages[0]
+    assert f"Zone_{active_zone.id}" in messages[0]
+
+
 class CloudPresence:
     """Helper class for testing."""
 
