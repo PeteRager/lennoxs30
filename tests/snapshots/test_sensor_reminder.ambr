@@ -6,7 +6,7 @@
     'expired_time': None,
     'expiry_time': datetime.datetime(2027, 1, 24, 1, 50, 20, tzinfo=datetime.timezone.utc),
     'expiry_type': 'systemCalendarTime',
-    <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_reminder_filter2',
+    <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Filter 2 reminder',
     'kind': 'filter2',
     'remaining_runtime': None,
     'reminder_time': 7862400,

@@ -33,7 +33,7 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._ble_device = ble_device
-        self._myname: str = self._system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
+        self._attr_name = sensor_dict["name"]
         self._sensor_dict: dict = sensor_dict
         self._system_attr: str = sensor_dict["input"]
         self._status_attr: str | None = sensor_dict.get("status")
@@ -45,7 +45,7 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S40IAQSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S40IAQSensor entity [%s]", self.log_name)
         attribs = []
         attribs.append(self._system_attr)
         if self._status_attr is not None:
@@ -57,7 +57,7 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
     def sensor_value_update(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("sensor_value_update S40IAQSensor myname [%s]", self._myname)
+            _LOGGER.debug("sensor_value_update S40IAQSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -69,11 +69,6 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
         )
 
     @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
-
-    @property
     def native_value(self) -> StateType:
         """Return the sensor value, rounded to the configured precision."""
         value = getattr(self._system, self._system_attr)
@@ -83,8 +78,8 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
             return round(float(value), self._precision)
         except (TypeError, ValueError) as e:
             _LOGGER.warning(
-                "native_value myname [%s] sensor value [%s] exception: [%s]",
-                self._myname,
+                "native_value entity [%s] sensor value [%s] exception: [%s]",
+                self.log_name,
                 value,
                 e,
             )

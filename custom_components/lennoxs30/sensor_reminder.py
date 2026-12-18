@@ -22,6 +22,18 @@ _LOGGER = logging.getLogger(__name__)
 EXPIRY_TYPE_CALENDAR = "systemCalendarTime"
 EXPIRY_TYPE_RUNTIME = "systemRunTime"
 
+# Friendly names for the reminder kinds reported by the thermostat, unknown kinds use the raw kind
+REMINDER_NAMES: dict[str, str] = {
+    "filter1": "Filter 1 reminder",
+    "filter2": "Filter 2 reminder",
+    "uvBulb": "UV bulb reminder",
+    "humidifiedPad": "Humidifier pad reminder",
+    "pureAir": "Pure air reminder",
+    "maintenance": "Maintenance reminder",
+    "ventilationMaintenance": "Ventilation maintenance reminder",
+    "ventilationFilter": "Ventilation filter reminder",
+}
+
 
 class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
     """Maintenance reminder (filter, UV bulb, humidifier pad, etc.), state is the percent remaining."""
@@ -36,19 +48,19 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._reminder: LennoxReminder = reminder
-        self._myname = f"{self._system.name}_reminder_{reminder.kind}"
+        self._attr_name = REMINDER_NAMES.get(reminder.kind, reminder.kind)
         # Only reminders configured on the thermostat are enabled by default
         self._attr_entity_registry_enabled_default = reminder.enabled is True
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30ReminderSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30ReminderSensor entity [%s]", self.log_name)
         self._reminder.register_on_update_callback(self.update_callback)
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
         """Call back to execute on data change."""
-        _LOGGER.debug("update_callback S30ReminderSensor myname [%s]", self._myname)
+        _LOGGER.debug("update_callback S30ReminderSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -89,11 +101,6 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         if self._reminder.expiry_type != EXPIRY_TYPE_RUNTIME or self._reminder.remaining_pct is None or not self._reminder.reminder_time:
             return None
         return round(self._reminder.remaining_pct / 100 * self._reminder.reminder_time / 3600)
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def native_value(self) -> int | None:

@@ -24,11 +24,11 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         """Initialize the WiFi RSSI sensor."""
         super().__init__(manager, system)
         self._hass = hass
-        self._myname = self._system.name + "_wifi_rssi"
+        self._attr_name = "WiFi RSSI"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass WifiRSSISensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass WifiRSSISensor entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(
             self.update_callback,
             [
@@ -47,7 +47,7 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
 
     def update_callback(self) -> None:
         """Handle a data change from the system."""
-        _LOGGER.debug("update_callback WifiRSSISensor myname [%s]", self._myname)
+        _LOGGER.debug("update_callback WifiRSSISensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -68,11 +68,6 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         attrs["subnetMask"] = self._system.wifi_subnetMask
         attrs["bitRate"] = self._system.wifi_bitRate
         return attrs
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def native_value(self) -> int | None:

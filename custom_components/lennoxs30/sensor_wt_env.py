@@ -20,43 +20,43 @@ _LOGGER = logging.getLogger(__name__)
 
 lennox_wt_env_sensors = [
     {
-        "name": "wt env airquality",
+        "name": "Weather air quality",
         "input": "wt_env_airQuality",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "wt env tree",
+        "name": "Weather tree",
         "input": "wt_env_tree",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "wt env weed",
+        "name": "Weather weed",
         "input": "wt_env_weed",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "wt env grass",
+        "name": "Weather grass",
         "input": "wt_env_grass",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "wt env mold",
+        "name": "Weather mold",
         "input": "wt_env_mold",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "wt env uv index",
+        "name": "Weather UV index",
         "input": "wt_env_uvIndex",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "wt env humidity",
+        "name": "Weather humidity",
         "input": "wt_env_humidity",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -66,7 +66,7 @@ lennox_wt_env_sensors = [
         "uom": PERCENTAGE,
     },
     {
-        "name": "wt env cloud coverage",
+        "name": "Weather cloud coverage",
         "input": "wt_env_cloudCoverage",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -78,7 +78,7 @@ lennox_wt_env_sensors = [
 
 lennox_wt_env_sensors_us = [
     {
-        "name": "wt env wind speed",
+        "name": "Weather wind speed",
         "input": "wt_env_windSpeed",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -88,7 +88,7 @@ lennox_wt_env_sensors_us = [
         "uom": UnitOfSpeed.MILES_PER_HOUR,
     },
     {
-        "name": "wt env dewpoint",
+        "name": "Weather dew point",
         "input": "wt_env_dewpoint",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -101,7 +101,7 @@ lennox_wt_env_sensors_us = [
 
 lennox_wt_env_sensors_metric = [
     {
-        "name": "wt env wind speed",
+        "name": "Weather wind speed",
         "input": "wt_env_windSpeedK",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -111,7 +111,7 @@ lennox_wt_env_sensors_metric = [
         "uom": UnitOfSpeed.KILOMETERS_PER_HOUR,
     },
     {
-        "name": "wt env dewpoint",
+        "name": "Weather dew point",
         "input": "wt_env_dewpointC",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -137,7 +137,7 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
         self._sensor_dict: dict = sensor_dict
-        self._myname: str = self._system.name + " " + sensor_dict["name"]
+        self._attr_name = sensor_dict["name"]
         self._system_attr: str = sensor_dict["input"]
         self._unavailable_value: str | None = sensor_dict.get("unavailable_value")
         self._availability_attribute: str | None = sensor_dict.get("availability_attribute")
@@ -149,7 +149,7 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass WTEnvSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass WTEnvSensor entity [%s]", self.log_name)
         attribs = []
         attribs.append(self._system_attr)
         if self._availability_attribute is not None:
@@ -160,7 +160,7 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
     def sensor_value_update(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("sensor_value_update WTEnvSensor myname [%s]", self._myname)
+            _LOGGER.debug("sensor_value_update WTEnvSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -172,11 +172,6 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         )
 
     @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
-
-    @property
     def native_value(self) -> StateType:
         """Return the sensor value, rounded to the configured precision."""
         value = getattr(self._system, self._system_attr)
@@ -186,8 +181,8 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
             return round(float(value), self._precision)
         except ValueError as e:
             _LOGGER.warning(
-                "native_value myname [%s] sensor value [%s] exception: [%s]",
-                self._myname,
+                "native_value entity [%s] sensor value [%s] exception: [%s]",
+                self.log_name,
                 value,
                 e,
             )

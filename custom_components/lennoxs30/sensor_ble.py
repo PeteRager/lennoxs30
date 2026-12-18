@@ -35,7 +35,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         """Initialize the BLE sensor."""
         super().__init__(manager, system)
         self._hass: HomeAssistant = hass
-        self._myname: str = self._system.name + " " + ble_device.deviceName + " " + sensor_dict["name"]
+        self._attr_name = sensor_dict["name"]
         self._ble_device: LennoxBle = ble_device
         self._sensor_dict: dict = sensor_dict
         self._sensor_value: LennoxBleInput = sensor_value
@@ -47,7 +47,7 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S40BleSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S40BleSensor entity [%s]", self.log_name)
         self._ble_device.register_on_update_callback(self.commstatus_update, ["commStatus"])
         self._sensor_value.register_on_update_callback(self.sensor_value_update)
         if self._status_value is not None:
@@ -58,19 +58,19 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
     def commstatus_update(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("commstatus_update S40BleSensor myname [%s]", self._myname)
+            _LOGGER.debug("commstatus_update S40BleSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     def sensor_value_update(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("sensor_value_update S40BleSensor myname [%s]", self._myname)
+            _LOGGER.debug("sensor_value_update S40BleSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     def status_value_update(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("status_value_update S40BleSensor myname [%s]", self._myname)
+            _LOGGER.debug("status_value_update S40BleSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -82,19 +82,14 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         )
 
     @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
-
-    @property
     def native_value(self) -> float | None:
         """Return the sensor value as a rounded float."""
         try:
             return round(float(self._sensor_value.value), 1)
         except (ValueError, TypeError) as e:
             _LOGGER.warning(
-                "native_value myname [%s] sensor value [%s] exception: [%s]",
-                self._myname,
+                "native_value entity [%s] sensor value [%s] exception: [%s]",
+                self.log_name,
                 self._sensor_value.value,
                 e,
             )
