@@ -494,7 +494,7 @@ async def test_climate_cancel_away_mode_when_not_away(
     with caplog.at_level(logging.WARNING), _record_preset_commands() as recorder:
         await _set_preset(hass, entity_id, PRESET_CANCEL_AWAY_MODE)
 
-    assert recorder.mock_calls == []
+    assert not recorder.mock_calls
     assert "Ignoring request to cancel away mode because system is not in away mode" in caplog.text
 
 
@@ -526,7 +526,7 @@ async def test_climate_set_preset_mode_rejected(
     with _record_preset_commands() as recorder, pytest.raises(HomeAssistantError) as excinfo:
         await _set_preset(hass, entity_id, preset)
 
-    assert recorder.mock_calls == []
+    assert not recorder.mock_calls
     assert expected_message in str(excinfo.value)
 
 
