@@ -538,10 +538,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the preset mode."""
         _LOGGER.info("climate:async_set_preset_mode name [%s] preset_mode [%s]", self._myname, preset_mode)
-        if self.is_zone_disabled:
-            err = f"Unable to set preset mode [{preset_mode}] as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
-
         if preset_mode == PRESET_SCHEDULE_OVERRIDE:
             err = f"Setting preset to {PRESET_SCHEDULE_OVERRIDE} is not a valid operation."
             raise HomeAssistantError(err)
