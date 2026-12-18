@@ -1,10 +1,11 @@
 """Test the diagnostic sensors."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.sensor import S30DiagSensor
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import (
     PERCENTAGE,
@@ -172,3 +173,25 @@ async def test_diag_sensor_numeric_update(
 
     await send_lennox_message(_equipment_diagnostic(2, 4, "400"))
     assert hass.states.get(entity_id).state == "400"
+
+
+@pytest.mark.parametrize(
+    ("equip_device_map", "expected_identifier"),
+    [
+        pytest.param(None, "HD21212121", id="no_device_map"),
+        pytest.param({}, "HD21212121", id="no_equipment_device"),
+        pytest.param({1: MagicMock(unique_name="HD21212121_ou")}, "HD21212121_ou", id="equipment_device"),
+    ],
+)
+def test_diag_sensor_device_info(equip_device_map: dict | None, expected_identifier: str) -> None:
+    """Diagnostic sensors attach to the equipment device, falling back to the system device when it is unavailable."""
+    system = MagicMock(sysId="sys1", unique_id="HD21212121")
+    equipment = MagicMock(equipment_id=1)
+    diagnostic = MagicMock(unit="")
+    diagnostic.name = "Cooling Rate"
+    manager = MagicMock()
+    manager.system_equip_device_map = {} if equip_device_map is None else {system.sysId: equip_device_map}
+
+    sensor = S30DiagSensor(MagicMock(), manager, system, equipment, diagnostic)
+
+    assert sensor.device_info["identifiers"] == {(DOMAIN, expected_identifier)}

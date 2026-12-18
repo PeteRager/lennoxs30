@@ -61,7 +61,7 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "lennoxs30"
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> bool:  # noqa: C901
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:  # noqa: C901
     """Set up the home assistant entities."""
     sensor_list = []
     created_ble_devices: set[tuple[str, int]] = set()
@@ -164,8 +164,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     if len(sensor_list) != 0:
         async_add_entities(sensor_list, update_before_add=True)
-        return True
-    return False
 
 
 def _create_new_ble_sensors(
@@ -294,8 +292,6 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return native value of the sensor."""
-        if self._diagnostic.value == "waiting...":
-            return None
         if self._state_class == SensorStateClass.MEASUREMENT:
             try:
                 _ = float(self._diagnostic.value)
@@ -425,8 +421,6 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the outdoor temperature."""
-        if self._system.outdoorTemperatureStatus in LENNOX_BAD_STATUS:
-            return None
         if self._manager.is_metric is False:
             return self._system.outdoorTemperature
         return self._system.outdoorTemperatureC
@@ -509,13 +503,6 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the temperature."""
-        if self._zone.temperatureStatus in LENNOX_BAD_STATUS:
-            _LOGGER.warning(
-                "S30TempSensor [%s] has bad data quality [%s] returning None",
-                self._myname,
-                self._zone.temperatureStatus,
-            )
-            return None
         if self._manager.is_metric is False:
             return self._zone.getTemperature()
         return self._zone.getTemperatureC()
@@ -598,13 +585,6 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the humidity."""
-        if self._zone.humidityStatus in LENNOX_BAD_STATUS:
-            _LOGGER.warning(
-                "S30HumiditySensor [%s] has bad data quality [%s] returning None",
-                self._myname,
-                self._zone.humidityStatus,
-            )
-            return None
         return self._zone.getHumidity()
 
     @property
@@ -735,6 +715,12 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
         """Return availability of the inverter power sensor."""
         if self._system.diagLevel not in (1, 2):
             return False
+        if self._system.diagInverterInputVoltage is None or self._system.diagInverterInputCurrent is None:
+            _LOGGER.debug("Values are None for diagnostic sensors  [%s]", self._myname)
+            return False
+        if self._system.diagInverterInputVoltage == "waiting..." or self._system.diagInverterInputCurrent == "waiting...":
+            _LOGGER.debug("System is waiting for values for diagnostic sensors [%s]", self._myname)
+            return False
         return super().available
 
     @property
@@ -751,12 +737,6 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the inverter power in watts."""
-        if self._system.diagInverterInputVoltage is None or self._system.diagInverterInputCurrent is None:
-            _LOGGER.debug("Values are None for diagnostic sensors  [%s]", self._myname)
-            return None
-        if self._system.diagInverterInputVoltage == "waiting..." or self._system.diagInverterInputCurrent == "waiting...":
-            _LOGGER.debug("System is waiting for values for diagnostic sensors [%s]", self._myname)
-            return None
         try:
             return int(float(self._system.diagInverterInputVoltage) * float(self._system.diagInverterInputCurrent))
         except ValueError as e:

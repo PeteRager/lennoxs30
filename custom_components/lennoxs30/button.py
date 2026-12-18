@@ -39,7 +39,7 @@ async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
-) -> bool:
+) -> None:
     """Create the button entities."""
     _LOGGER.debug("buttomn:async_setup_platform enter")
 
@@ -58,7 +58,6 @@ async def async_setup_entry(
 
     if len(button_list) != 0:
         async_add_entities(button_list, update_before_add=True)
-    return True
 
 
 class EquipmentParameterUpdateButton(S30BaseEntityMixin, ButtonEntity):

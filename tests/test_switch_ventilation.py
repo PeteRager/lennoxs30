@@ -1,12 +1,14 @@
 """Tests for the ventilation switch."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from lennoxs30api.s30api_async import LENNOX_VENTILATION_DAMPER, lennox_system
 from lennoxs30api.s30exception import S30Exception
 import pytest
 
 from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.const import VENTILATION_EQUIPMENT_ID
+from custom_components.lennoxs30.switch import S30VentilationSwitch
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
 from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
 from homeassistant.core import HomeAssistant
@@ -182,3 +184,24 @@ async def test_ventilation_command_error(
 
     assert expected_message in str(excinfo.value)
     assert "_ventilation" in str(excinfo.value)
+
+
+@pytest.mark.parametrize(
+    ("equip_device_map", "expected_name"),
+    [
+        pytest.param(None, "HD21212121", id="no_device_map"),
+        pytest.param({}, "HD21212121", id="no_ventilation_device"),
+        pytest.param(
+            {VENTILATION_EQUIPMENT_ID: MagicMock(unique_name="ventilation_device")}, "ventilation_device", id="ventilation_device"
+        ),
+    ],
+)
+def test_ventilation_device_info(equip_device_map: dict | None, expected_name: str) -> None:
+    """The switch attaches to the ventilation device, falling back to the system device when it is unavailable."""
+    system = MagicMock(sysId="sys1", unique_id="HD21212121")
+    manager = MagicMock()
+    manager.system_equip_device_map = {} if equip_device_map is None else {system.sysId: equip_device_map}
+
+    entity = S30VentilationSwitch(MagicMock(), manager, system)
+
+    assert entity.device_info["identifiers"] == {(DOMAIN, expected_name)}

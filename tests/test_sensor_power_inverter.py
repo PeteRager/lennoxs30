@@ -1,10 +1,11 @@
 """Tests for the inverter power sensor."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from custom_components.lennoxs30 import DOMAIN
+from custom_components.lennoxs30.sensor import S30InverterPowerSensor
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -98,7 +99,7 @@ async def test_inverter_power_waiting(
     entity_registry: er.EntityRegistry,
     send_lennox_message: LennoxMessageSender,
 ) -> None:
-    """The inverter power sensor is unknown while the S30 reports the inverter values as waiting."""
+    """The inverter power sensor is unavailable while the S30 reports the inverter values as waiting."""
     entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, INVERTER_UNIQUE_ID)
     assert entity_id is not None
 
@@ -107,7 +108,7 @@ async def test_inverter_power_waiting(
 
     state = hass.states.get(entity_id)
     assert state is not None
-    assert state.state == STATE_UNKNOWN
+    assert state.state == STATE_UNAVAILABLE
 
 
 @pytest.mark.parametrize("voltage", ["not-a-number"])
@@ -130,3 +131,20 @@ async def test_inverter_power_invalid_value(
     assert state is not None
     assert state.state == STATE_UNKNOWN
     assert f"diagInverterInputVoltage [{voltage}]" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("voltage", "current"),
+    [(None, "10.0"), ("240.0", None)],
+    ids=["voltage_none", "current_none"],
+)
+def test_inverter_power_none_value(voltage: str | None, current: str | None) -> None:
+    """The inverter power sensor is unavailable while either inverter input is None."""
+    system = MagicMock(name="system", unique_id="HD21212121", diagLevel=2)
+    system.name = "HD21212121"
+    system.diagInverterInputVoltage = voltage
+    system.diagInverterInputCurrent = current
+
+    sensor = S30InverterPowerSensor(MagicMock(), MagicMock(), system)
+
+    assert sensor.available is False
