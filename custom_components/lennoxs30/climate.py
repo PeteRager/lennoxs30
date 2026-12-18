@@ -423,12 +423,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
     async def async_set_humidity(self, humidity: float) -> None:
         """Set new target humidity."""
         _LOGGER.info("climate:async_set_humidity zone [%s] humidity [%s]", self._myname, humidity)
-        if self.is_zone_disabled:
-            err = f"Unable to set humidity as zone [{self._myname}] is disabled"
-            raise HomeAssistantError(err)
-        if self._zone.humidityMode not in (LENNOX_HUMIDITY_MODE_DEHUMIDIFY, LENNOX_HUMIDITY_MODE_HUMIDIFY):
-            err = f"Unable to set humidity as humidity mode is [{self._zone.humidityMode}] on zone [{self._myname}]"
-            raise HomeAssistantError(err)
         try:
             if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
                 await self._zone.perform_humidify_setpoint(r_desp=humidity)
