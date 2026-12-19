@@ -121,7 +121,7 @@ Rules:
    - Update the matching `tests/conftest.py` log assertions (`name [{entity._myname}]` and `name [{entity.name}]`, at lines 758, 772 and 785) to `entity [{entity.log_name}]` in the same PR as the platform they check.
 4.2 **Convert each platform**
    - Order: binary_sensor, switch, button, number, select, sensor (all `sensor_*.py`), climate.
-   - Status: binary_sensor done (`binary_sensor.py`, `binary_sensor_ble.py`); button done; sensor done (`sensor.py`, `sensor_ble.py`, `sensor_iaq.py`, `sensor_wifi.py`, `sensor_wt_env.py`, `sensor_reminder.py`), done ahead of switch, number and select at the user's request. Remaining: switch, number, select, climate.
+   - Status: binary_sensor done (`binary_sensor.py`, `binary_sensor_ble.py`); button done; sensor done (`sensor.py`, `sensor_ble.py`, `sensor_iaq.py`, `sensor_wifi.py`, `sensor_wt_env.py`, `sensor_reminder.py`), done ahead of switch, number and select at the user's request; climate done (`climate.py`, `_attr_name = None`). Remaining: switch, number, select.
    - Per entity: replace `self._myname = ...` with `_attr_name` (class-level when static), delete the `name` property, and remove `_myname` (logs and errors switch to `log_name` per step 4.1b).
    - Remove the helpers' name-building code once unused (`helper_create_equipment_entity_name`, and the name use of `helper_create_zone_entity_name`; it is still needed for the zone device name).
    - Number zone setpoints already set `_attr_name = self._myname`; change to the short name.
