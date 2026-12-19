@@ -755,7 +755,7 @@ async def conf_test_number_info_async_set_native_value(target, method_name: str,
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
         assert "value [100.0]" in msg
-        assert f"name [{entity._myname}]" in msg
+        assert f"entity [{entity.log_name}]" in msg
         assert f"{entity.__class__.__name__}::async_set_native_value" in msg
 
 
