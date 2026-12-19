@@ -38,7 +38,7 @@ async def test_humidity_mode_select_name(hass: HomeAssistant, manager: Manager) 
     zone: lennox_zone = system.zone_list[0]
     c = HumidityModeSelect(hass, manager, system, zone)
 
-    assert c.name == system.name + "_" + zone.name + "_humidity_mode"
+    assert c.name == "Humidity mode"
 
 
 @pytest.mark.asyncio

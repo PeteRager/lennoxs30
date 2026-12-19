@@ -40,7 +40,7 @@ from .const import (
     UNIQUE_ID_SUFFIX_VENTILATION_SELECT,
     UNIQUE_ID_SUFFIX_ZONEMODE_SELECT,
 )
-from .helpers import helper_create_equipment_entity_name, helper_get_equipment_device_info, helper_get_parameter_extra_attributes
+from .helpers import helper_get_equipment_device_info, helper_get_parameter_extra_attributes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -90,6 +90,8 @@ async def async_setup_entry(
 class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the humidity mode."""
 
+    _attr_name = "Humidity mode"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -101,12 +103,10 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
-        self._myname = self._system.name + "_" + self._zone.name + "_humidity_mode"
-        _LOGGER.debug("Create HumidityModeSelect myname [%s]", self._myname)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass HumidityModeSelect myname [%s]", self._myname)
+        _LOGGER.debug("Create HumidityModeSelect entity [%s]", self.log_name)
         self._zone.registerOnUpdateCallback(
             self.zone_update_callback,
             [
@@ -125,8 +125,8 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         """Call back for zone updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
-                "zone_update_callback HumidityModeSelect myname [%s] humidityMode [%s],",
-                self._myname,
+                "zone_update_callback HumidityModeSelect entity [%s] humidityMode [%s]",
+                self.log_name,
                 self._zone.humidityMode,
             )
         self.schedule_update_ha_state()
@@ -135,8 +135,8 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         """Call back for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
-                "system_update_callback HumidityModeSelect myname [%s] system zoning mode [%s]",
-                self._myname,
+                "system_update_callback HumidityModeSelect entity [%s] system zoning mode [%s]",
+                self.log_name,
                 self._system.zoningMode,
             )
         self.schedule_update_ha_state()
@@ -146,11 +146,6 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._zone.unique_id + "_HMS"
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def current_option(self) -> str | None:
@@ -176,17 +171,17 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Set the humidity mode."""
-        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
+        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self.log_name, option)
         if self._zone.is_zone_disabled:
-            msg = f"Unable to control humidity mode as zone [{self._myname}] is disabled"
+            msg = f"Unable to control humidity mode as zone [{self.log_name}] is disabled"
             raise HomeAssistantError(msg)
         try:
             await self._zone.setHumidityMode(option)
         except S30Exception as ex:
-            msg = f"select_option [{self._myname}] [{ex.as_string()}]"
+            msg = f"select_option [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg = f"select_option unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            msg = f"select_option unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
     @property
@@ -199,6 +194,8 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
 
 class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the humidity mode."""
+
+    _attr_name = "Dehumidification mode"
 
     OPTION_TO_MODE = {
         "normal": LENNOX_DEHUMIDIFICATION_MODE_MEDIUM,
@@ -215,12 +212,10 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
-        self._myname = self._system.name + "_dehumidification_mode"
-        _LOGGER.debug("Create DehumidificationModeSelect myname [%s]", self._myname)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass DehumidificationModeSelect myname %s]", self._myname)
+        _LOGGER.debug("Create DehumidificationModeSelect entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(
             self.system_update_callback,
             [
@@ -233,8 +228,8 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Call back for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
-                "system_update_callback DehumidificationModeSelect myname [%s] dehumidification_mode [%s]",
-                self._myname,
+                "system_update_callback DehumidificationModeSelect entity [%s] dehumidification_mode [%s]",
+                self.log_name,
                 self._system.dehumidificationMode,
             )
         self.schedule_update_ha_state()
@@ -244,11 +239,6 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._system.unique_id + "_DHMS"
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def current_option(self) -> str | None:
@@ -265,15 +255,15 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Set the dehumidification mode."""
-        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
+        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self.log_name, option)
         mode = self.OPTION_TO_MODE[option]
         try:
             await self._system.set_dehumidificationMode(mode)
         except S30Exception as ex:
-            msg = f"select_option [{self._myname}] [{ex.as_string()}]"
+            msg = f"select_option [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg = f"select_option unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            msg = f"select_option unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
     @property
@@ -300,12 +290,11 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         self.hass: HomeAssistant = hass
         self.equipment = equipment
         self.parameter = parameter
-        self._myname = helper_create_equipment_entity_name(system, equipment, parameter.name, prefix="par")
-        _LOGGER.debug("Create EquipmentParameterSelect myname [%s]", self._myname)
+        self._attr_name = parameter.name
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass EquipmentParameterSelect myname [%s]", self._myname)
+        _LOGGER.debug("Create EquipmentParameterSelect entity [%s]", self.log_name)
         self._system.registerOnUpdateCallbackEqParameters(
             self.eq_par_update_callback,
             [f"{self.equipment.equipment_id}_{self.parameter.pid}"],
@@ -315,7 +304,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
     def eq_par_update_callback(self, pid: str) -> None:
         """Call back for equipment parameter updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("system_update_callback EquipmentParameterSelect myname [%s]  [%s]", self._myname, pid)
+            _LOGGER.debug("system_update_callback EquipmentParameterSelect entity [%s] [%s]", self.log_name, pid)
         self.schedule_update_ha_state()
 
     @property
@@ -332,11 +321,6 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT}_{self.equipment.equipment_id}_{self.parameter.pid}").replace(
             "-", ""
         )
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def current_option(self) -> str | None:
@@ -359,19 +343,19 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Update the current value."""
-        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
+        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self.log_name, option)
 
         if self._manager.parameter_safety_on(self._system.sysId):
-            msg = f"Unable to set parameter [{self._myname}] parameter safety switch is on"
+            msg = f"Unable to set parameter [{self.log_name}] parameter safety switch is on"
             raise HomeAssistantError(msg)
 
         try:
             await self._system.set_equipment_parameter_value(self.equipment.equipment_id, self.parameter.pid, option)
         except S30Exception as ex:
-            msg = f"select_option [{self._myname}] [{option}] [{ex.as_string()}]"
+            msg = f"select_option [{self.log_name}] [{option}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg = f"select_option unexpected exception, please log issue, [{self._myname}] [{option}] exception [{ex}]"
+            msg = f"select_option unexpected exception, please log issue, [{self.log_name}] [{option}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
     @property
@@ -393,6 +377,8 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
 class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the ventilation mode."""
 
+    _attr_name = "Ventilation mode"
+
     OPTION_TO_METHOD = {
         LENNOX_VENTILATION_MODE_ON: "ventilation_on",
         LENNOX_VENTILATION_MODE_OFF: "ventilation_off",
@@ -408,12 +394,10 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
-        self._myname = self._system.name + "_ventilation_mode"
-        _LOGGER.debug("Create VentilationModeSelect myname [%s]", self._myname)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass VentilationModeSelect myname [%s]", self._myname)
+        _LOGGER.debug("Create VentilationModeSelect entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(
             self.system_update_callback,
             [
@@ -427,8 +411,8 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Call back for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
-                "system_update_callback VentilationModeSelect myname [%s] system ventilation mode [%s]",
-                self._myname,
+                "system_update_callback VentilationModeSelect entity [%s] system ventilation mode [%s]",
+                self.log_name,
                 self._system.ventilationMode,
             )
         self.schedule_update_ha_state()
@@ -438,11 +422,6 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._system.unique_id + UNIQUE_ID_SUFFIX_VENTILATION_SELECT
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def current_option(self) -> str:
@@ -456,12 +435,12 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Set the ventilation mode."""
-        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
+        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self.log_name, option)
         set_mode = getattr(self._system, self.OPTION_TO_METHOD[option])
         try:
             await set_mode()
         except Exception as ex:
-            msg = f"select_option unexpected exception, [{self._myname}] exception [{ex}]"
+            msg = f"select_option unexpected exception, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
     @property
@@ -482,6 +461,8 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
 class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the zone hvac mode."""
 
+    _attr_name = "HVAC mode"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -493,12 +474,10 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
-        self._myname = f"{self._system.name}_{self._zone.name}_hvac_mode"
-        _LOGGER.debug("Create ZoneModeSelect myname [%s]", self._myname)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass VentilationModeSelect myname [%s]", self._myname)
+        _LOGGER.debug("Create ZoneModeSelect entity [%s]", self.log_name)
         self._zone.registerOnUpdateCallback(self.zone_update_callback, ["systemMode"])
         self._system.registerOnUpdateCallback(self.system_update_callback, ["zoningMode"])
         await super().async_added_to_hass()
@@ -507,8 +486,8 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         """Call back for zone updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
-                "zone_update_callback ZoneModeSelect myname [%s]",
-                self._myname,
+                "zone_update_callback ZoneModeSelect entity [%s]",
+                self.log_name,
             )
         self.schedule_update_ha_state()
 
@@ -516,8 +495,8 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         """Call back for system updates."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug(
-                "system_update_callback ZoneModeSelect myname [%s]",
-                self._myname,
+                "system_update_callback ZoneModeSelect entity [%s]",
+                self.log_name,
             )
         self.schedule_update_ha_state()
 
@@ -526,11 +505,6 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         """Return the unique ID."""
         # HA fails with dashes in IDs
         return self._zone.unique_id + UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
-
-    @property
-    def name(self) -> str:
-        """Return the entity name."""
-        return self._myname
 
     @property
     def current_option(self) -> str:
@@ -559,21 +533,21 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Set the HVAC mode."""
-        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self._myname, option)
+        _LOGGER.info(LOG_INFO_SELECT_ASYNC_SELECT_OPTION, self.__class__.__name__, self.log_name, option)
         try:
             hvac_mode = option if option != HVACMode.HEAT_COOL else LENNOX_HVAC_HEAT_COOL
             _LOGGER.info(
                 "select:async_set_option [%s] ha_mode [%s] lennox_mode [%s]",
-                self._myname,
+                self.log_name,
                 option,
                 hvac_mode,
             )
             await self._zone.setHVACMode(hvac_mode)
         except S30Exception as ex:
-            msg = f"async_select_option [{self._myname}] [{ex.as_string()}]"
+            msg = f"async_select_option [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
         except Exception as ex:
-            msg = f"async_select_option unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            msg = f"async_select_option unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
     @property
