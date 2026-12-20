@@ -397,6 +397,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return False
 
 
+def _uses_unit_serial(system: lennox_system) -> bool:
+    """Return True if the unique id is the serial number in equipment 0: an S40 on a local connection."""
+    return system.sysId == "LCC" and system.is_s40
+
+
 class Manager:
     """Manages the connection to cloud or local via API."""
 
@@ -457,6 +462,7 @@ class Manager:
         self._retrieve_task = None
         self._init_retry_task: asyncio.Task | None = None
         self._reinit_task: asyncio.Task | None = None
+        self._registered_serial: str | None = None
         self.allergen_defender_switch = allergen_defender_switch
         self.create_sensors: bool = create_sensors
         self.create_inverter_power: bool = create_inverter_power
@@ -560,6 +566,8 @@ class Manager:
         # Legacy v4 -> v5 migration hook, remove along with _upgrade_config's unique id flag.
         if len(g_unique_id_update) != 0:  # pragma: no cover
             await self.unique_id_updates()
+        self._registered_serial = self._find_registered_serial()
+        self._restore_registered_serial()
         # Launch the message pump loop
         self._retrieve_task = asyncio.create_task(self.message_pump_task())
         # Since there is no change detection implemented to update device attributes like SW version - alwayas reinit
@@ -573,6 +581,37 @@ class Manager:
                 system.registerOnUpdateCallback(partial(self._ble_devices_updated, system), ["ble_devices"])
                 self._ble_devices_updated(system)
         self.update_state(DS_CONNECTED)
+
+    def _find_registered_serial(self) -> str | None:
+        """Return the serial number this connection was first registered with, None if it is new."""
+        controllers = [
+            (device.created_at, identifier[1])
+            for device in dr.async_entries_for_config_entry(dr.async_get(self._hass), self.config_entry.entry_id)
+            for identifier in device.identifiers
+            # The controller is registered under the bare serial number, its other devices under <serial>_<suffix>
+            if identifier[0] == LENNOX_DOMAIN and "_" not in identifier[1] and identifier[1] != "123"
+        ]
+        return min(controllers)[1] if controllers else None
+
+    def _restore_registered_serial(self) -> None:
+        """Keep the registered serial number, as an S40 can lose its own and then report a placeholder.
+
+        All unique ids are built from the serial number, so a changed one would duplicate every entity.
+        """
+        if self._registered_serial is None:
+            return
+        for system in self.api.system_list:
+            if not _uses_unit_serial(system) or 0 not in system.equipment:
+                continue
+            reported = system.equipment[0].unit_serial_number
+            if reported != self._registered_serial:
+                _LOGGER.warning(
+                    "host [%s] reports serial number [%s], keeping the registered serial number [%s]",
+                    self._ip_address,
+                    reported,
+                    self._registered_serial,
+                )
+                system.equipment[0].unit_serial_number = self._registered_serial
 
     async def unique_id_updates(self) -> None:
         """Update Unique Ids for affected S40 systems, where the prefix of 123_ was being used."""
@@ -803,6 +842,9 @@ class Manager:
                 # Issue #33 - system configuration isn't complete until we've received the name from Lennox.
                 if lsystem.config_complete() is False:
                     continue
+                # The unique ids need the serial number, which arrives separately in the equipment message.
+                if _uses_unit_serial(lsystem) and (0 not in lsystem.equipment or lsystem.equipment[0].unit_serial_number is None):
+                    continue
                 num_zones = len(lsystem.zone_list)
                 num_active_zones = sum(1 for z in lsystem.zone_list if z.is_zone_active())
                 num_zone_names = sum(
@@ -989,6 +1031,7 @@ class Manager:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("message_pump host [%s] running", self._ip_address)
             received = await self.api.messagePump()
+            self._restore_registered_serial()
             self.update_state(DS_CONNECTED)
         except S30Exception as e:
             self._err_cnt += 1
