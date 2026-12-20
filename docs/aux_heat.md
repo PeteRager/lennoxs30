@@ -10,7 +10,7 @@ If you are using aux heat you will need to migrate to use the new functionality 
 
 ## Changes
 
-A new select entity is created for each zone for systems that have aux heat. The name of the entity is **select.[system_name]_[zone_name]_hvac_mode()**
+A new select entity is created for each zone for systems that have aux heat. The name of the entity is **select.<system_name>_<zone_name>_hvac_mode**
 
 This select entity will have all the valid hvac_modes for your system including **emergency heat**. You can select emergency heat directly from the drop down or use the service call:
 

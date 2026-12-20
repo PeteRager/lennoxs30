@@ -173,6 +173,18 @@ The integration will create a full set of devices representing your HVAC system.
 
 # Entities
 
+## Entity names and entity ids
+
+Entity names are relative to the device they belong to. For example, the home state binary sensor on the device `Lennox` is named `Home state`, and Home Assistant shows it as `Lennox Home state`. The device name already contains the system, zone or equipment name, so it is not repeated in the entity name.
+
+Home Assistant builds the `entity_id` of a **new** entity from the area of the device (if it has one), the device name and the entity name. The names in this documentation show the `<system_name>`, `<zone_name>` and `<equipment_name>` parts; depending on the area your devices are assigned to, Home Assistant may add an area prefix, for example `binary_sensor.basement_<system_name>_home_state`. Use the entity settings in Home Assistant to see the exact `entity_id` in your installation.
+
+Upgrading from an earlier release:
+
+- The `entity_id` of existing entities **does not change**. Entities keep the ids you have in your automations, scripts and dashboards. Only new entities get the shorter ids described in this documentation. The old ids were longer and repeated the system name, for example `binary_sensor.<system_name>_<system_name>_home_state`.
+- The **name** of existing entities does change (for example from `System_home_state` to `Home state`), unless you have renamed the entity in Home Assistant. Dashboards, voice assistants and templates that use the friendly name are affected.
+- If you want the new ids for your existing entities, use the **Recreate entity IDs** action in the entity settings of Home Assistant. Remember to update your automations, scripts and dashboards afterwards.
+
 ## Climate
 
 _Cloud_ - Automatically detects all the zones across the homes and systems in your cloud account. Climate Entities created for each zone. The integration creates internal unique_ids using the Cloud GUID of your S30 plus the zone index (0,1,2,3).
@@ -181,7 +193,7 @@ _Local_ - Automatically detects all the zones in the S30 it is connected to. Cli
 
 Entities are attached to the corresponding S30 Device and have default names (which you can change in Home Assistant)
 
-_climate.<system*name>*<zone_name>_
+`climate.<system_name>_<zone_name>`
 
 System name is the name you gave to your S30. By default Lennox names the Zones - "Zone 1", "Zone 2", "Zone 3", "Zone 4" - this is configurable within the S30.
 
@@ -201,7 +213,7 @@ Away Mode. The **Away** preset will put the S30 system into Manual Away Mode. Yo
 
 Cancel Manual Away Mode or Smart Away Mode. The **cancel away mode** preset will cancel the active away mode (manual or smart) and return the S30 system to whatever state it was in prior to putting it into away mode. This works the same as if you pressed the cancel away icon on the S30 panel.
 
-**Emergency Heat** - Lennox systems that have a heat pump and an auxiliary furnace, have an additional HVAC_MODE to run just the auxiliary furnace. In the S30 App this is shown as Emergency Heat. Home Assistant **does not** allow this mode directly - instead a **select.system_zone_hvac_mode** entity provides support for setting the hvac mode to emergency heat. The integration has the following behavior:
+**Emergency Heat** - Lennox systems that have a heat pump and an auxiliary furnace, have an additional HVAC_MODE to run just the auxiliary furnace. In the S30 App this is shown as Emergency Heat. Home Assistant **does not** allow this mode directly - instead a **select.<system_name>_<zone_name>_hvac_mode** entity provides support for setting the hvac mode to emergency heat. The integration has the following behavior:
 
 - If Emergency Heat Mode is set in the S30, the HA climate will show Heat and the select entity will show **Emergency Heat**.
 - If the Lennox Auxiliary Heat is running, the **aux** attribute in the HA Climate entity will be set to True and the HA Climate Entity will show **Heating**
@@ -211,8 +223,10 @@ Cancel Manual Away Mode or Smart Away Mode. The **cancel away mode** preset will
 Lennox systems may have humidification and dehumidification capability. If so, you will be able to control the humidity setpoint via the Climate Entity and enable / disable humidification/dehumidification via the [humidity mode select entity](#Humidity-Mode). Lennox has separate setpoints for humidification (husp) and dehumidification (desp); however Home Assistant only support one humidity setpoint. Hence, the **Target Humidity** shown in Thermostat is based on the active humidity mode. If no humidity mode is active for the zone, the Target Humidity will be unavailable.
 
 Lennox systems with a Humidifier and Dehumidifier can be run in a "Humidify + Dehumidify" mode. In HA, this option is labeled "both". When in both mode, the target humidity cannot be set from the HA climate entity because it only has a single setpoint for humidity; whereas the Lennox system has a separate targets for humidify and dehumidify. The integration creates number entities to set the target humidity levels:
-  - `number.<system_name>\_<zone_name>\_hum_setpoint`
-  - `number.<system_name>\_<zone_name>\_dehum_setpoint`
+  - `number.<system_name>_<zone_name>_humidification_setpoint`
+  - `number.<system_name>_<zone_name>_dehumidification_setpoint`
+
+Note: installs created before the entity naming change keep the ids `number.<system_name>_<zone_name>_hum_setpoint` and `number.<system_name>_<zone_name>_dehum_setpoint`.
 
 ### Supported Data
 
@@ -292,6 +306,8 @@ The entity also has a set of attributes to provide diagnostic data:
 
 The S40 supports the use of remote sensors. Bluetooth Low Energy (BLE) is the technology used for the sensor to communicate with the panel. Currently, we have only seen one type of sensor (22V25); if your system has other types of sensors, please open an issue so we can add support.
 
+The BLE sensor devices are named `<system_name> <sensor_name> Sensor` (22V25) or `<system_name> <sensor_name> Repeater` (22V26), so that the entity ids of a BLE sensor do not collide with the zone temperature and humidity sensors of a zone with the same name, for example `sensor.<system_name>_<sensor_name>_sensor_temperature`. Existing installs keep their current ids.
+
 ### 22V25 - BLE Smart Room Sensor
 
 The 22V25 is a battery powered room sensor.
@@ -309,7 +325,7 @@ The 22V25 is a battery powered room sensor.
 | sensor        | Temperature         | Provides the temperature                                                                                               |
 | sensor        | Total Powered Time  | Time in seconds the device has been powered                                                                            |
 | binary_sensor | Alarm Status        | Unknown - need info                                                                                                    |
-| binary_sensor | Comm_status         | Indicates if communication to the device is up                                                                         |
+| binary_sensor | Comm status         | Indicates if communication to the device is up                                                                         |
 | binary_sensor | Device State        | Unknown - need info                                                                                                    |
 | binary_sensor | Occupancy           | Indicates if the room is occupied                                                                                      |
 
@@ -345,7 +361,7 @@ The 21P02 is a line powered air quality sensor.
 | ------------- | ------------------ | ------------------------------------------------- |
 | binary_sensor | Alarm Status       | Unknown - need info                               |
 | sensor        | Ble rssi           | Signal Strength. Unclear what this is vs rssi     |
-| binary_sensor | Comm_status        | Indicates if communication to the device is up    |
+| binary_sensor | Comm status        | Indicates if communication to the device is up    |
 | binary_sensor | Device State       | Unknown - need info                               |
 | sensor        | Rssi               | Signal Strength. Unclear what this is vs ble_rssi |
 | sensor        | Total Powered Time | Time in seconds the device has been powered       |
@@ -356,27 +372,27 @@ The 21P02 is a line powered air quality sensor.
 
 When the **create_sensors** configuration parameter is set, humidity and temperature sensors are created for each zone. This is the default for new configurations. These sensors are attached to the Thermostat Device.
 
-sensor.<system_name>\_<zone_name>\_temperature
+`sensor.<system_name>_<zone_name>_temperature`
 
-sensor.<system_name>\_<zone_name>\_humidity
+`sensor.<system_name>_<zone_name>_humidity`
 
 ### Zone Demand
 
 A demand sensor is created for each active zone. It reports the zone's CFM demand as a percentage and is attached to the Thermostat Device. This sensor is disabled by default; enable it in Home Assistant if you want to use it.
 
-sensor.<system_name>\_<zone_name>\_demand
+`sensor.<system_name>_<zone_name>_demand`
 
 ### Zone Humidity Operation
 
 A humidity operation sensor is created for each active zone that supports humidification or dehumidification. It reports the zone's current humidity operation, for example **waiting**, **humidifying**, **drying** or **off**, and is attached to the Thermostat Device. This sensor is disabled by default; enable it in Home Assistant if you want to use it.
 
-sensor.<system_name>\_<zone_name>\_humidity_operation
+`sensor.<system_name>_<zone_name>_humidity_operation`
 
 ### Outdoor Temperature
 
 Lennox systems may have an outdoor temperature sensor. If your system has one a sensor will be automatically created and attached to the Outdoor Unit Device. It's name will be
 
-sensor.<system_name>\_outdoor_temperature
+`sensor.<system_name>_<outdoor_unit_name>_outdoor_temperature`
 
 ### Inverter Power
 
@@ -386,14 +402,14 @@ When the **create_inverter_power** configuration parameter is set, a power senso
 
 When diagnostics is enabled it should begin updating with the current power draw of the system. It's name will be
 
-sensor.<system_name>\_inverter_energy
+`sensor.<system_name>_<outdoor_unit_name>_inverter_energy`
 
 It can be combined with an Integration sensor to count the total energy usage over time, and this Integration sensor can be added to the Home Assistant Energy dashboard. A configuration similar to the following should work:
 
 ```yaml
 sensor:
   - platform: integration
-    source: sensor.<system_name>_inverter_energy
+    source: sensor.<system_name>_<outdoor_unit_name>_inverter_energy
     name: <system_name>_inverter_kwh
     method: left
     unit_prefix: k
@@ -406,9 +422,9 @@ sensor:
 
 When the option to create diagnostic sensors is enabled, sensors are created for every diagnostic that is available in your system. Hence, the exact list depends on the specific Lennox Equipment you have installed. The names will be
 
-sensor.<system_name>\*<eq>\_<diagnostic_name>
+`sensor.<system_name>_<equipment_name>_<diagnostic_name>`
 
-Where eq is IU for your indoor unit (e.g. air handler, furnace); OU for your outdoor unit (Compressor, HeatPump)
+Where equipment_name is the name of the equipment device, for example your indoor unit (air handler, furnace) or your outdoor unit (compressor, heat pump). The diagnostic name is the name reported by the S30.
 
 ### Alert
 
@@ -424,7 +440,7 @@ This sensor captures the current alert level of the Lennox controller; indicatin
 
 **NOTE** - the above list is probably incomplete it may also contain other values, if you see these please raise an issue so we can update the documentation.
 
-sensor.<system_name>\_alert
+`sensor.<system_name>_alert`
 
 ### Active_Alerts
 
@@ -533,20 +549,20 @@ One sensor per maintenance reminder slot on the thermostat (filter1, filter2, uv
 
 If your Lennox System has Emergency Heat a select entity will be created to allow you to set the hvac_mode.
 
-select.<system_name><zone_name>\_hvac_mode
+`select.<system_name>_<zone_name>_hvac_mode`
 
 
 ### Humidity Mode
 
 If your Lennox System has Humidification or Dehumidification capability, one of these select entities is created per zone to allow you to set the active humidity mode. The available options - depending on your equipment - are **Dehumidify**, **Humidify** and **Off**
 
-select.<system_name>\_<zone_name>\_humidity_mode
+`select.<system_name>_<zone_name>_humidity_mode`
 
 ### Dehumidification Modes
 
 Some Lennox systems support dehumidification and have several different settings available. The available options are **Normal**, **Max** and **Climate IQ**
 
-select.<system_name>\_dehumidification_mode
+`select.<system_name>_dehumidification_mode`
 
 ## Switch Entities
 
@@ -554,7 +570,7 @@ select.<system_name>\_dehumidification_mode
 
 When the configuration parameter is true a switch will be created.
 
-switch.<system_name>\_\_allergen_defender
+`switch.<system_name>_allergen_defender`
 
 The switch will reflect the current state of the allergen defender mode and will allow turning the mode on or off
 
@@ -562,13 +578,13 @@ The switch will reflect the current state of the allergen defender mode and will
 
 This switch reports the current state of manual away mode and allows turning manual away mode on or off.
 
-switch.<system_name>\_manual_away_mode
+`switch.<system_name>_manual_away_mode`
 
 ### smart away enabled
 
 This switch enables or disables smart away on the S30. This switch **does not** put the system into away mode. This switch enables the S30 to perform it's smart away detection of your mobile devices. To properly setup Smart Away you will need to use the Lennox Mobile App. Once smart away is setup, this allow you to turn the detection on or off.
 
-switch.<system_name>\_manual_away_mode
+`switch.<system_name>_smart_away_enable`
 
 ### ventilation
 
@@ -579,23 +595,23 @@ There are two different aspects of ventilation
 1. The Ventilation Mode which is **On**, **Off** or **Installer**. When set to **Installer** the system will run in a Timed mode or ASHRAE mode depending on how the installer configured the system. When set to **On** the ventilation will run indefinitely. When set to **Off** the ventilation will not run.
 2. **Ventilate Now** - this is a one time ventilation for a duration. For example, on the panel, select Ventilate Now and enter 10 minutes - and ventilation will run for 10 minutes.
 
-If the system is receiving weather data; ventilation will not occur if the outside dewpoint is above the configured threshold. The outside dewpoint, for S40, is available in **sensor.\*\_wt_env_dewpoint**. The threshold is available in an equipment parameter called **Ventilation High Outdoor Dew Point Limit**
+If the system is receiving weather data; ventilation will not occur if the outside dewpoint is above the configured threshold. The outside dewpoint, for S40, is available in **sensor.<system_name>_weather_dew_point**. The threshold is available in an equipment parameter called **Ventilation High Outdoor Dew Point Limit**
 
-#### select.<system_name>\_ventilation_mode
+#### select.<system_name>_ventilation_mode
 
 Allows setting ventilation mode to On, Off or Installer.
 
 Attribute **installer_settings** contains **installer** or **ASHRAE**
 
-#### number.<system_name>\_ventilate_now
+#### number.<system_name>_<ventilator_name>_ventilate_now
 
-Note: in older installs this entity may be called **number.<system_name>\_timed_ventilation**, it was renamed in 2023_10_0 to make it similar to the panel text.
+Note: in older installs this entity may be called **number.<system_name>_timed_ventilation**, it was renamed in 2023_10_0 to make it similar to the panel text.
 
 Setting this to a non-zero number will place the system into a **ventilate now** mode for the specified number of minutes. This is equivalent to selecting a timed ventilation from the S30 panel. As the amount of remaining time decreases, the value of the number will update.
 
 For example, setting this to 10 - will start ventilation for 10 minutes. After 1 minute has elapsed; this value will be 9; after another minute it will be 8. Setting this to Zero cancels any in-progress timed ventilation. Another way to cancel a timed ventilation is to turn the ventilation switch entity off.
 
-#### switch.<system_name>\_ventilation
+#### switch.<system_name>_<ventilator_name>_ventilation
 
 The switch will reflect the current state of the ventilation damper and will allow turning the mode on or off.
 The switch has the following attributes:
@@ -616,19 +632,22 @@ The S40 makes its weather data available. The S30 does not appear to. While the 
 
 | Sensor                           | Type   | Values                                                                               |
 | -------------------------------- | ------ | ------------------------------------------------------------------------------------ |
-| sensor.\*\_wt_env_air_quality    | string | "hazardous","very unhealthy", "unhealthy", "unhealthy sensitive", "moderate", "good" |
-| sensor.\*\_wt_env_tree           | string | "low","moderate","high","very high", "extreme"                                       |
-| sensor.\*\_wt_env_grass          | string | "low","moderate","high","very high", "extreme"                                       |
-| sensor.\*\_wt_env_mold           | string | "low","moderate","high","very high", "extreme"                                       |
-| sensor.\*\_wt_env_uv_index       | string | "low","moderate","high","very high", "extreme"                                       |
-| sensor.\*\_wt_env_dewpoint       | number | C or F                                                                               |
-| sensor.\*\_wt_env_wind_speed     | number | Km/H, MPH                                                                            |
-| sensor.\*\_wt_env_cloud_coverage | number | 0-100                                                                                |
-| sensor.\*\_wt_env_humidity       | number | 0-100                                                                                |
+| sensor.<system_name>_weather_air_quality    | string | "hazardous","very unhealthy", "unhealthy", "unhealthy sensitive", "moderate", "good" |
+| sensor.<system_name>_weather_tree_pollen    | string | "low","moderate","high","very high", "extreme"                                       |
+| sensor.<system_name>_weather_grass_pollen   | string | "low","moderate","high","very high", "extreme"                                       |
+| sensor.<system_name>_weather_weed_pollen    | string | "low","moderate","high","very high", "extreme"                                       |
+| sensor.<system_name>_weather_mold           | string | "low","moderate","high","very high", "extreme"                                       |
+| sensor.<system_name>_weather_uv_index       | string | "low","moderate","high","very high", "extreme"                                       |
+| sensor.<system_name>_weather_dew_point      | number | C or F                                                                               |
+| sensor.<system_name>_weather_wind_speed     | number | Km/H, MPH                                                                            |
+| sensor.<system_name>_weather_cloud_coverage | number | 0-100                                                                                |
+| sensor.<system_name>_weather_humidity       | number | 0-100                                                                                |
 
 ### zoning mode
 
 If your system has iHarmony Zoning, this switch allows you to turn iHarmony Zoning on and off, just like in the Lennox UI.
+
+`switch.<system_name>_zoning_enable`
 
 When iHarmony zoning is disabled the following occurs:
 
@@ -642,7 +661,7 @@ When iHarmony zoning is disabled the following occurs:
 
 Entity is created if your system has a heatpump. Indicates if the heatpump is currently locked out.
 
-binary_sensor.<system_name>\_hp_lo_ambient_lockout
+`binary_sensor.<system_name>_heat_pump_low_ambient_lockout`
 
 ### Heat Pump Low Ambient Lockout
 
@@ -654,7 +673,7 @@ binary_sensor.<system_name>\_hp_lo_ambient_lockout
 
 Entity is created if your system has auxiliary heat. Indicates if the aux heat is locked out due to high ambient temperature
 
-binary_sensor.<system_name>\_\_auxheat_hi_ambient_lockout
+`binary_sensor.<system_name>_auxiliary_heat_high_ambient_lockout`
 
 ### Zone Runtime
 
@@ -662,15 +681,15 @@ The following binary sensors are created for each active zone and are attached t
 
 | Entity                                                            | Description                                                                                                         |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| binary_sensor.<system_name>\_<zone_name>\_fan_running              | On when the fan is running. Note: this is on only when the fan is running and there is no active HVAC action (cooling, heating, etc.) |
-| binary_sensor.<system_name>\_<zone_name>\_auxiliary_heat           | On when auxiliary heat is running. Typically this means the heat pump is disabled and the furnace is running instead |
-| binary_sensor.<system_name>\_<zone_name>\_defrost                  | On when the outdoor unit is in defrost                                                                              |
+| `binary_sensor.<system_name>_<zone_name>_fan_running`              | On when the fan is running. Note: this is on only when the fan is running and there is no active HVAC action (cooling, heating, etc.) |
+| `binary_sensor.<system_name>_<zone_name>_auxiliary_heat`           | On when auxiliary heat is running. Typically this means the heat pump is disabled and the furnace is running instead |
+| `binary_sensor.<system_name>_<zone_name>_defrost`                  | On when the outdoor unit is in defrost                                                                              |
 
 ### home state
 
 The home state binary sensor reports the current away mode of the S30. A value of 'on' indicates the system is in home mode. A value of 'off' indicates the system is in away mode. This sensor used the "presence" device class, so in Lovelace you will see the value of 'Home' or 'Away'.
 
-binary_sensor.<system_name>\_home_state
+`binary_sensor.<system_name>_home_state`
 
 The S30 has three setpoint states that are possible - Home, Transition and Away. For this binary sensor the Transition and Away states are reported as Away. The detailed information
 is available within attributes of the binary sensor.
@@ -699,7 +718,7 @@ Smart Away State Values
 
 This sensor indicates if the S30 has connectivity to the internet. If you use the Lennox App on your phone, you want this to be in a connected state. If you are using diagnostics you want this is a disconnected state
 
-binary_sensor.<system_name>\_internet_status
+`binary_sensor.<system_name>_internet_status`
 
 Note: The S30 can take a while to update this sensor. To accelerate the update, go to the S30 panel, press settings and select WIFI - this seems to cause the S30 to immediately ping the internet.
 
@@ -709,11 +728,13 @@ This sensor indicates if the S30 is connected to the Lennox Cloud Relay Server. 
 
 Note: The S30 can take a while to update this sensor. To accelerate the update, go to the S30 panel, press settings and select WIFI - this seems to cause the S30 to immediately check the connection to the relay server.
 
-binary_sensor.<system_name>\_relay_server
+`binary_sensor.<system_name>_relay_server`
 
 ### cloud_connected (cloud connections only)
 
 This sensor indicates if the thermostat is "Online" in the Lennox Cloud. The state should be connected. A **disconnected** state indicates that the integration is able to communicate to the Lennox Cloud but the thermostat is not able to. Typically this indicates a Wifi config issue with the thermostat.
+
+`binary_sensor.<system_name>_cloud_connected`
 
 During testing, turning off the wifi router the S30 was connected caused this sensor to become **disconnected** after 5 minutes. The sensor is configured to be updated every 10 minutes.
 
@@ -725,7 +746,7 @@ During testing, turning off the wifi router the S30 was connected caused this se
 
 When the **power inverter** or **diagnostic sensors** option is enabled, a Number entity is created to allow setting and reporting on the active diagnostic level in the S30. A value of zero indicates diagnostics is disabled. Values of 2 will cause the inverter power and diagnostics to be sent. Other values are invalid. The name of the entity is:
 
-number.<system_name>\_diagnostic_level
+`number.<system_name>_diagnostic_level`
 
 Note: When enabled the S30 sends much more information. If you are using their IOS / Android App - this may impact the performance and cause S30 crashes. It is not recommended to be toggling this mode frequently. If you are using this feature, you may want to monitor the lennoxS30.state sysuptime attribute. This value will reset to zero when the S30 reboots. The integration will log a warning if this is detected.
 
@@ -735,11 +756,13 @@ The circulate time number allows you to set the percentage of time the fan is on
 
 Note: In the Lennox UI it shows Minutes+Seconds per hour for circulate time. However, the underlying commands to the S30 use whole number percents (e.g. 20.0). The Home Assistant Sliders are best suited for numbers not mm:ss, so the decision was made to represent this as percents in Home Assistant. That decision can be revisited if needed.
 
-number.<system_name>\_circulate_time
+`number.<system_name>_circulate_time`
 
 ### dehumidification_overcooling
 
 Lennox systems with dehumidifiers may have the ability to provide overcooling to lower the humidity when the dehumidification mode is **Max**. This number allow you to set this over-cooling. Typically is is 0-4 degrees F or 0-2 degrees Celsius.
+
+`number.<system_name>_dehumidification_overcooling`
 
 ## Button Entities
 
@@ -747,13 +770,13 @@ Lennox systems with dehumidifiers may have the ability to provide overcooling to
 
 When equipment parameters are enabled in configuration, this entity will be created. Pressing this button will reboot the smart hub. The button execution requires that the parameter_safety switch is turned off.
 
-number.<system_name>\_reset_smarthub
+`button.<system_name>_reset_smart_hub`
 
 ### Parameter Reset
 
 When equipment parameters are enabled in configuration, this entity will be created for a zoning controller. Pressing this button resets the parameters of the zoning controller to their defaults, the same as **Reset Zoning Control** on the panel. The button execution requires that the parameter_safety switch is turned off. Please read [docs/parameters.md](./docs/parameters.md#button-parameter-reset) before using it.
 
-button.<system_name>\_<equipment_name>\_parameter_reset
+`button.<system_name>_<equipment_name>_parameter_reset`
 
 # Reporting Bugs
 
