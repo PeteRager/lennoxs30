@@ -227,6 +227,37 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors[CONF_HOST] = "unable_to_connect_local"
         return self.async_show_form(step_id="local", data_schema=_local_schema(self._discovered_host), errors=errors)
 
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change the address of an existing local connection, at the user's request."""
+        entry = self._get_reconfigure_entry()
+        if entry.data[CONF_CLOUD_CONNECTION]:
+            return self.async_abort(reason="reconfigure_local_only")
+        errors = {}
+        if user_input is not None:
+            host = user_input[CONF_HOST].strip()
+            other_hosts = {
+                other.data[CONF_HOST].lower()
+                for other in self.hass.config_entries.async_entries(DOMAIN)
+                if other.entry_id != entry.entry_id and CONF_HOST in other.data
+            }
+            if host.lower() in other_hosts:
+                errors[CONF_HOST] = "already_configured"
+            elif not host_valid(host):
+                errors[CONF_HOST] = "invalid_hostname"
+            else:
+                # No trial login: it would share the app_id of the live connection and interfere with it.
+                # The unique_id stays as is, because the manager is stored under it.
+                return self.async_update_reload_and_abort(
+                    entry,
+                    title=host if entry.title == entry.data[CONF_HOST] else entry.title,
+                    data_updates={CONF_HOST: host},
+                )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): cv.string}),
+            errors=errors,
+        )
+
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
         """Handle a thermostat discovered by Home Assistant's Zeroconf flow."""
         _LOGGER.debug("async_step_zeroconf name [%s] hostname [%s]", discovery_info.name, discovery_info.hostname)
