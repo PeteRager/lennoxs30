@@ -2,21 +2,6 @@
 # name: test_devices_registry_snapshot
   list([
     dict({
-      'area_id': None,
-      'hw_version': None,
-      'identifiers': list([
-        list([
-          'lennoxs30',
-          'HD21212121_3_T',
-        ]),
-      ]),
-      'manufacturer': None,
-      'model': None,
-      'name': '10.0.0.1',
-      'sw_version': None,
-      'via_device': None,
-    }),
-    dict({
       'area_id': 'basement',
       'hw_version': None,
       'identifiers': list([
