@@ -96,6 +96,23 @@ async def test_s30_base_entity_init(hass, manager: Manager, caplog):
 
 
 @pytest.mark.asyncio
+async def test_s30_base_entity_has_entity_name(hass, manager: Manager):
+    """The mixin overrides Entity's has_entity_name default of False."""
+    c = TestEntity(manager, manager.api.system_list[0])
+    assert c.has_entity_name is True
+
+
+@pytest.mark.asyncio
+async def test_s30_base_entity_log_name(hass, manager: Manager):
+    """log_name is the unique_id until the entity has an entity_id, then the entity_id."""
+    c = TestEntity(manager, manager.api.system_list[0])
+    c._attr_unique_id = "HD21212121_0_T"
+    assert c.log_name == "HD21212121_0_T"
+    c.entity_id = "sensor.basement_system_zone_temperature"
+    assert c.log_name == "sensor.basement_system_zone_temperature"
+
+
+@pytest.mark.asyncio
 async def test_s30_base_entity_subscription(hass, manager: Manager, caplog):
     system: lennox_system = manager.api.system_list[0]
     assert manager.connected

@@ -9,7 +9,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import LENNOX_MFG
-from custom_components.lennoxs30.device import S30IndoorUnit, S30OutdoorUnit
+from custom_components.lennoxs30.device import S30IndoorUnit, S30OutdoorUnit, helper_create_ble_device_name
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
@@ -77,14 +77,14 @@ class TestTwoSystemCloudAccount:
             SYSTEM_2_ID: ("South Moetown", "S30", None, "3.81.207", None),
             f"{SYSTEM_2_ID}_ou": ("South Moetown Heat Pump", "XP20-036-230B04", "5821D09999", None, SYSTEM_2_ID),
             f"{SYSTEM_2_ID}_iu": ("South Moetown Air Handler", "CBA38MV-036-230-02", "1621B25999", None, SYSTEM_2_ID),
-            "0000000000000000000000000000002_0_T": ("South Moetown_Zone 1", "thermostat", None, None, SYSTEM_2_ID),
+            "0000000000000000000000000000002_0_T": ("South Moetown Zone 1", "thermostat", None, None, SYSTEM_2_ID),
             SYSTEM_1_ID: ("Moetown North", "S30", None, "3.81.207", None),
             f"{SYSTEM_1_ID}_ou": ("Moetown North Heat Pump", "XP20-036-230B04", "5821D09999", None, SYSTEM_1_ID),
             f"{SYSTEM_1_ID}_iu": ("Moetown North Air Handler", "CBA38MV-036-230-02", "1621B25999", None, SYSTEM_1_ID),
             f"{SYSTEM_1_ID}_ventilation": ("Moetown North Ventilator", "ventilator", None, None, SYSTEM_1_ID),
             **{
                 f"0000000000000000000000000000001_{zone}_T": (
-                    f"Moetown North_Zone {zone + 1}",
+                    f"Moetown North Zone {zone + 1}",
                     "thermostat",
                     None,
                     None,
@@ -171,9 +171,9 @@ async def test_devices_furn_ac_zoning_ble(hass: HomeAssistant, lennox_config_ent
     system_device = by_identifier["HD21212121"]
 
     expected = {
-        "HD21212121_ble_512": ("System Master Bedroom", "22V25", "B", "04.00.0481"),
-        "HD21212121_ble_513": ("System Basement", "22V25", "B", "04.00.0481"),
-        "HD21212121_ble_576": ("System air_sensor", "21P02", "A", "04.00.0334"),
+        "HD21212121_ble_512": ("System Master Bedroom Sensor", "22V25", "B", "04.00.0481"),
+        "HD21212121_ble_513": ("System Basement Sensor", "22V25", "B", "04.00.0481"),
+        "HD21212121_ble_576": ("System air sensor", "21P02", "A", "04.00.0334"),
     }
     ble_identifiers = {identifier for identifier in by_identifier if "_ble_" in identifier}
     assert ble_identifiers == set(expected)
@@ -290,3 +290,23 @@ def test_unit_register_device_generic_name(device_class, equipment_method, unit_
         unit.register_device()
 
     assert registry.async_get_or_create.call_args.kwargs["name"] == expected_name
+
+
+@pytest.mark.parametrize(
+    ("model", "device_name", "expected"),
+    [
+        ("22V25", "Basement", "System Basement Sensor"),
+        ("22V25", "air_sensor", "System air sensor Sensor"),
+        ("UNKNOWN", "Basement", "System Basement BLE"),
+        ("UNKNOWN", "", "System BLE"),
+    ],
+)
+def test_ble_device_name_suffix(model, device_name, expected) -> None:
+    """Known models get their metadata suffix, unknown models get the generic BLE suffix, and an empty device name is skipped."""
+    system = MagicMock(name="system")
+    system.name = "System"
+    ble_device = MagicMock()
+    ble_device.controlModelNumber = model
+    ble_device.deviceName = device_name
+
+    assert helper_create_ble_device_name(system, ble_device) == expected

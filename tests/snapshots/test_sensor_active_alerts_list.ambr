@@ -50,7 +50,7 @@
     'alerts_last_cleared_id': 45,
     'alerts_num_cleared': 46,
     'alerts_num_in_active_array': 2,
-    <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_active_alerts',
+    <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Active alerts',
     <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
   })
 # ---

@@ -1,5 +1,5 @@
 # serializer version: 1
-# name: test_binary_sensors_snapshot[binary_sensor.basement_system_system_home_state-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.basement_system_home_state-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -13,20 +13,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.basement_system_system_home_state',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.basement_system_home_state',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_home_state',
+    'object_id_base': 'Home state',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.PRESENCE: 'presence'>,
     'original_icon': None,
-    'original_name': 'System_home_state',
+    'original_name': 'Home state',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -36,11 +36,11 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.basement_system_system_home_state-state]
+# name: test_binary_sensors_snapshot[binary_sensor.basement_system_home_state-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'presence',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_home_state',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Home state',
       'manual_away': None,
       'smart_away': False,
       'smart_away_cancel': None,
@@ -50,14 +50,14 @@
       'smart_away_state': None,
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.basement_system_system_home_state',
+    'entity_id': 'binary_sensor.basement_system_home_state',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.basement_system_system_internet_status-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.basement_system_internet_status-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -71,20 +71,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.basement_system_system_internet_status',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.basement_system_internet_status',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_internet_status',
+    'object_id_base': 'Internet status',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
     'original_icon': None,
-    'original_name': 'System_internet_status',
+    'original_name': 'Internet status',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -94,21 +94,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.basement_system_system_internet_status-state]
+# name: test_binary_sensors_snapshot[binary_sensor.basement_system_internet_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_internet_status',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Internet status',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.basement_system_system_internet_status',
+    'entity_id': 'binary_sensor.basement_system_internet_status',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'unavailable',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.basement_system_system_relay_server-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.basement_system_relay_server-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -122,20 +122,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.basement_system_system_relay_server',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.basement_system_relay_server',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_relay_server',
+    'object_id_base': 'Relay server',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
     'original_icon': None,
-    'original_name': 'System_relay_server',
+    'original_name': 'Relay server',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -145,14 +145,14 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.basement_system_system_relay_server-state]
+# name: test_binary_sensors_snapshot[binary_sensor.basement_system_relay_server-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_relay_server',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Relay server',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.basement_system_system_relay_server',
+    'entity_id': 'binary_sensor.basement_system_relay_server',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -174,19 +174,19 @@
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
     'entity_id': 'binary_sensor.system_air_sensor_alarm_status',
-    'has_entity_name': False,
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor alarm_status',
+    'object_id_base': 'Alarm status',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor alarm_status',
+    'original_name': 'Alarm status',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -199,7 +199,7 @@
 # name: test_binary_sensors_snapshot[binary_sensor.system_air_sensor_alarm_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor Alarm_status',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air sensor Alarm status',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_air_sensor_alarm_status',
@@ -224,19 +224,19 @@
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
     'entity_id': 'binary_sensor.system_air_sensor_comm_status',
-    'has_entity_name': False,
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor comm_status',
+    'object_id_base': 'Comm status',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
     'original_icon': None,
-    'original_name': 'System air_sensor comm_status',
+    'original_name': 'Comm status',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -251,7 +251,7 @@
     'attributes': ReadOnlyDict({
       'commStatus': 'active',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor Comm_status',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air sensor Comm status',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_air_sensor_comm_status',
@@ -276,19 +276,19 @@
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
     'entity_id': 'binary_sensor.system_air_sensor_device_state',
-    'has_entity_name': False,
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor device_state',
+    'object_id_base': 'Device state',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor device_state',
+    'original_name': 'Device state',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -301,7 +301,7 @@
 # name: test_binary_sensors_snapshot[binary_sensor.system_air_sensor_device_state-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor Device_state',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air sensor Device state',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_air_sensor_device_state',
@@ -326,19 +326,19 @@
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
     'entity_id': 'binary_sensor.system_air_sensor_idle_switch',
-    'has_entity_name': False,
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System air_sensor idle_switch',
+    'object_id_base': 'Idle switch',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System air_sensor idle_switch',
+    'original_name': 'Idle switch',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -351,7 +351,7 @@
 # name: test_binary_sensors_snapshot[binary_sensor.system_air_sensor_idle_switch-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air_sensor Idle_switch',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System air sensor Idle switch',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_air_sensor_idle_switch',
@@ -361,210 +361,7 @@
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_alarm_status-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
-    'disabled_by': None,
-    'domain': 'binary_sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.system_basement_alarm_status',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System Basement alarm_status',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'System Basement alarm_status',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_BLE_513_4001',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_alarm_status-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Alarm_status',
-    }),
-    'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_alarm_status',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_comm_status-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
-    'disabled_by': None,
-    'domain': 'binary_sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.system_basement_comm_status',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System Basement comm_status',
-    'options': dict({
-    }),
-    'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
-    'original_icon': None,
-    'original_name': 'System Basement comm_status',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_BLE_COMMSTATUS_513',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_comm_status-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      'commStatus': 'active',
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Comm_status',
-    }),
-    'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_comm_status',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_device_state-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
-    'disabled_by': None,
-    'domain': 'binary_sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.system_basement_device_state',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System Basement device_state',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'System Basement device_state',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_BLE_513_4002',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_device_state-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Device_state',
-    }),
-    'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_device_state',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_occupancy-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
-    'disabled_by': None,
-    'domain': 'binary_sensor',
-    'entity_category': None,
-    'entity_id': 'binary_sensor.system_basement_occupancy',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System Basement occupancy',
-    'options': dict({
-    }),
-    'original_device_class': <BinarySensorDeviceClass.OCCUPANCY: 'occupancy'>,
-    'original_icon': None,
-    'original_name': 'System Basement occupancy',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_BLE_513_4056',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_occupancy-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'occupancy',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Occupancy',
-    }),
-    'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_occupancy',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_system_basement_auxiliary_heat-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_auxiliary_heat-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -578,20 +375,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_basement_system_basement_auxiliary_heat',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_basement_auxiliary_heat',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Basement_auxiliary_heat',
+    'object_id_base': 'Auxiliary heat',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.HEAT: 'heat'>,
     'original_icon': None,
-    'original_name': 'System_Basement_auxiliary_heat',
+    'original_name': 'Auxiliary heat',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -601,21 +398,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_system_basement_auxiliary_heat-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_auxiliary_heat-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'heat',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement System_Basement_auxiliary_heat',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Auxiliary heat',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_system_basement_auxiliary_heat',
+    'entity_id': 'binary_sensor.system_basement_auxiliary_heat',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_system_basement_defrost-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_defrost-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -629,20 +426,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_basement_system_basement_defrost',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_basement_defrost',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Basement_defrost',
+    'object_id_base': 'Defrost',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': 'mdi:radiobox-blank',
-    'original_name': 'System_Basement_defrost',
+    'original_name': 'Defrost',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -652,21 +449,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_system_basement_defrost-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_defrost-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement System_Basement_defrost',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Defrost',
       <EntityStateAttribute.ICON: 'icon'>: 'mdi:radiobox-blank',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_system_basement_defrost',
+    'entity_id': 'binary_sensor.system_basement_defrost',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_system_basement_fan_running-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_fan_running-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -680,20 +477,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_basement_system_basement_fan_running',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_basement_fan_running',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Basement_fan_running',
+    'object_id_base': 'Fan running',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.RUNNING: 'running'>,
     'original_icon': None,
-    'original_name': 'System_Basement_fan_running',
+    'original_name': 'Fan running',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -703,21 +500,224 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_basement_system_basement_fan_running-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_fan_running-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement System_Basement_fan_running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Fan running',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_basement_system_basement_fan_running',
+    'entity_id': 'binary_sensor.system_basement_fan_running',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_system_main_floor_auxiliary_heat-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_alarm_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'binary_sensor.system_basement_sensor_alarm_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Alarm status',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Alarm status',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_BLE_513_4001',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_alarm_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Sensor Alarm status',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.system_basement_sensor_alarm_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_comm_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'binary_sensor.system_basement_sensor_comm_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Comm status',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
+    'original_icon': None,
+    'original_name': 'Comm status',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_BLE_COMMSTATUS_513',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_comm_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'commStatus': 'active',
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Sensor Comm status',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.system_basement_sensor_comm_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_device_state-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'binary_sensor.system_basement_sensor_device_state',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Device state',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Device state',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_BLE_513_4002',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_device_state-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Sensor Device state',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.system_basement_sensor_device_state',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_occupancy-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_ble_513')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.system_basement_sensor_occupancy',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Occupancy',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.OCCUPANCY: 'occupancy'>,
+    'original_icon': None,
+    'original_name': 'Occupancy',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_BLE_513_4056',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_basement_sensor_occupancy-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'occupancy',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Sensor Occupancy',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.system_basement_sensor_occupancy',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_auxiliary_heat-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -731,20 +731,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_main_floor_system_main_floor_auxiliary_heat',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_main_floor_auxiliary_heat',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Main Floor_auxiliary_heat',
+    'object_id_base': 'Auxiliary heat',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.HEAT: 'heat'>,
     'original_icon': None,
-    'original_name': 'System_Main Floor_auxiliary_heat',
+    'original_name': 'Auxiliary heat',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -754,21 +754,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_system_main_floor_auxiliary_heat-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_auxiliary_heat-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'heat',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor System_Main Floor_auxiliary_heat',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Auxiliary heat',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_main_floor_system_main_floor_auxiliary_heat',
+    'entity_id': 'binary_sensor.system_main_floor_auxiliary_heat',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_system_main_floor_defrost-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_defrost-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -782,20 +782,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_main_floor_system_main_floor_defrost',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_main_floor_defrost',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Main Floor_defrost',
+    'object_id_base': 'Defrost',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': 'mdi:radiobox-blank',
-    'original_name': 'System_Main Floor_defrost',
+    'original_name': 'Defrost',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -805,21 +805,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_system_main_floor_defrost-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_defrost-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor System_Main Floor_defrost',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Defrost',
       <EntityStateAttribute.ICON: 'icon'>: 'mdi:radiobox-blank',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_main_floor_system_main_floor_defrost',
+    'entity_id': 'binary_sensor.system_main_floor_defrost',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_system_main_floor_fan_running-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_fan_running-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -833,20 +833,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_main_floor_system_main_floor_fan_running',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_main_floor_fan_running',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Main Floor_fan_running',
+    'object_id_base': 'Fan running',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.RUNNING: 'running'>,
     'original_icon': None,
-    'original_name': 'System_Main Floor_fan_running',
+    'original_name': 'Fan running',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -856,21 +856,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_system_main_floor_fan_running-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_fan_running-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor System_Main Floor_fan_running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Fan running',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_main_floor_system_main_floor_fan_running',
+    'entity_id': 'binary_sensor.system_main_floor_fan_running',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_alarm_status-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_alarm_status-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -884,20 +884,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.system_master_bedroom_alarm_status',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_alarm_status',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom alarm_status',
+    'object_id_base': 'Alarm status',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System Master Bedroom alarm_status',
+    'original_name': 'Alarm status',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -907,20 +907,20 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_alarm_status-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_alarm_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Alarm_status',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Sensor Alarm status',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_master_bedroom_alarm_status',
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_alarm_status',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_comm_status-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_comm_status-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -934,20 +934,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.system_master_bedroom_comm_status',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_comm_status',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom comm_status',
+    'object_id_base': 'Comm status',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.CONNECTIVITY: 'connectivity'>,
     'original_icon': None,
-    'original_name': 'System Master Bedroom comm_status',
+    'original_name': 'Comm status',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -957,22 +957,22 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_comm_status-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_comm_status-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'commStatus': 'active',
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'connectivity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Comm_status',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Sensor Comm status',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_master_bedroom_comm_status',
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_comm_status',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_device_state-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_device_state-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -986,20 +986,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'binary_sensor.system_master_bedroom_device_state',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_device_state',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom device_state',
+    'object_id_base': 'Device state',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System Master Bedroom device_state',
+    'original_name': 'Device state',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1009,20 +1009,20 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_device_state-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_device_state-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Device_state',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Sensor Device state',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_master_bedroom_device_state',
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_device_state',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_occupancy-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_occupancy-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1036,20 +1036,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_master_bedroom_occupancy',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_occupancy',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System Master Bedroom occupancy',
+    'object_id_base': 'Occupancy',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.OCCUPANCY: 'occupancy'>,
     'original_icon': None,
-    'original_name': 'System Master Bedroom occupancy',
+    'original_name': 'Occupancy',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1059,21 +1059,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_occupancy-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_master_bedroom_sensor_occupancy-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'occupancy',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Occupancy',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Master Bedroom Sensor Occupancy',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_master_bedroom_occupancy',
+    'entity_id': 'binary_sensor.system_master_bedroom_sensor_occupancy',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_system_upper_floor_auxiliary_heat-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_auxiliary_heat-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1087,20 +1087,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_upper_floor_system_upper_floor_auxiliary_heat',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_upper_floor_auxiliary_heat',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Upper Floor_auxiliary_heat',
+    'object_id_base': 'Auxiliary heat',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.HEAT: 'heat'>,
     'original_icon': None,
-    'original_name': 'System_Upper Floor_auxiliary_heat',
+    'original_name': 'Auxiliary heat',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1110,21 +1110,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_system_upper_floor_auxiliary_heat-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_auxiliary_heat-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'heat',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor System_Upper Floor_auxiliary_heat',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Auxiliary heat',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_upper_floor_system_upper_floor_auxiliary_heat',
+    'entity_id': 'binary_sensor.system_upper_floor_auxiliary_heat',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_system_upper_floor_defrost-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_defrost-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1138,20 +1138,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_upper_floor_system_upper_floor_defrost',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_upper_floor_defrost',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Upper Floor_defrost',
+    'object_id_base': 'Defrost',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': 'mdi:radiobox-blank',
-    'original_name': 'System_Upper Floor_defrost',
+    'original_name': 'Defrost',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1161,21 +1161,21 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_system_upper_floor_defrost-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_defrost-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor System_Upper Floor_defrost',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Defrost',
       <EntityStateAttribute.ICON: 'icon'>: 'mdi:radiobox-blank',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_upper_floor_system_upper_floor_defrost',
+    'entity_id': 'binary_sensor.system_upper_floor_defrost',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'off',
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_system_upper_floor_fan_running-entry]
+# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_fan_running-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1189,20 +1189,20 @@
     'disabled_by': None,
     'domain': 'binary_sensor',
     'entity_category': None,
-    'entity_id': 'binary_sensor.system_upper_floor_system_upper_floor_fan_running',
-    'has_entity_name': False,
+    'entity_id': 'binary_sensor.system_upper_floor_fan_running',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Upper Floor_fan_running',
+    'object_id_base': 'Fan running',
     'options': dict({
     }),
     'original_device_class': <BinarySensorDeviceClass.RUNNING: 'running'>,
     'original_icon': None,
-    'original_name': 'System_Upper Floor_fan_running',
+    'original_name': 'Fan running',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1212,14 +1212,14 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_system_upper_floor_fan_running-state]
+# name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_fan_running-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor System_Upper Floor_fan_running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Fan running',
     }),
     'context': <ANY>,
-    'entity_id': 'binary_sensor.system_upper_floor_system_upper_floor_fan_running',
+    'entity_id': 'binary_sensor.system_upper_floor_fan_running',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

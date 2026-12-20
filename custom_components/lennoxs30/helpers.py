@@ -77,29 +77,6 @@ def helper_get_equipment_device_info(manager: Manager, system: lennox_system, eq
     }
 
 
-def helper_create_equipment_entity_name(system: lennox_system, equipment: lennox_equipment, name: str, prefix: str | None = None) -> str:
-    """Create a name for the entity."""
-    suffix = str(equipment.equipment_name)
-    if equipment.equipment_id == 1:
-        suffix = "ou"
-    elif equipment.equipment_id == 2:
-        suffix = "iu"
-    elif equipment.equipment_id == 0:
-        suffix = None
-
-    result: str = system.name
-
-    if prefix is not None:
-        result = result + "_" + prefix
-
-    if suffix is not None:
-        result = result + "_" + suffix
-
-    result = result + "_" + name
-
-    return result.replace(" ", "_").replace("-", "").replace(".", "").replace("__", "_")
-
-
 def helper_create_system_unique_id(system: lennox_system, suffix: str) -> str:
     """Construct a unique name for a system entity."""
     result = system.unique_id + suffix
@@ -114,21 +91,20 @@ def helper_ble_device_ready(ble_device: LennoxBle) -> bool:
     return ble_device.controlModelNumber is not None and ble_device.deviceName is not None
 
 
+def helper_create_device_name(*parts: str | None) -> str:
+    """Join device name parts with spaces, e.g. 'System Basement'.
+
+    Underscores become spaces, parts are trimmed, and blank or None parts are dropped.
+    """
+    cleaned = (str(part).replace("_", " ").strip() for part in parts if part is not None)
+    return " ".join(part for part in cleaned if part)
+
+
 def helper_create_zone_entity_name(system: lennox_system, zone: lennox_zone) -> str:
     """Create a stable name for zone entities and zone devices."""
-    system_name: str = ""
-    if system.name is not None:
-        system_name = str(system.name).strip()
-    if system_name == "":
-        system_name = f"system_{system.sysId}"
-
-    zone_name: str = ""
-    if zone.name is not None:
-        zone_name = str(zone.name).strip()
-    if zone_name == "":
-        zone_name = f"Zone_{zone.id}"
-
-    return f"{system_name}_{zone_name}"
+    system_name = helper_create_device_name(system.name) or f"System {system.sysId}"
+    zone_name = helper_create_device_name(zone.name) or f"Zone {zone.id}"
+    return helper_create_device_name(system_name, zone_name)
 
 
 def helper_get_parameter_extra_attributes(equipment: lennox_equipment, parameter: lennox_equipment_parameter) -> dict[str, Any]:

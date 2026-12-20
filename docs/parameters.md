@@ -46,7 +46,7 @@ Parameters in Lovelace
 
 ### Switch Parameter Safety
 
-switch.\<systemname\>\_parameter_safety
+`switch.<system_name>_parameter_safety`
 
 In order to prevent accidental setting of parameters, a parameters safety switch is created.
 
@@ -54,7 +54,7 @@ When the switch is on (its default), attempts to set parameters will be rejected
 
 ### Button Parameter Update
 
-Button.\<systemname\>\_Parameter_Update
+`button.<system_name>_parameter_update`
 
 After setting parameters, if the system goes through at 4 minute testing cycle, then you may want to use this button to accelerate the process. During system test, we saw that setting the parameter and then pressing the button made the S30 go through its standard 1 minute testing cycle.
 
@@ -118,4 +118,4 @@ Note: Make sure you disable zone testing by callnig the service with enable = Fa
 
 | Parameter                                        | Description                                                 | Behavior                                                                            | Nontes |
 | ------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------ |
-| number.\_par_iu_continuous_indoor_blower_airflow | Sets the blower CFM when the Fan is On or in Circulate Mode | Puts system into 4 minute test cycle or 1 minute with parameter update button press | None   |
+| number.<system_name>_<equipment_name>_continuous_indoor_blower_airflow | Sets the blower CFM when the Fan is On or in Circulate Mode | Puts system into 4 minute test cycle or 1 minute with parameter update button press | None   |

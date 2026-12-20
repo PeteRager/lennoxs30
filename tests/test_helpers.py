@@ -7,7 +7,7 @@ import pytest
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
 from custom_components.lennoxs30.helpers import (
-    helper_create_equipment_entity_name,
+    helper_create_device_name,
     helper_create_zone_entity_name,
     helper_get_equipment_device_info,
     lennox_uom_to_ha_uom,
@@ -88,46 +88,40 @@ async def test_helpers_helper_get_equipment_device_info_no_device(manager: Manag
 
 
 @pytest.mark.asyncio
-async def test_helpers_create_equipment_entity_name(manager: Manager):
-    """Test that helper_create_equipment_entity_name builds entity names with the equipment prefix, optional prefix, and sanitized suffix."""
-    await manager.create_devices()
-    system = manager.api.system_list[0]
-    equipment = system.equipment[0]
-    assert helper_create_equipment_entity_name(system, equipment, "test") == f"{system.name}_test".replace(" ", "_")
-
-    equipment = system.equipment[1]
-    assert helper_create_equipment_entity_name(system, equipment, "test") == f"{system.name}_ou_test".replace(" ", "_")
-    assert helper_create_equipment_entity_name(system, equipment, "test", prefix="par") == f"{system.name}_par_ou_test".replace(" ", "_")
-
-    equipment = system.equipment[2]
-    assert helper_create_equipment_entity_name(system, equipment, "test") == f"{system.name}_iu_test".replace(" ", "_")
-
-    assert helper_create_equipment_entity_name(system, equipment, "test..") == f"{system.name}_iu_test".replace(" ", "_")
-
-    assert helper_create_equipment_entity_name(system, equipment, "test - h") == f"{system.name}_iu_test_h".replace(" ", "_")
-
-
-@pytest.mark.asyncio
 async def test_helpers_create_zone_entity_name(manager: Manager):
     """Test that helper_create_zone_entity_name uses the zone name and falls back to the zone id or system sysId when names are missing or blank."""
     system = manager.api.system_list[0]
     zone = system.zone_list[0]
     original_system_name = system.name
 
-    zone.name = "Main Floor"
-    assert helper_create_zone_entity_name(system, zone) == f"{system.name}_Main Floor"
+    zone.name = "Main_Floor"
+    assert helper_create_zone_entity_name(system, zone) == f"{system.name} Main Floor"
 
     zone.name = None
-    assert helper_create_zone_entity_name(system, zone) == f"{system.name}_Zone_{zone.id}"
+    assert helper_create_zone_entity_name(system, zone) == f"{system.name} Zone {zone.id}"
 
     zone.name = "   "
-    assert helper_create_zone_entity_name(system, zone) == f"{system.name}_Zone_{zone.id}"
+    assert helper_create_zone_entity_name(system, zone) == f"{system.name} Zone {zone.id}"
 
     zone.name = "Main Floor"
     system.name = None
-    assert helper_create_zone_entity_name(system, zone) == f"system_{system.sysId}_Main Floor"
+    assert helper_create_zone_entity_name(system, zone) == f"System {system.sysId} Main Floor"
 
     system.name = "   "
-    assert helper_create_zone_entity_name(system, zone) == f"system_{system.sysId}_Main Floor"
+    assert helper_create_zone_entity_name(system, zone) == f"System {system.sysId} Main Floor"
 
     system.name = original_system_name
+
+
+@pytest.mark.parametrize(
+    ("parts", "expected"),
+    [
+        (("System_Basement", "Sensor"), "System Basement Sensor"),
+        (("System", None, "", "  "), "System"),
+        ((None, None), ""),
+        (("  Main_Floor  ",), "Main Floor"),
+    ],
+)
+def test_helpers_create_device_name(parts: tuple, expected: str):
+    """Test that device names have underscores replaced by spaces and blank or None parts dropped."""
+    assert helper_create_device_name(*parts) == expected

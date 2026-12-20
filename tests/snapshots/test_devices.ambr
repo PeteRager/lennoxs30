@@ -2,21 +2,6 @@
 # name: test_devices_registry_snapshot
   list([
     dict({
-      'area_id': None,
-      'hw_version': None,
-      'identifiers': list([
-        list([
-          'lennoxs30',
-          'HD21212121_3_T',
-        ]),
-      ]),
-      'manufacturer': None,
-      'model': None,
-      'name': '10.0.0.1',
-      'sw_version': None,
-      'via_device': None,
-    }),
-    dict({
       'area_id': 'basement',
       'hw_version': None,
       'identifiers': list([
@@ -48,6 +33,21 @@
     }),
     dict({
       'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_2_T',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'thermostat',
+      'name': 'System Basement',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
       'hw_version': 'B',
       'identifiers': list([
         list([
@@ -57,7 +57,7 @@
       ]),
       'manufacturer': 'Lennox',
       'model': '22V25',
-      'name': 'System Basement',
+      'name': 'System Basement Sensor',
       'sw_version': '04.00.0481',
       'via_device': 'System',
     }),
@@ -78,6 +78,21 @@
     }),
     dict({
       'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_0_T',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'thermostat',
+      'name': 'System Main Floor',
+      'sw_version': None,
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
       'hw_version': 'B',
       'identifiers': list([
         list([
@@ -87,8 +102,23 @@
       ]),
       'manufacturer': 'Lennox',
       'model': '22V25',
-      'name': 'System Master Bedroom',
+      'name': 'System Master Bedroom Sensor',
       'sw_version': '04.00.0481',
+      'via_device': 'System',
+    }),
+    dict({
+      'area_id': None,
+      'hw_version': None,
+      'identifiers': list([
+        list([
+          'lennoxs30',
+          'HD21212121_1_T',
+        ]),
+      ]),
+      'manufacturer': 'Lennox',
+      'model': 'thermostat',
+      'name': 'System Upper Floor',
+      'sw_version': None,
       'via_device': 'System',
     }),
     dict({
@@ -132,53 +162,8 @@
       ]),
       'manufacturer': 'Lennox',
       'model': '21P02',
-      'name': 'System air_sensor',
+      'name': 'System air sensor',
       'sw_version': '04.00.0334',
-      'via_device': 'System',
-    }),
-    dict({
-      'area_id': None,
-      'hw_version': None,
-      'identifiers': list([
-        list([
-          'lennoxs30',
-          'HD21212121_2_T',
-        ]),
-      ]),
-      'manufacturer': 'Lennox',
-      'model': 'thermostat',
-      'name': 'System_Basement',
-      'sw_version': None,
-      'via_device': 'System',
-    }),
-    dict({
-      'area_id': None,
-      'hw_version': None,
-      'identifiers': list([
-        list([
-          'lennoxs30',
-          'HD21212121_0_T',
-        ]),
-      ]),
-      'manufacturer': 'Lennox',
-      'model': 'thermostat',
-      'name': 'System_Main Floor',
-      'sw_version': None,
-      'via_device': 'System',
-    }),
-    dict({
-      'area_id': None,
-      'hw_version': None,
-      'identifiers': list([
-        list([
-          'lennoxs30',
-          'HD21212121_1_T',
-        ]),
-      ]),
-      'manufacturer': 'Lennox',
-      'model': 'thermostat',
-      'name': 'System_Upper Floor',
-      'sw_version': None,
       'via_device': 'System',
     }),
   ])

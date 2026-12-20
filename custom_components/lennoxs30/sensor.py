@@ -271,17 +271,11 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         else:
             self._state_class = SensorStateClass.MEASUREMENT
 
-        suffix = str(self._equipment.equipment_id)
-        if self._equipment.equipment_id == 1:
-            suffix = "ou"
-        elif self._equipment.equipment_id == 2:
-            suffix = "iu"
-        self._myname = f"{self._system.name}_{suffix}_{self._diagnostic.name}".replace(" ", "_")
-        _LOGGER.debug("Create S30DiagSensor myname [%s]", self._myname)
+        self._attr_name = diagnostic.name
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30DiagSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30DiagSensor entity [%s]", self.log_name)
         self._system.registerOnUpdateCallbackDiag(
             self.update_callback,
             [f"{self._equipment.equipment_id}_{self._diagnostic.diagnostic_id}"],
@@ -292,13 +286,13 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
     def update_callback(self, _eid_did: str, newval: object) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("update_callback S30DiagSSensor myname [%s] value [%s]", self._myname, newval)
+            _LOGGER.debug("update_callback S30DiagSensor entity [%s] value [%s]", self.log_name, newval)
         self.schedule_update_ha_state()
 
     def system_update_callback(self) -> None:
         """Call back to execute on system data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("system_update_callback S30DiagSSensor myname [%s]", self._myname)
+            _LOGGER.debug("system_update_callback S30DiagSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -327,11 +321,6 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_DIAG_SENSOR}_{self._equipment.equipment_id}_{self._diagnostic.name}").replace(
             "-", ""
         )
-
-    @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
 
     @property
     def native_unit_of_measurement(self) -> str | None:
@@ -396,15 +385,16 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat."""
 
+    _attr_name = "Outdoor temperature"
+
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the outdoor temperature sensor."""
         super().__init__(manager, system)
         self._hass = hass
-        self._myname = self._system.name + "_outdoor_temperature"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30OutdoorTempSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30OutdoorTempSensor entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(
             self.update_callback,
             ["outdoorTemperature", "outdoorTemperatureC", "outdoorTemperatureStatus"],
@@ -413,7 +403,7 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
 
     def update_callback(self) -> None:
         """Call back to execute on data change."""
-        _LOGGER.debug("update_callback S30OutdoorTempSensor myname [%s]", self._myname)
+        _LOGGER.debug("update_callback S30OutdoorTempSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -423,17 +413,12 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
         return (self._system.unique_id + "_OT").replace("-", "")
 
     @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
-
-    @property
     def available(self) -> bool:
         """Return availability of the outdoor temperature sensor."""
         if self._system.outdoorTemperatureStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
-                "S30OutdoorTempSensor [%s] has bad data quality [%s] returning Not Available",
-                self._myname,
+                "S30OutdoorTempSensor entity [%s] has bad data quality [%s] returning Not Available",
+                self.log_name,
                 self._system.outdoorTemperatureStatus,
             )
             return False
@@ -474,6 +459,8 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
 class S30TempSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
+    _attr_name = "Temperature"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -485,17 +472,16 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
-        self._myname = self._zone.system.name + "_" + self._zone.name + "_temperature"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30TempSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30TempSensor entity [%s]", self.log_name)
         self._zone.registerOnUpdateCallback(self.update_callback, ["temperature", "temperatureC", "temperatureStatus"])
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
         """Call back to execute on data change."""
-        _LOGGER.debug("update_callback S30TempSensor myname [%s]", self._myname)
+        _LOGGER.debug("update_callback S30TempSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -509,17 +495,12 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
         """Return availability of the temperature sensor."""
         if self._zone.temperatureStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
-                "S30TempSensor [%s] has bad data quality [%s] returning Not Available",
-                self._myname,
+                "S30TempSensor entity [%s] has bad data quality [%s] returning Not Available",
+                self.log_name,
                 self._zone.temperatureStatus,
             )
             return False
         return super().available
-
-    @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
 
     @property
     def native_value(self) -> StateType:
@@ -556,6 +537,8 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
 class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
+    _attr_name = "Humidity"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -567,17 +550,16 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
-        self._myname = self._zone.system.name + "_" + self._zone.name + "_humidity"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30TempSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30HumiditySensor entity [%s]", self.log_name)
         self._zone.registerOnUpdateCallback(self.update_callback, ["humidity", "humidityStatus"])
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
         """Call back to execute on data change."""
-        _LOGGER.debug("update_callback S30HumiditySensor myname [%s]", self._myname)
+        _LOGGER.debug("update_callback S30HumiditySensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -587,17 +569,12 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
         return (self._zone.system.unique_id + "_" + str(self._zone.id)).replace("-", "") + "_H"
 
     @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
-
-    @property
     def available(self) -> bool:
         """Return availability of the humidity sensor."""
         if self._zone.humidityStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
-                "S30HumiditySensor [%s] has bad data quality [%s] returning Not Available",
-                self._myname,
+                "S30HumiditySensor entity [%s] has bad data quality [%s] returning Not Available",
+                self.log_name,
                 self._zone.humidityStatus,
             )
             return False
@@ -637,14 +614,12 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
     _attr_entity_registry_enabled_default = False
     _zone_update_fields: ClassVar[list[str]] = []
     _unique_id_suffix: str = ""
-    _name_suffix: str = ""
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
         """Initialize the zone runtime sensor."""
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
-        self._myname = f"{self._zone.system.name}_{self._zone.name}_{self._name_suffix}"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -661,11 +636,6 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
         return (self._zone.unique_id + self._unique_id_suffix).replace("-", "")
 
     @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
-
-    @property
     def device_info(self) -> DeviceInfo:
         """Return device info."""
         return {"identifiers": {(DOMAIN, self._zone.unique_id)}}
@@ -675,8 +645,8 @@ class S30ZoneHumidityOperationSensor(S30ZoneRuntimeSensor):
     """Zone humidity operation sensor."""
 
     _zone_update_fields: ClassVar[list[str]] = ["humOperation"]
+    _attr_name = "Humidity operation"
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION
-    _name_suffix = "humidity_operation"
 
     @property
     def native_value(self) -> StateType:
@@ -691,8 +661,8 @@ class S30ZoneDemandSensor(S30ZoneRuntimeSensor):
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _zone_update_fields: ClassVar[list[str]] = ["demand"]
+    _attr_name = "Demand"
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_DEMAND
-    _name_suffix = "demand"
 
     @property
     def native_value(self) -> StateType:
@@ -703,15 +673,16 @@ class S30ZoneDemandSensor(S30ZoneRuntimeSensor):
 class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 inverter power."""
 
+    _attr_name = "Inverter energy"
+
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the inverter power sensor."""
         super().__init__(manager, system)
         self._hass = hass
-        self._myname = self._system.name + "_inverter_energy"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30TempSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30InverterPowerSensor entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(
             self.update_callback,
             ["diagInverterInputVoltage", "diagInverterInputCurrent"],
@@ -722,13 +693,13 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
     def system_update_callback(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("system_update_callback S30InverterPowerSensor myname [%s]", self._myname)
+            _LOGGER.debug("system_update_callback S30InverterPowerSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     def update_callback(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("update_callback S30InverterPowerSensor [%s]", self._myname)
+            _LOGGER.debug("update_callback S30InverterPowerSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -737,10 +708,10 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
         if self._system.diagLevel not in (1, 2):
             return False
         if self._system.diagInverterInputVoltage is None or self._system.diagInverterInputCurrent is None:
-            _LOGGER.debug("Values are None for diagnostic sensors  [%s]", self._myname)
+            _LOGGER.debug("Values are None for diagnostic sensors  [%s]", self.log_name)
             return False
         if self._system.diagInverterInputVoltage == "waiting..." or self._system.diagInverterInputCurrent == "waiting...":
-            _LOGGER.debug("System is waiting for values for diagnostic sensors [%s]", self._myname)
+            _LOGGER.debug("System is waiting for values for diagnostic sensors [%s]", self.log_name)
             return False
         return super().available
 
@@ -751,19 +722,14 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
         return (self._system.unique_id + "_IE").replace("-", "")
 
     @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
-
-    @property
     def native_value(self) -> StateType:
         """Return the inverter power in watts."""
         try:
             return int(float(self._system.diagInverterInputVoltage) * float(self._system.diagInverterInputCurrent))
         except ValueError as e:
             _LOGGER.warning(
-                "state myname [%s] diagInverterInputVoltage [%s] diagInverterInputCurrent [%s] exception: [%s]",
-                self._myname,
+                "state entity [%s] diagInverterInputVoltage [%s] diagInverterInputCurrent [%s] exception: [%s]",
+                self.log_name,
                 self._system.diagInverterInputVoltage,
                 self._system.diagInverterInputCurrent,
                 e,
@@ -796,6 +762,8 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
 class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
+    _attr_name = "Alert"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -805,29 +773,23 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
         """Initialize the alert sensor."""
         super().__init__(manager, system)
         self._hass = hass
-        self._myname = self._system.name + "_alert"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30AlertSensor myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30AlertSensor entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(self.update_callback, ["alert"])
         await super().async_added_to_hass()
 
     def update_callback(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("update_callback S30AlertSensor myname [%s]", self._myname)
+            _LOGGER.debug("update_callback S30AlertSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
     def unique_id(self) -> str:
         """Return unique_id."""
         return helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_ALERT_SENSOR)
-
-    @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
 
     @property
     def native_value(self) -> StateType:
@@ -843,6 +805,8 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
 class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
+    _attr_name = "Active alerts"
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -852,11 +816,10 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
         """Initialize the active alerts sensor."""
         super().__init__(manager, system)
         self._hass = hass
-        self._myname = self._system.name + "_active_alerts"
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30ActiveAlertList myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30ActiveAlertList entity [%s]", self.log_name)
         self._system.registerOnUpdateCallback(
             self.update_callback,
             [
@@ -871,7 +834,7 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
     def update_callback(self) -> None:
         """Call back to execute on data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("update_callback S30ActiveAlertList myname [%s]", self._myname)
+            _LOGGER.debug("update_callback S30ActiveAlertList entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
     @property
@@ -891,11 +854,6 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
         val = self._system.alerts_num_in_active_array
         attrs["alerts_num_in_active_array"] = 0 if val is None else val
         return attrs
-
-    @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        return self._myname
 
     @property
     def native_value(self) -> StateType:

@@ -18,6 +18,7 @@ from tests.conftest import LennoxMessageSender
 UPPER_FLOOR_ZONE_ID = 1
 UPPER_FLOOR_UNIQUE_ID = "HD21212121_1_T_HUM_SETPOINT"
 MAIN_FLOOR_UNIQUE_ID = "HD21212121_0_T_HUM_SETPOINT"
+INACTIVE_ZONE_UNIQUE_ID = "HD21212121_3_T_HUM_SETPOINT"
 
 
 @pytest.fixture(name="platform_number", autouse=True)
@@ -25,6 +26,12 @@ def platform_number_fixture():
     """Only load the number platform."""
     with patch("custom_components.lennoxs30.PLATFORMS", [Platform.NUMBER]):
         yield
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_zone_hum_setpoint_not_registered_for_inactive_zone(entity_registry: er.EntityRegistry) -> None:
+    """An inactive zone with humidification enabled gets no setpoint entity, so no stray device is created for it."""
+    assert entity_registry.async_get_entity_id(Platform.NUMBER, DOMAIN, INACTIVE_ZONE_UNIQUE_ID) is None
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")

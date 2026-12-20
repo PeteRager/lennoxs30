@@ -64,8 +64,8 @@ UNIQUE_ID_SUFFIX_ZONE_DEMAND: Final = "_ZONE_DEMAND"
 
 VENTILATION_EQUIPMENT_ID = -900
 
-LOG_INFO_NUMBER_ASYNC_SET_VALUE = "%s::async_set_native_value name [%s] value [%.1f]"
-LOG_INFO_SELECT_ASYNC_SELECT_OPTION = "%s::async_select_option name [%s] option [%s]"
-LOG_INFO_SWITCH_ASYNC_TURN_ON = "%s::async_turn_on name [%s]"
-LOG_INFO_SWITCH_ASYNC_TURN_OFF = "%s::async_turn_off name [%s]"
-LOG_INFO_BUTTON_PRESS = "%s::async_press name [%s]"
+LOG_INFO_NUMBER_ASYNC_SET_VALUE = "%s::async_set_native_value entity [%s] value [%.1f]"
+LOG_INFO_SELECT_ASYNC_SELECT_OPTION = "%s::async_select_option entity [%s] option [%s]"
+LOG_INFO_SWITCH_ASYNC_TURN_ON = "%s::async_turn_on entity [%s]"
+LOG_INFO_SWITCH_ASYNC_TURN_OFF = "%s::async_turn_off entity [%s]"
+LOG_INFO_BUTTON_PRESS = "%s::async_press entity [%s]"

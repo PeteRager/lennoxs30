@@ -60,7 +60,7 @@ async def test_parameter_update_blocked_by_safety(
     set_parameter_value.assert_not_called()
     assert "Unable to parameter update" in str(excinfo.value)
     assert "safety switch is on" in str(excinfo.value)
-    assert "parameter_update" in str(excinfo.value)
+    assert entity_id in str(excinfo.value)
 
 
 @pytest.mark.parametrize(
@@ -88,5 +88,5 @@ async def test_parameter_update_command_error(
         await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {TargetKey.ENTITY_ID: entity_id}, blocking=True)
 
     assert expected_message in str(excinfo.value)
-    assert "parameter_update" in str(excinfo.value)
+    assert entity_id in str(excinfo.value)
     await fire_parameter_safety_rearm(hass, freezer)

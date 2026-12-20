@@ -93,17 +93,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 class S30Climate(S30BaseEntityMixin, ClimateEntity):
     """Class for Lennox S30 thermostat."""
 
+    # The zone device supplies the name, so the entity takes the device name.
+    _attr_name = None
+
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
         """Initialize the climate device."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
-        self._myname = self._system.name + "_" + self._zone.name
         self._enable_turn_on_off_backwards_compatibility = False
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
-        _LOGGER.debug("async_added_to_hass S30Climate myname [%s]", self._myname)
+        _LOGGER.debug("async_added_to_hass S30Climate entity [%s]", self.log_name)
         self._zone.registerOnUpdateCallback(self.zone_update_callback)
         # We need notification of state of system.manualAwayMode in order to update the preset mode in HA.
         self._system.registerOnUpdateCallback(
@@ -162,11 +164,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         return attrs
 
     @property
-    def name(self) -> str:
-        """Returns the name."""
-        return self._myname
-
-    @property
     def is_zone_disabled(self) -> bool:
         """Determine if the zone is disabled."""
         return self._zone.is_zone_disabled
@@ -204,7 +201,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             ):
                 mask |= ClimateEntityFeature.TARGET_HUMIDITY
 
-        _LOGGER.debug("climate:supported_features name [%s] support_flags [%d]", self._myname, SUPPORT_FLAGS)
+        _LOGGER.debug("climate:supported_features entity [%s] support_flags [%d]", self.log_name, SUPPORT_FLAGS)
         return mask
 
     @property
@@ -295,19 +292,19 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         """Return the current temperature in the device unit."""
         if self._zone.temperatureStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
-                "climate:native_current_temperature name [%s] has bad data quality - temperatureStatus [%s] returning None",
-                self._myname,
+                "climate:native_current_temperature entity [%s] has bad data quality - temperatureStatus [%s] returning None",
+                self.log_name,
                 self._zone.temperatureStatus,
             )
             return None
         if self._manager.is_metric is False:
             t = self._zone.getTemperature()
             if _LOGGER.isEnabledFor(logging.DEBUG):
-                _LOGGER.debug("climate:native_current_temperature name [%s] temperature [%s] F", self._myname, t)
+                _LOGGER.debug("climate:native_current_temperature entity [%s] temperature [%s] F", self.log_name, t)
         else:
             t = self._zone.getTemperatureC()
             if _LOGGER.isEnabledFor(logging.DEBUG):
-                _LOGGER.debug("climate:native_current_temperature name [%s] temperature [%s] C", self._myname, t)
+                _LOGGER.debug("climate:native_current_temperature entity [%s] temperature [%s] C", self.log_name, t)
         return t
 
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
@@ -322,10 +319,10 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         """Return the highbound native target temperature we try to reach."""
         if self._manager.is_metric is False:
             if _LOGGER.isEnabledFor(logging.DEBUG):
-                _LOGGER.debug("climate:native_target_temperature_high name [%s] temperature [%s] F", self._myname, self._zone.csp)
+                _LOGGER.debug("climate:native_target_temperature_high entity [%s] temperature [%s] F", self.log_name, self._zone.csp)
             return self._zone.csp
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("climate:native_target_temperature_high name [%s] temperature [%s] C", self._myname, self._zone.cspC)
+            _LOGGER.debug("climate:native_target_temperature_high entity [%s] temperature [%s] C", self.log_name, self._zone.cspC)
         return self._zone.cspC
 
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
@@ -340,10 +337,10 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         """Return the lowbound native target temperature we try to reach."""
         if self._manager.is_metric is False:
             if _LOGGER.isEnabledFor(logging.DEBUG):
-                _LOGGER.debug("climate:native_target_temperature_low name [%s] temperature [%s] F", self._myname, self._zone.hsp)
+                _LOGGER.debug("climate:native_target_temperature_low entity [%s] temperature [%s] F", self.log_name, self._zone.hsp)
             return self._zone.hsp
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("climate:native_target_temperature_low name [%s] temperature [%s] C", self._myname, self._zone.hspC)
+            _LOGGER.debug("climate:native_target_temperature_low entity [%s] temperature [%s] C", self.log_name, self._zone.hspC)
         return self._zone.hspC
 
     # TODO(peterage): Remove in 2027.3.0; compatibility for Home Assistant < 2026.11.0.
@@ -358,14 +355,14 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         """Return the current humidity."""
         if self._zone.humidityStatus in LENNOX_BAD_STATUS:
             _LOGGER.warning(
-                "climate:current_humidity name [%s] has bad data quality - humidityStatus [%s] returning None",
-                self._myname,
+                "climate:current_humidity entity [%s] has bad data quality - humidityStatus [%s] returning None",
+                self.log_name,
                 self._zone.humidityStatus,
             )
             return None
         h = self._zone.getHumidity()
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("climate:current_humidity name [%s] humidity [%s]", self._myname, h)
+            _LOGGER.debug("climate:current_humidity entity [%s] humidity [%s]", self.log_name, h)
         return h
 
     @property
@@ -377,7 +374,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         elif r == LENNOX_HVAC_EMERGENCY_HEAT:
             r = HVACMode.HEAT
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("climate:hvac_mode name [%s] mode [%s]", self._myname, r)
+            _LOGGER.debug("climate:hvac_mode entity [%s] mode [%s]", self.log_name, r)
         return r
 
     @property
@@ -416,17 +413,17 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     async def async_set_humidity(self, humidity: float) -> None:
         """Set new target humidity."""
-        _LOGGER.info("climate:async_set_humidity zone [%s] humidity [%s]", self._myname, humidity)
+        _LOGGER.info("climate:async_set_humidity zone [%s] humidity [%s]", self.log_name, humidity)
         try:
             if self._zone.humidityMode == LENNOX_HUMIDITY_MODE_DEHUMIDIFY:
                 await self._zone.perform_humidify_setpoint(r_desp=humidity)
             elif self._zone.humidityMode == LENNOX_HUMIDITY_MODE_HUMIDIFY:
                 await self._zone.perform_humidify_setpoint(r_husp=humidity)
         except S30Exception as ex:
-            err = f"set_humidity [{self._myname}] [{ex.as_string()}]"
+            err = f"set_humidity [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
         except Exception as ex:
-            err = f"set_humidity unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            err = f"set_humidity unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
     @property
@@ -457,22 +454,22 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 t_hvac_mode = LENNOX_HVAC_HEAT_COOL
             _LOGGER.info(
                 "climate:async_set_hvac_mode zone [%s] ha_mode [%s] lennox_mode [%s]",
-                self._myname,
+                self.log_name,
                 hvac_mode,
                 t_hvac_mode,
             )
             await self._zone.setHVACMode(t_hvac_mode)
             await self.async_trigger_fast_poll()
         except S30Exception as ex:
-            err = f"set_hvac_mode [{self._myname}] [{ex.as_string()}]"
+            err = f"set_hvac_mode [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
         except Exception as ex:
-            err = f"set_hvac_mode unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            err = f"set_hvac_mode unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
     async def async_turn_off(self) -> None:
         """Turn off the zone."""
-        _LOGGER.info("climate:async_turn_off name [%s]", self._myname)
+        _LOGGER.info("climate:async_turn_off entity [%s]", self.log_name)
         await self.async_set_hvac_mode(HVACMode.OFF)
 
     @property
@@ -526,12 +523,12 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         presets.append(PRESET_SCHEDULE_OVERRIDE)
         presets.append(PRESET_NONE)
         if _LOGGER.isEnabledFor(logging.DEBUG):
-            _LOGGER.debug("climate:preset_modes name[%s] presets[%s]", self._myname, presets)
+            _LOGGER.debug("climate:preset_modes entity[%s] presets[%s]", self.log_name, presets)
         return presets
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set the preset mode."""
-        _LOGGER.info("climate:async_set_preset_mode name [%s] preset_mode [%s]", self._myname, preset_mode)
+        _LOGGER.info("climate:async_set_preset_mode entity [%s] preset_mode [%s]", self.log_name, preset_mode)
         if preset_mode == PRESET_SCHEDULE_OVERRIDE:
             err = f"Setting preset to {PRESET_SCHEDULE_OVERRIDE} is not a valid operation."
             raise HomeAssistantError(err)
@@ -569,10 +566,10 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             await self.async_trigger_fast_poll()
 
         except S30Exception as ex:
-            err = f"set_preset_mode [{self._myname}] [{ex.as_string()}]"
+            err = f"set_preset_mode [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
         except Exception as ex:
-            err = f"set_preset_mode unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            err = f"set_preset_mode unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
     @property
@@ -602,7 +599,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
         _LOGGER.info(
             "climate:async_set_temperature zone [%s] hvacMode [%s] temperature [%s] temp_high [%s] temp_low [%s]",
-            self._myname,
+            self.log_name,
             r_hvac_mode,
             r_temperature,
             r_csp,
@@ -617,21 +614,21 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             and not self._zone.system.single_setpoint_mode
             and target_hvac_mode not in (HVACMode.COOL, HVACMode.HEAT)
         ):
-            err = f"set_temperature [{self._myname}] System Mode is [{target_hvac_mode}] unable to set temperature"
+            err = f"set_temperature [{self.log_name}] System Mode is [{target_hvac_mode}] unable to set temperature"
             raise HomeAssistantError(err)
 
         try:
             # If an HVAC mode is requested; and we are not in that mode, then the first step
             # is to switch the zone into that mode before setting the temperature
             if r_hvac_mode is not None and r_hvac_mode != self.hvac_mode:
-                _LOGGER.debug("climate:async_set_temperature zone [%s] setting hvacMode [%s]", self._myname, r_hvac_mode)
+                _LOGGER.debug("climate:async_set_temperature zone [%s] setting hvacMode [%s]", self.log_name, r_hvac_mode)
                 await self.async_set_hvac_mode(r_hvac_mode)
 
             if r_temperature is not None:
                 if self._zone.system.single_setpoint_mode:
                     _LOGGER.debug(
                         "climate:async_set_temperature set_temperature in single_setpoint_modesystem - zone [%s] temperature [%s]",
-                        self._myname,
+                        self.log_name,
                         r_temperature,
                     )
                     if self._manager.is_metric is False:
@@ -641,7 +638,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 elif target_hvac_mode == HVACMode.COOL:
                     _LOGGER.debug(
                         "climate:async_set_temperature set_temperature system in cool mode - zone [%s] temperature [%s]",
-                        self._myname,
+                        self.log_name,
                         r_temperature,
                     )
                     if self._manager.is_metric is False:
@@ -651,7 +648,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 elif target_hvac_mode == HVACMode.HEAT:
                     _LOGGER.debug(
                         "climate:async_set_temperature set_temperature system in heat mode - zone [%s] sp [%s]",
-                        self._myname,
+                        self.log_name,
                         r_temperature,
                     )
                     if self._manager.is_metric is False:
@@ -659,7 +656,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                     else:
                         await self._zone.perform_setpoint(r_hspC=r_temperature)
             else:
-                _LOGGER.debug("climate:async_set_temperature zone [%s] csp [%s] hsp [%s]", self._myname, r_csp, r_hsp)
+                _LOGGER.debug("climate:async_set_temperature zone [%s] csp [%s] hsp [%s]", self.log_name, r_csp, r_hsp)
                 if self._manager.is_metric is False:
                     await self._zone.perform_setpoint(r_hsp=r_hsp, r_csp=r_csp)
                 else:
@@ -668,24 +665,24 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             await self.async_trigger_fast_poll()
 
         except S30Exception as ex:
-            err = f"set_temperature [{self._myname}] [{ex.as_string()}]"
+            err = f"set_temperature [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
         except Exception as ex:
-            err = f"set_temperature unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            err = f"set_temperature unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set new fan mode."""
-        _LOGGER.info("climate:async_set_fan_mode name [%s] fanMode [%s]", self._myname, fan_mode)
+        _LOGGER.info("climate:async_set_fan_mode entity [%s] fanMode [%s]", self.log_name, fan_mode)
         try:
             await self._zone.setFanMode(fan_mode)
             await self.async_trigger_fast_poll()
 
         except S30Exception as ex:
-            err = f"set_fan_mode [{self._myname}] [{ex.as_string()}]"
+            err = f"set_fan_mode [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
         except Exception as ex:
-            err = f"set_fan_mode unexpected exception, please log issue, [{self._myname}] exception [{ex}]"
+            err = f"set_fan_mode unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
     @property

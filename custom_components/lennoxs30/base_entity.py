@@ -12,6 +12,8 @@ _LOGGER = logging.getLogger(__name__)
 class S30BaseEntityMixin:
     """Base Class."""
 
+    _attr_has_entity_name = True
+
     def __init__(self, manager: Manager, system: lennox_system) -> None:
         """Initialize base mixin."""
         self._manager: Manager = manager
@@ -28,6 +30,11 @@ class S30BaseEntityMixin:
                 ],
             )
         await super().async_added_to_hass()
+
+    @property
+    def log_name(self) -> str | None:
+        """Identify the entity in log and error messages."""
+        return self.entity_id or self.unique_id
 
     @property
     def base_ignore_cloud_status(self) -> bool:

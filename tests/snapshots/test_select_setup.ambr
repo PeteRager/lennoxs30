@@ -1,135 +1,5 @@
 # serializer version: 1
-# name: test_selects_snapshot[select.basement_system_furnace_system_par_iu_dehumidifier-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'Not Installed',
-        'Humiditrol',
-        'Auxiliary Dehumidifier',
-      ]),
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
-    'disabled_by': None,
-    'domain': 'select',
-    'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_furnace_system_par_iu_dehumidifier',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System_par_iu_Dehumidifier',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'System_par_iu_Dehumidifier',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_EPS_2_38',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_selects_snapshot[select.basement_system_furnace_system_par_iu_dehumidifier-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      'equipment_id': 2,
-      'equipment_type_id': 16,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Dehumidifier',
-      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'Not Installed',
-        'Humiditrol',
-        'Auxiliary Dehumidifier',
-      ]),
-      'parameter_id': 38,
-    }),
-    'context': <ANY>,
-    'entity_id': 'select.basement_system_furnace_system_par_iu_dehumidifier',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'Not Installed',
-  })
-# ---
-# name: test_selects_snapshot[select.basement_system_furnace_system_par_iu_humidifier-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'Not Installed',
-        'Bypass (24VAC) Humidifier',
-        'Power (120VAC) Humidifier',
-        'Bypass and Power Humidifier',
-      ]),
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
-    'disabled_by': None,
-    'domain': 'select',
-    'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_furnace_system_par_iu_humidifier',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System_par_iu_Humidifier',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'System_par_iu_Humidifier',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_EPS_2_37',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_selects_snapshot[select.basement_system_furnace_system_par_iu_humidifier-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      'equipment_id': 2,
-      'equipment_type_id': 16,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace System_par_iu_Humidifier',
-      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'Not Installed',
-        'Bypass (24VAC) Humidifier',
-        'Power (120VAC) Humidifier',
-        'Bypass and Power Humidifier',
-      ]),
-      'parameter_id': 37,
-    }),
-    'context': <ANY>,
-    'entity_id': 'select.basement_system_furnace_system_par_iu_humidifier',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'Bypass (24VAC) Humidifier',
-  })
-# ---
-# name: test_selects_snapshot[select.basement_system_system_dehumidification_mode-entry]
+# name: test_selects_snapshot[select.basement_system_dehumidification_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -149,20 +19,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': None,
-    'entity_id': 'select.basement_system_system_dehumidification_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_dehumidification_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_dehumidification_mode',
+    'object_id_base': 'Dehumidification mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_dehumidification_mode',
+    'original_name': 'Dehumidification mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -172,10 +42,10 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_dehumidification_mode-state]
+# name: test_selects_snapshot[select.basement_system_dehumidification_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_dehumidification_mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Dehumidification mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'normal',
         'max',
@@ -183,14 +53,144 @@
       ]),
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_dehumidification_mode',
+    'entity_id': 'select.basement_system_dehumidification_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'climate IQ',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_gas_heat_control_mode-entry]
+# name: test_selects_snapshot[select.basement_system_furnace_dehumidifier-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Not Installed',
+        'Humiditrol',
+        'Auxiliary Dehumidifier',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.basement_system_furnace_dehumidifier',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Dehumidifier',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Dehumidifier',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPS_2_38',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_selects_snapshot[select.basement_system_furnace_dehumidifier-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace Dehumidifier',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Not Installed',
+        'Humiditrol',
+        'Auxiliary Dehumidifier',
+      ]),
+      'parameter_id': 38,
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.basement_system_furnace_dehumidifier',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Not Installed',
+  })
+# ---
+# name: test_selects_snapshot[select.basement_system_furnace_humidifier-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Not Installed',
+        'Bypass (24VAC) Humidifier',
+        'Power (120VAC) Humidifier',
+        'Bypass and Power Humidifier',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121_iu')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.basement_system_furnace_humidifier',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Humidifier',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Humidifier',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_EPS_2_37',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_selects_snapshot[select.basement_system_furnace_humidifier-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'equipment_id': 2,
+      'equipment_type_id': 16,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Furnace Humidifier',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'Not Installed',
+        'Bypass (24VAC) Humidifier',
+        'Power (120VAC) Humidifier',
+        'Bypass and Power Humidifier',
+      ]),
+      'parameter_id': 37,
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.basement_system_furnace_humidifier',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Bypass (24VAC) Humidifier',
+  })
+# ---
+# name: test_selects_snapshot[select.basement_system_gas_heat_control_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -210,20 +210,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_gas_heat_control_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_gas_heat_control_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Gas_Heat_Control_Mode',
+    'object_id_base': 'Gas Heat Control Mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Gas_Heat_Control_Mode',
+    'original_name': 'Gas Heat Control Mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -233,12 +233,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_gas_heat_control_mode-state]
+# name: test_selects_snapshot[select.basement_system_gas_heat_control_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Gas_Heat_Control_Mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Gas Heat Control Mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Staged',
         'Load Tracking Variable Capacity',
@@ -247,14 +247,14 @@
       'parameter_id': 123,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_gas_heat_control_mode',
+    'entity_id': 'select.basement_system_gas_heat_control_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Load Tracking Variable Capacity',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_cooling_steady_state_pi_gain-entry]
+# name: test_selects_snapshot[select.basement_system_modulating_cooling_steady_state_pi_gain-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -274,20 +274,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_modulating_cooling_steady_state_pi_gain',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_modulating_cooling_steady_state_pi_gain',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Modulating_Cooling_Steady_State_PI_Gain',
+    'object_id_base': 'Modulating Cooling Steady State PI Gain',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Modulating_Cooling_Steady_State_PI_Gain',
+    'original_name': 'Modulating Cooling Steady State PI Gain',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -297,12 +297,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_cooling_steady_state_pi_gain-state]
+# name: test_selects_snapshot[select.basement_system_modulating_cooling_steady_state_pi_gain-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Modulating_Cooling_Steady_State_PI_Gain',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Modulating Cooling Steady State PI Gain',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Less Aggressive',
         'Standard',
@@ -311,14 +311,14 @@
       'parameter_id': 172,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_modulating_cooling_steady_state_pi_gain',
+    'entity_id': 'select.basement_system_modulating_cooling_steady_state_pi_gain',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Standard',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_cooling_step_change_pi_gain-entry]
+# name: test_selects_snapshot[select.basement_system_modulating_cooling_step_change_pi_gain-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -338,20 +338,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_modulating_cooling_step_change_pi_gain',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_modulating_cooling_step_change_pi_gain',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Modulating_Cooling_Step_Change_PI_Gain',
+    'object_id_base': 'Modulating Cooling Step Change PI Gain',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Modulating_Cooling_Step_Change_PI_Gain',
+    'original_name': 'Modulating Cooling Step Change PI Gain',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -361,12 +361,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_cooling_step_change_pi_gain-state]
+# name: test_selects_snapshot[select.basement_system_modulating_cooling_step_change_pi_gain-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Modulating_Cooling_Step_Change_PI_Gain',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Modulating Cooling Step Change PI Gain',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Less Aggressive',
         'Standard',
@@ -375,14 +375,14 @@
       'parameter_id': 173,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_modulating_cooling_step_change_pi_gain',
+    'entity_id': 'select.basement_system_modulating_cooling_step_change_pi_gain',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Standard',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_gas_heating_steady_state_pi_gain-entry]
+# name: test_selects_snapshot[select.basement_system_modulating_gas_heating_steady_state_pi_gain-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -402,20 +402,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_modulating_gas_heating_steady_state_pi_gain',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_modulating_gas_heating_steady_state_pi_gain',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Modulating_Gas_Heating_Steady_State_PI_Gain',
+    'object_id_base': 'Modulating Gas Heating Steady State PI Gain',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Modulating_Gas_Heating_Steady_State_PI_Gain',
+    'original_name': 'Modulating Gas Heating Steady State PI Gain',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -425,12 +425,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_gas_heating_steady_state_pi_gain-state]
+# name: test_selects_snapshot[select.basement_system_modulating_gas_heating_steady_state_pi_gain-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Modulating_Gas_Heating_Steady_State_PI_Gain',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Modulating Gas Heating Steady State PI Gain',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Less Aggressive',
         'Standard',
@@ -439,14 +439,14 @@
       'parameter_id': 169,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_modulating_gas_heating_steady_state_pi_gain',
+    'entity_id': 'select.basement_system_modulating_gas_heating_steady_state_pi_gain',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Standard',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_gas_heating_step_change_pi_gain-entry]
+# name: test_selects_snapshot[select.basement_system_modulating_gas_heating_step_change_pi_gain-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -466,20 +466,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_modulating_gas_heating_step_change_pi_gain',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_modulating_gas_heating_step_change_pi_gain',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Modulating_Gas_Heating_Step_Change_PI_Gain',
+    'object_id_base': 'Modulating Gas Heating Step Change PI Gain',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Modulating_Gas_Heating_Step_Change_PI_Gain',
+    'original_name': 'Modulating Gas Heating Step Change PI Gain',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -489,12 +489,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_modulating_gas_heating_step_change_pi_gain-state]
+# name: test_selects_snapshot[select.basement_system_modulating_gas_heating_step_change_pi_gain-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Modulating_Gas_Heating_Step_Change_PI_Gain',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Modulating Gas Heating Step Change PI Gain',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Less Aggressive',
         'Standard',
@@ -503,14 +503,14 @@
       'parameter_id': 170,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_modulating_gas_heating_step_change_pi_gain',
+    'entity_id': 'select.basement_system_modulating_gas_heating_step_change_pi_gain',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Standard',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_severe_weather_protection-entry]
+# name: test_selects_snapshot[select.basement_system_severe_weather_protection-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -529,20 +529,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_severe_weather_protection',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_severe_weather_protection',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Severe_Weather_Protection',
+    'object_id_base': 'Severe Weather Protection',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Severe_Weather_Protection',
+    'original_name': 'Severe Weather Protection',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -552,12 +552,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_severe_weather_protection-state]
+# name: test_selects_snapshot[select.basement_system_severe_weather_protection-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Severe_Weather_Protection',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Severe Weather Protection',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Disabled',
         'Enabled',
@@ -565,14 +565,14 @@
       'parameter_id': 193,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_severe_weather_protection',
+    'entity_id': 'select.basement_system_severe_weather_protection',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Enabled',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_smart_alert-entry]
+# name: test_selects_snapshot[select.basement_system_smart_alert-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -591,20 +591,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_smart_alert',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_smart_alert',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Smart_Alert',
+    'object_id_base': 'Smart Alert',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Smart_Alert',
+    'original_name': 'Smart Alert',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -614,12 +614,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_smart_alert-state]
+# name: test_selects_snapshot[select.basement_system_smart_alert-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Smart_Alert',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Smart Alert',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Off',
         'On',
@@ -627,14 +627,14 @@
       'parameter_id': 207,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_smart_alert',
+    'entity_id': 'select.basement_system_smart_alert',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'On',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_smooth_setback_recovery-entry]
+# name: test_selects_snapshot[select.basement_system_smooth_setback_recovery-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -653,20 +653,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_smooth_setback_recovery',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_smooth_setback_recovery',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Smooth_Setback_Recovery',
+    'object_id_base': 'Smooth Setback Recovery',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Smooth_Setback_Recovery',
+    'original_name': 'Smooth Setback Recovery',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -676,12 +676,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_smooth_setback_recovery-state]
+# name: test_selects_snapshot[select.basement_system_smooth_setback_recovery-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Smooth_Setback_Recovery',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Smooth Setback Recovery',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Disabled',
         'Enabled',
@@ -689,14 +689,14 @@
       'parameter_id': 130,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_smooth_setback_recovery',
+    'entity_id': 'select.basement_system_smooth_setback_recovery',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Enabled',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_temperature_control_mode-entry]
+# name: test_selects_snapshot[select.basement_system_temperature_control_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -715,20 +715,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_temperature_control_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_temperature_control_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Temperature_Control_Mode',
+    'object_id_base': 'Temperature Control Mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Temperature_Control_Mode',
+    'original_name': 'Temperature Control Mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -738,12 +738,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_temperature_control_mode-state]
+# name: test_selects_snapshot[select.basement_system_temperature_control_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Temperature_Control_Mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Temperature Control Mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Normal',
         'Comfort',
@@ -751,14 +751,14 @@
       'parameter_id': 523,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_temperature_control_mode',
+    'entity_id': 'select.basement_system_temperature_control_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Normal',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_ventilation_control_mode-entry]
+# name: test_selects_snapshot[select.basement_system_ventilation_control_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -777,20 +777,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_ventilation_control_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_ventilation_control_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Ventilation_Control_Mode',
+    'object_id_base': 'Ventilation Control Mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Ventilation_Control_Mode',
+    'original_name': 'Ventilation Control Mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -800,12 +800,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_ventilation_control_mode-state]
+# name: test_selects_snapshot[select.basement_system_ventilation_control_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_Control_Mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Ventilation Control Mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'timed',
         'ASHRAE',
@@ -813,14 +813,76 @@
       'parameter_id': 320,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_ventilation_control_mode',
+    'entity_id': 'select.basement_system_ventilation_control_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'ASHRAE',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_ventilation_outdoor_condition_override-entry]
+# name: test_selects_snapshot[select.basement_system_ventilation_mode-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'on',
+        'off',
+        'installer',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.basement_system_ventilation_mode',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Ventilation mode',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Ventilation mode',
+    'platform': 'lennoxs30',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'HD21212121_VENT_SELECT',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_selects_snapshot[select.basement_system_ventilation_mode-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Ventilation mode',
+      'installer_settings': 'ashrae',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'on',
+        'off',
+        'installer',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.basement_system_ventilation_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'installer',
+  })
+# ---
+# name: test_selects_snapshot[select.basement_system_ventilation_outdoor_condition_override-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -839,20 +901,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_ventilation_outdoor_condition_override',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_ventilation_outdoor_condition_override',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Ventilation_Outdoor_Condition_Override',
+    'object_id_base': 'Ventilation Outdoor Condition Override',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Ventilation_Outdoor_Condition_Override',
+    'original_name': 'Ventilation Outdoor Condition Override',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -862,12 +924,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_ventilation_outdoor_condition_override-state]
+# name: test_selects_snapshot[select.basement_system_ventilation_outdoor_condition_override-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilation_Outdoor_Condition_Override',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Ventilation Outdoor Condition Override',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'Disabled',
         'Enabled',
@@ -875,14 +937,14 @@
       'parameter_id': 325,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_ventilation_outdoor_condition_override',
+    'entity_id': 'select.basement_system_ventilation_outdoor_condition_override',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'Enabled',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_ventilator_type-entry]
+# name: test_selects_snapshot[select.basement_system_ventilator_type-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -905,20 +967,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': <EntityCategory.CONFIG: 'config'>,
-    'entity_id': 'select.basement_system_system_par_ventilator_type',
-    'has_entity_name': False,
+    'entity_id': 'select.basement_system_ventilator_type',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_par_Ventilator_Type',
+    'object_id_base': 'Ventilator Type',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_par_Ventilator_Type',
+    'original_name': 'Ventilator Type',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -928,12 +990,12 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_par_ventilator_type-state]
+# name: test_selects_snapshot[select.basement_system_ventilator_type-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
       'equipment_id': 0,
       'equipment_type_id': 0,
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_par_Ventilator_Type',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Ventilator Type',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'None',
         'Fresh Air Damper',
@@ -945,76 +1007,14 @@
       'parameter_id': 32,
     }),
     'context': <ANY>,
-    'entity_id': 'select.basement_system_system_par_ventilator_type',
+    'entity_id': 'select.basement_system_ventilator_type',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '2 speed HRV',
   })
 # ---
-# name: test_selects_snapshot[select.basement_system_system_ventilation_mode-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': dict({
-      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'on',
-        'off',
-        'installer',
-      ]),
-    }),
-    'config_entry_id': <ANY>,
-    'config_subentry_id': None,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('lennoxs30', 'HD21212121')]>,
-    'disabled_by': None,
-    'domain': 'select',
-    'entity_category': None,
-    'entity_id': 'select.basement_system_system_ventilation_mode',
-    'has_entity_name': False,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'System_ventilation_mode',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'System_ventilation_mode',
-    'platform': 'lennoxs30',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': None,
-    'unique_id': 'HD21212121_VENT_SELECT',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_selects_snapshot[select.basement_system_system_ventilation_mode-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System System_ventilation_mode',
-      'installer_settings': 'ashrae',
-      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'on',
-        'off',
-        'installer',
-      ]),
-    }),
-    'context': <ANY>,
-    'entity_id': 'select.basement_system_system_ventilation_mode',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'installer',
-  })
-# ---
-# name: test_selects_snapshot[select.system_basement_system_basement_humidity_mode-entry]
+# name: test_selects_snapshot[select.system_basement_humidity_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1035,20 +1035,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': None,
-    'entity_id': 'select.system_basement_system_basement_humidity_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.system_basement_humidity_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Basement_humidity_mode',
+    'object_id_base': 'Humidity mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_Basement_humidity_mode',
+    'original_name': 'Humidity mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1058,10 +1058,10 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.system_basement_system_basement_humidity_mode-state]
+# name: test_selects_snapshot[select.system_basement_humidity_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement System_Basement_humidity_mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Humidity mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'dehumidify',
         'humidify',
@@ -1070,14 +1070,14 @@
       ]),
     }),
     'context': <ANY>,
-    'entity_id': 'select.system_basement_system_basement_humidity_mode',
+    'entity_id': 'select.system_basement_humidity_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'dehumidify',
   })
 # ---
-# name: test_selects_snapshot[select.system_main_floor_system_main_floor_humidity_mode-entry]
+# name: test_selects_snapshot[select.system_main_floor_humidity_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1098,20 +1098,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': None,
-    'entity_id': 'select.system_main_floor_system_main_floor_humidity_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.system_main_floor_humidity_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Main Floor_humidity_mode',
+    'object_id_base': 'Humidity mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_Main Floor_humidity_mode',
+    'original_name': 'Humidity mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1121,10 +1121,10 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.system_main_floor_system_main_floor_humidity_mode-state]
+# name: test_selects_snapshot[select.system_main_floor_humidity_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor System_Main Floor_humidity_mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Humidity mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'dehumidify',
         'humidify',
@@ -1133,14 +1133,14 @@
       ]),
     }),
     'context': <ANY>,
-    'entity_id': 'select.system_main_floor_system_main_floor_humidity_mode',
+    'entity_id': 'select.system_main_floor_humidity_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'dehumidify',
   })
 # ---
-# name: test_selects_snapshot[select.system_upper_floor_system_upper_floor_humidity_mode-entry]
+# name: test_selects_snapshot[select.system_upper_floor_humidity_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -1161,20 +1161,20 @@
     'disabled_by': None,
     'domain': 'select',
     'entity_category': None,
-    'entity_id': 'select.system_upper_floor_system_upper_floor_humidity_mode',
-    'has_entity_name': False,
+    'entity_id': 'select.system_upper_floor_humidity_mode',
+    'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
     'id': <ANY>,
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'System_Upper Floor_humidity_mode',
+    'object_id_base': 'Humidity mode',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'System_Upper Floor_humidity_mode',
+    'original_name': 'Humidity mode',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -1184,10 +1184,10 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_selects_snapshot[select.system_upper_floor_system_upper_floor_humidity_mode-state]
+# name: test_selects_snapshot[select.system_upper_floor_humidity_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor System_Upper Floor_humidity_mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Humidity mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'dehumidify',
         'humidify',
@@ -1196,7 +1196,7 @@
       ]),
     }),
     'context': <ANY>,
-    'entity_id': 'select.system_upper_floor_system_upper_floor_humidity_mode',
+    'entity_id': 'select.system_upper_floor_humidity_mode',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

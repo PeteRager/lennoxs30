@@ -731,7 +731,7 @@ async def conf_test_exception_handling(target, method_name: str, entity, async_m
         except HomeAssistantError as h_e:
             ex = h_e
         assert "This is the error" in str(ex)
-        assert entity.name in str(ex)
+        assert entity.log_name in str(ex)
 
     with patch.object(target, method_name) as set_parameter_value:
         set_parameter_value.side_effect = Exception("This is the error")
@@ -742,7 +742,7 @@ async def conf_test_exception_handling(target, method_name: str, entity, async_m
             ex = h_e
         assert "This is the error" in ex.args[0]
         assert "unexpected" in ex.args[0]
-        assert entity.name in ex.args[0]
+        assert entity.log_name in ex.args[0]
 
 
 async def conf_test_number_info_async_set_native_value(target, method_name: str, entity: NumberEntity, caplog):
@@ -755,7 +755,7 @@ async def conf_test_number_info_async_set_native_value(target, method_name: str,
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
         assert "value [100.0]" in msg
-        assert f"name [{entity._myname}]" in msg
+        assert f"entity [{entity.log_name}]" in msg
         assert f"{entity.__class__.__name__}::async_set_native_value" in msg
 
 
@@ -769,7 +769,7 @@ async def conf_test_select_info_async_select_option(target, method_name: str, en
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
         assert "option [Hello]" in msg
-        assert f"name [{entity._myname}]" in msg
+        assert f"entity [{entity.log_name}]" in msg
         assert f"{entity.__class__.__name__}::async_select_option" in msg
 
 
@@ -782,5 +782,5 @@ async def conf_test_button_info_async_press(target, method_name: str, entity: Sw
         assert len(caplog.messages) > 0
         assert caplog.records[0].levelname == "INFO"
         msg = caplog.records[0].message
-        assert f"name [{entity._myname}]" in msg
+        assert f"entity [{entity.log_name}]" in msg
         assert f"{entity.__class__.__name__}::async_press" in msg

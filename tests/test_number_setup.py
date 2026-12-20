@@ -27,6 +27,11 @@ TIMED_VENTILATION_NUMBER = "HD21212121_TIMED_VENT"
 EQUIPMENT_PARAMETER_NUMBER = "HD21212121_EPN_0_72"
 DEHUMIDIFICATION_OVERCOOL_NUMBER = "HD21212121_DOC"
 ZONE_IDS = [zone["id"] for zone in loadfile("system_04_furn_ac_zoning_zones.json", LOCAL_SYSTEM_ID)["Data"]["zones"]]
+ACTIVE_ZONE_IDS = [
+    zone["id"]
+    for zone in loadfile("system_04_furn_ac_zoning_zones.json", LOCAL_SYSTEM_ID)["Data"]["zones"]
+    if zone.get("status", {}).get("temperature") is not None
+]
 
 
 @pytest.fixture(name="platform_number", autouse=True)
@@ -162,12 +167,12 @@ async def test_zone_setpoint_numbers_registered(
     expected_humidify: bool,
     expected_dehumidify: bool,
 ) -> None:
-    """Zone humidify and dehumidify setpoint numbers are registered for every zone with the matching option enabled."""
+    """Zone humidify and dehumidify setpoint numbers are registered for every active zone with the matching option enabled."""
     unique_ids = _number_unique_ids(entity_registry, lennox_config_entry.entry_id)
     humidify = [unique_id for unique_id in unique_ids if unique_id.endswith(UNIQUE_ID_SUFFIX_HUM_SETPOINT)]
     dehumidify = [unique_id for unique_id in unique_ids if unique_id.endswith(UNIQUE_ID_SUFFIX_DEHUM_SETPOINT)]
-    assert len(humidify) == (len(ZONE_IDS) if expected_humidify else 0)
-    assert len(dehumidify) == (len(ZONE_IDS) if expected_dehumidify else 0)
+    assert len(humidify) == (len(ACTIVE_ZONE_IDS) if expected_humidify else 0)
+    assert len(dehumidify) == (len(ACTIVE_ZONE_IDS) if expected_dehumidify else 0)
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")

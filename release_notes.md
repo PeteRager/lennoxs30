@@ -1,3 +1,17 @@
+# Unreleased
+
+## Modern entity names
+
+Entities now use short names relative to their device, for example `Home state` on the `System` device instead of `System_home_state`. Home Assistant builds the entity id from the area, device name and entity name, so the system, zone or equipment name is no longer repeated. Details in the docs - https://github.com/PeteRager/lennoxs30#entity-names-and-entity-ids
+
+- **Existing installs keep their entity ids.** Only new installs get the shorter ids.
+- **Friendly names change** for existing entities (for example `System System_home_state` becomes `System Home state`), unless you have already renamed the entity. Dashboards, voice assistants and templates that use the friendly name are affected.
+- To adopt the new ids on an existing install, use **Recreate entity IDs** in the Home Assistant entity settings, then update your automations, scripts and dashboards.
+- Device names no longer contain underscores (for example `System_Basement` becomes `System Basement`). Entity ids are unchanged.
+- BLE sensor devices have a model suffix (`Sensor`, `Repeater`) so that new installs do not get conflicting ids with the zone temperature and humidity sensors.
+- Weather sensors are named `Weather <name>`, and grass, tree and weed are named as pollen, for example `sensor.<system_name>_weather_tree_pollen`.
+- Error messages shown in Home Assistant now identify the entity by its entity id.
+
 # Version 2026.12.0 - Feature and Maintenance Release
 Tested with HA 2026.12.0
 
