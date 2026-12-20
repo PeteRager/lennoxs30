@@ -91,21 +91,20 @@ def helper_ble_device_ready(ble_device: LennoxBle) -> bool:
     return ble_device.controlModelNumber is not None and ble_device.deviceName is not None
 
 
+def helper_create_device_name(*parts: str | None) -> str:
+    """Join device name parts with spaces, e.g. 'System Basement'.
+
+    Underscores become spaces, parts are trimmed, and blank or None parts are dropped.
+    """
+    cleaned = (str(part).replace("_", " ").strip() for part in parts if part is not None)
+    return " ".join(part for part in cleaned if part)
+
+
 def helper_create_zone_entity_name(system: lennox_system, zone: lennox_zone) -> str:
     """Create a stable name for zone entities and zone devices."""
-    system_name: str = ""
-    if system.name is not None:
-        system_name = str(system.name).strip()
-    if system_name == "":
-        system_name = f"system_{system.sysId}"
-
-    zone_name: str = ""
-    if zone.name is not None:
-        zone_name = str(zone.name).strip()
-    if zone_name == "":
-        zone_name = f"Zone_{zone.id}"
-
-    return f"{system_name}_{zone_name}"
+    system_name = helper_create_device_name(system.name) or f"System {system.sysId}"
+    zone_name = helper_create_device_name(zone.name) or f"Zone {zone.id}"
+    return helper_create_device_name(system_name, zone_name)
 
 
 def helper_get_parameter_extra_attributes(equipment: lennox_equipment, parameter: lennox_equipment_parameter) -> dict[str, Any]:

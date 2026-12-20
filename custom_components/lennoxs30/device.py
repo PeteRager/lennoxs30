@@ -12,7 +12,7 @@ from .ble_device_21p02 import lennox_21p02_device_suffix
 from .ble_device_22v25 import lennox_22v25_device_suffix
 from .ble_device_22v26 import lennox_22v26_device_suffix
 from .const import LENNOX_DOMAIN, LENNOX_MFG
-from .helpers import helper_create_zone_entity_name
+from .helpers import helper_create_device_name, helper_create_zone_entity_name
 
 BLE_DEVICE_SUFFIX_UNKNOWN = "BLE"
 BLE_DEVICE_SUFFIXES: dict[str, str | None] = {
@@ -67,7 +67,7 @@ class S30ControllerDevice(Device):
             identifiers={(LENNOX_DOMAIN, self.unique_name)},
             manufacturer=LENNOX_MFG,
             suggested_area="basement",
-            name=self._system.name,
+            name=helper_create_device_name(self._system.name) or None,
             model=self._system.productType,
             sw_version=self._system.softwareVersion,
         )
@@ -107,11 +107,11 @@ class S30OutdoorUnit(Device):
         """Register device with HASS."""
         device_registry = dr.async_get(self._hass)
         if self.equipment is not None and self.equipment.equipment_type_name is not None:
-            name = f"{self._system.name} {self.equipment.equipment_type_name}"
+            name = helper_create_device_name(self._system.name, self.equipment.equipment_type_name)
         elif self._system.outdoorUnitType is not None:
-            name = f"{self._system.name} {self._system.outdoorUnitType}"
+            name = helper_create_device_name(self._system.name, self._system.outdoorUnitType)
         else:
-            name = f"{self._system.name} outdoor unit"
+            name = helper_create_device_name(self._system.name, "outdoor unit")
 
         device_registry.async_get_or_create(
             config_entry_id=self._config_entry.entry_id,
@@ -158,11 +158,11 @@ class S30IndoorUnit(Device):
         """Register device with HASS."""
         device_registry = dr.async_get(self._hass)
         if self.equipment is not None and self.equipment.equipment_type_name is not None:
-            name = f"{self._system.name} {self.equipment.equipment_type_name}"
+            name = helper_create_device_name(self._system.name, self.equipment.equipment_type_name)
         elif self._system.indoorUnitType is not None:
-            name = f"{self._system.name} {self._system.indoorUnitType}"
+            name = helper_create_device_name(self._system.name, self._system.indoorUnitType)
         else:
-            name = f"{self._system.name} indoor unit"
+            name = helper_create_device_name(self._system.name, "indoor unit")
 
         device_registry.async_get_or_create(
             config_entry_id=self._config_entry.entry_id,
@@ -209,7 +209,7 @@ class S30AuxiliaryUnit(Device):
     def register_device(self) -> None:
         """Register the device with HASS."""
         device_registry = dr.async_get(self._hass)
-        name = f"{self._system.name} {self.equipment.equipment_type_name}"
+        name = helper_create_device_name(self._system.name, self.equipment.equipment_type_name)
 
         device_registry.async_get_or_create(
             config_entry_id=self._config_entry.entry_id,
@@ -256,7 +256,7 @@ class S30VentilationUnit(Device):
     def register_device(self) -> None:
         """Register the device with HASS."""
         device_registry = dr.async_get(self._hass)
-        name = f"{self._system.name} Ventilator"
+        name = helper_create_device_name(self._system.name, "Ventilator")
 
         device_registry.async_get_or_create(
             config_entry_id=self._config_entry.entry_id,
@@ -316,8 +316,7 @@ def helper_create_ble_device_id(system: lennox_system, ble_device: LennoxBle) ->
 def helper_create_ble_device_name(system: lennox_system, ble_device: LennoxBle) -> str:
     """Construct the device name for a Lennox BLE device, e.g. 'System Basement Sensor'."""
     suffix = BLE_DEVICE_SUFFIXES.get(ble_device.controlModelNumber, BLE_DEVICE_SUFFIX_UNKNOWN)
-    device_name = ble_device.deviceName.replace("_", " ") if ble_device.deviceName else None
-    return " ".join(part for part in (system.name, device_name, suffix) if part)
+    return helper_create_device_name(system.name, ble_device.deviceName, suffix)
 
 
 class S40BleDevice(Device):

@@ -172,8 +172,7 @@ Rules:
   Dropping the `wt_env` prefix gives generic names (`Humidity`, `Dew point`) on a device that may not make the context obvious.
   Keep `Weather ...` in the name.
 - **Device names.**
-  Zone devices are still named `System_Basement` (underscore) while BLE devices are `System Basement`, which looks like a typo to users. Step 4.2a gives BLE devices a model suffix, so the two no longer look alike.
-  Normalizing the zone device name (removing the underscore) changes friendly names only, not ids, and includes the climate entity. It is out of scope for these PRs and will be done as a separate step.
+  Done: all device names (system, zone, equipment, ventilator and BLE) use `helper_create_device_name`, which replaces underscores with spaces. Entity ids are unchanged; only friendly names and device names change.
 - **Icons.**
   Still future work (existing repo note); don't mix it into these PRs.
 - **Scope of PRs.**

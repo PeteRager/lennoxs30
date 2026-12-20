@@ -6,7 +6,12 @@ import pytest
 
 from custom_components.lennoxs30 import Manager
 from custom_components.lennoxs30.const import LENNOX_DOMAIN
-from custom_components.lennoxs30.helpers import helper_create_zone_entity_name, helper_get_equipment_device_info, lennox_uom_to_ha_uom
+from custom_components.lennoxs30.helpers import (
+    helper_create_device_name,
+    helper_create_zone_entity_name,
+    helper_get_equipment_device_info,
+    lennox_uom_to_ha_uom,
+)
 from homeassistant.const import (
     PERCENTAGE,
     UnitOfElectricCurrent,
@@ -89,20 +94,34 @@ async def test_helpers_create_zone_entity_name(manager: Manager):
     zone = system.zone_list[0]
     original_system_name = system.name
 
-    zone.name = "Main Floor"
-    assert helper_create_zone_entity_name(system, zone) == f"{system.name}_Main Floor"
+    zone.name = "Main_Floor"
+    assert helper_create_zone_entity_name(system, zone) == f"{system.name} Main Floor"
 
     zone.name = None
-    assert helper_create_zone_entity_name(system, zone) == f"{system.name}_Zone_{zone.id}"
+    assert helper_create_zone_entity_name(system, zone) == f"{system.name} Zone {zone.id}"
 
     zone.name = "   "
-    assert helper_create_zone_entity_name(system, zone) == f"{system.name}_Zone_{zone.id}"
+    assert helper_create_zone_entity_name(system, zone) == f"{system.name} Zone {zone.id}"
 
     zone.name = "Main Floor"
     system.name = None
-    assert helper_create_zone_entity_name(system, zone) == f"system_{system.sysId}_Main Floor"
+    assert helper_create_zone_entity_name(system, zone) == f"System {system.sysId} Main Floor"
 
     system.name = "   "
-    assert helper_create_zone_entity_name(system, zone) == f"system_{system.sysId}_Main Floor"
+    assert helper_create_zone_entity_name(system, zone) == f"System {system.sysId} Main Floor"
 
     system.name = original_system_name
+
+
+@pytest.mark.parametrize(
+    ("parts", "expected"),
+    [
+        (("System_Basement", "Sensor"), "System Basement Sensor"),
+        (("System", None, "", "  "), "System"),
+        ((None, None), ""),
+        (("  Main_Floor  ",), "Main Floor"),
+    ],
+)
+def test_helpers_create_device_name(parts: tuple, expected: str):
+    """Test that device names have underscores replaced by spaces and blank or None parts dropped."""
+    assert helper_create_device_name(*parts) == expected

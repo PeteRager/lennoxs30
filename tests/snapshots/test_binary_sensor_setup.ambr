@@ -402,7 +402,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'heat',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement Auxiliary heat',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Auxiliary heat',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_basement_auxiliary_heat',
@@ -452,7 +452,7 @@
 # name: test_binary_sensors_snapshot[binary_sensor.system_basement_defrost-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement Defrost',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Defrost',
       <EntityStateAttribute.ICON: 'icon'>: 'mdi:radiobox-blank',
     }),
     'context': <ANY>,
@@ -504,7 +504,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement Fan running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Fan running',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_basement_fan_running',
@@ -758,7 +758,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'heat',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor Auxiliary heat',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Auxiliary heat',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_main_floor_auxiliary_heat',
@@ -808,7 +808,7 @@
 # name: test_binary_sensors_snapshot[binary_sensor.system_main_floor_defrost-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor Defrost',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Defrost',
       <EntityStateAttribute.ICON: 'icon'>: 'mdi:radiobox-blank',
     }),
     'context': <ANY>,
@@ -860,7 +860,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor Fan running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Fan running',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_main_floor_fan_running',
@@ -1114,7 +1114,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'heat',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor Auxiliary heat',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Auxiliary heat',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_upper_floor_auxiliary_heat',
@@ -1164,7 +1164,7 @@
 # name: test_binary_sensors_snapshot[binary_sensor.system_upper_floor_defrost-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor Defrost',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Defrost',
       <EntityStateAttribute.ICON: 'icon'>: 'mdi:radiobox-blank',
     }),
     'context': <ANY>,
@@ -1216,7 +1216,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor Fan running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Fan running',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.system_upper_floor_fan_running',

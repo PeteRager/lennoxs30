@@ -3819,7 +3819,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement Dehumidification setpoint',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Dehumidification setpoint',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
       <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
@@ -3880,7 +3880,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement Humidification setpoint',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Humidification setpoint',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
       <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
@@ -3941,7 +3941,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor Dehumidification setpoint',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Dehumidification setpoint',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
       <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
@@ -4002,7 +4002,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor Humidification setpoint',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Humidification setpoint',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
       <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
@@ -4063,7 +4063,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor Dehumidification setpoint',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Dehumidification setpoint',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 60,
       <NumberEntityCapabilityAttribute.MIN: 'min'>: 40,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,
@@ -4124,7 +4124,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'humidity',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor Humidification setpoint',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Humidification setpoint',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 45,
       <NumberEntityCapabilityAttribute.MIN: 'min'>: 15,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.AUTO: 'auto'>,

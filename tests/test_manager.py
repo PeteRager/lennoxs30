@@ -130,7 +130,7 @@ async def test_manager_create_devices_warns_for_active_zone_without_name(manager
     messages = [record.getMessage() for record in caplog.records if "missing name" in record.getMessage()]
     assert len(messages) == 1
     assert f"zone_id [{active_zone.id}]" in messages[0]
-    assert f"Zone_{active_zone.id}" in messages[0]
+    assert f"Zone {active_zone.id}" in messages[0]
 
 
 class CloudPresence:

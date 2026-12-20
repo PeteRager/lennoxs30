@@ -77,14 +77,14 @@ class TestTwoSystemCloudAccount:
             SYSTEM_2_ID: ("South Moetown", "S30", None, "3.81.207", None),
             f"{SYSTEM_2_ID}_ou": ("South Moetown Heat Pump", "XP20-036-230B04", "5821D09999", None, SYSTEM_2_ID),
             f"{SYSTEM_2_ID}_iu": ("South Moetown Air Handler", "CBA38MV-036-230-02", "1621B25999", None, SYSTEM_2_ID),
-            "0000000000000000000000000000002_0_T": ("South Moetown_Zone 1", "thermostat", None, None, SYSTEM_2_ID),
+            "0000000000000000000000000000002_0_T": ("South Moetown Zone 1", "thermostat", None, None, SYSTEM_2_ID),
             SYSTEM_1_ID: ("Moetown North", "S30", None, "3.81.207", None),
             f"{SYSTEM_1_ID}_ou": ("Moetown North Heat Pump", "XP20-036-230B04", "5821D09999", None, SYSTEM_1_ID),
             f"{SYSTEM_1_ID}_iu": ("Moetown North Air Handler", "CBA38MV-036-230-02", "1621B25999", None, SYSTEM_1_ID),
             f"{SYSTEM_1_ID}_ventilation": ("Moetown North Ventilator", "ventilator", None, None, SYSTEM_1_ID),
             **{
                 f"0000000000000000000000000000001_{zone}_T": (
-                    f"Moetown North_Zone {zone + 1}",
+                    f"Moetown North Zone {zone + 1}",
                     "thermostat",
                     None,
                     None,

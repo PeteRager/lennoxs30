@@ -1061,7 +1061,7 @@
 # name: test_selects_snapshot[select.system_basement_humidity_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Basement Humidity mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Basement Humidity mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'dehumidify',
         'humidify',
@@ -1124,7 +1124,7 @@
 # name: test_selects_snapshot[select.system_main_floor_humidity_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Main Floor Humidity mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Main Floor Humidity mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'dehumidify',
         'humidify',
@@ -1187,7 +1187,7 @@
 # name: test_selects_snapshot[select.system_upper_floor_humidity_mode-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System_Upper Floor Humidity mode',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Upper Floor Humidity mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'dehumidify',
         'humidify',
