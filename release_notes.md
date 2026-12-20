@@ -12,10 +12,6 @@ Entities now use short names relative to their device, for example `Home state` 
 - Weather sensors are named `Weather <name>`, and grass, tree and weed are named as pollen, for example `sensor.<system_name>_weather_tree_pollen`.
 - Error messages shown in Home Assistant now identify the entity by its entity id.
 
-## Fix - Setpoint numbers created for inactive zones
-
-Humidification and dehumidification setpoint numbers are no longer created for inactive zones. Previously an inactive zone with the option enabled got a setpoint attached to a device that was never registered, so Home Assistant created an extra device named after the config entry (for example `localhost:8082`). Existing installs will lose that device after upgrading; the setpoint entities for active zones are unchanged.
-
 # Version 2026.12.0 - Feature and Maintenance Release
 Tested with HA 2026.12.0
 
