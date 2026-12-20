@@ -9536,7 +9536,7 @@
     'state': '18.0',
   })
 # ---
-# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_grass-entry]
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_grass_pollen-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -9550,7 +9550,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.basement_system_weather_grass',
+    'entity_id': 'sensor.basement_system_weather_grass_pollen',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -9558,12 +9558,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Weather grass',
+    'object_id_base': 'Weather grass pollen',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Weather grass',
+    'original_name': 'Weather grass pollen',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -9573,13 +9573,13 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_grass-state]
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_grass_pollen-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Weather grass',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Weather grass pollen',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.basement_system_weather_grass',
+    'entity_id': 'sensor.basement_system_weather_grass_pollen',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -9691,7 +9691,7 @@
     'state': 'moderate',
   })
 # ---
-# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_tree-entry]
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_tree_pollen-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -9705,7 +9705,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.basement_system_weather_tree',
+    'entity_id': 'sensor.basement_system_weather_tree_pollen',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -9713,12 +9713,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Weather tree',
+    'object_id_base': 'Weather tree pollen',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Weather tree',
+    'original_name': 'Weather tree pollen',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -9728,13 +9728,13 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_tree-state]
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_tree_pollen-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Weather tree',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Weather tree pollen',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.basement_system_weather_tree',
+    'entity_id': 'sensor.basement_system_weather_tree_pollen',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -9791,7 +9791,7 @@
     'state': 'low',
   })
 # ---
-# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_weed-entry]
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_weed_pollen-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
@@ -9805,7 +9805,7 @@
     'disabled_by': None,
     'domain': 'sensor',
     'entity_category': None,
-    'entity_id': 'sensor.basement_system_weather_weed',
+    'entity_id': 'sensor.basement_system_weather_weed_pollen',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -9813,12 +9813,12 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'Weather weed',
+    'object_id_base': 'Weather weed pollen',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'Weather weed',
+    'original_name': 'Weather weed pollen',
     'platform': 'lennoxs30',
     'previous_unique_id': None,
     'suggested_object_id': None,
@@ -9828,13 +9828,13 @@
     'unit_of_measurement': None,
   })
 # ---
-# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_weed-state]
+# name: test_sensors_snapshot[s40_weather][sensor.basement_system_weather_weed_pollen-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Weather weed',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'System Weather weed pollen',
     }),
     'context': <ANY>,
-    'entity_id': 'sensor.basement_system_weather_weed',
+    'entity_id': 'sensor.basement_system_weather_weed_pollen',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

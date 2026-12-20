@@ -26,19 +26,19 @@ lennox_wt_env_sensors = [
         "unavailable_value": "error",
     },
     {
-        "name": "Weather tree",
+        "name": "Weather tree pollen",
         "input": "wt_env_tree",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "Weather weed",
+        "name": "Weather weed pollen",
         "input": "wt_env_weed",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
-        "name": "Weather grass",
+        "name": "Weather grass pollen",
         "input": "wt_env_grass",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
