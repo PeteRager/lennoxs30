@@ -120,6 +120,7 @@ The next step is providing the connection information.
 
 1. Enter the IP address or hostname of the S30. If the thermostat advertises itself using mDNS, Home Assistant will offer a prefilled local setup form using its `.local` hostname. You may also specify a port (`hostname:port` or `ip:port`); the default is HTTPS on port 443.
 1. Existing manually configured IP addresses and hostnames are not changed by mDNS discovery.
+1. To change the address of an existing local connection, for example to a `.local` name, choose **Reconfigure** from the connection's menu in Home Assistant. Entities and other settings are kept. The `lennoxs30.conn_<address>` connection state is named after the address, so update anything that uses it.
 1. You can use the defaults for the rest of the fields, or adjust as needed. See detailed configuration parameters below. Configuration can be changed later when needed. See [Detailed Configuration](#Detailed-Configuration-Parameters)
 1. Submit the form
 
