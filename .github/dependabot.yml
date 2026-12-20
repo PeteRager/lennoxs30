@@ -11,6 +11,12 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    ignore:
+      # Only allow major updates (e.g., 2026.12.x -> 2027.1.0)
+      - dependency-name: "pytest-homeassistant*"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"      
     open-pull-requests-limit: 5
     groups:
       # Group minor and patch updates into a single PR to reduce noise
