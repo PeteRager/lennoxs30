@@ -642,6 +642,19 @@ async def test_options_flow_cloud_v1_to_v2_keeps_v2_app_id(hass: HomeAssistant, 
     assert cloud_entry.data[CONF_APP_ID] == V2_APP_ID
 
 
+async def test_options_flow_keeps_values_not_shown(hass: HomeAssistant) -> None:
+    """Test saving the options keeps stored values the form does not show."""
+    entry = create_lennox_config_entry(**{CONF_SCAN_INTERVAL: 10}, not_shown="kept")
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_CREATE_SENSORS: False})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data["not_shown"] == "kept"
+    assert entry.data[CONF_CREATE_SENSORS] is False
+
+
 @pytest.mark.usefixtures("cloud_entry")
 async def test_lennox30_entries(hass: HomeAssistant) -> None:
     """Test only the hosts of local entries are returned, cloud entries have none."""
