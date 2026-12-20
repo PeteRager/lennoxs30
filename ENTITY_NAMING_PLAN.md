@@ -125,6 +125,12 @@ Rules:
    - Per entity: replace `self._myname = ...` with `_attr_name` (class-level when static), delete the `name` property, and remove `_myname` (logs and errors switch to `log_name` per step 4.1b).
    - Remove the helpers' name-building code once unused (`helper_create_equipment_entity_name`, and the name use of `helper_create_zone_entity_name`; it is still needed for the zone device name).
    - Number zone setpoints are done: `HumidifySetpointNumber` and `DehumidifySetpointNumber` use class-level `_attr_name` ("Humidification setpoint", "Dehumidification setpoint").
+4.2a **BLE device suffix** (decided; pending)
+   - Zone sensors are much more common than BLE sensors and are the primary reference even on systems with both, so the zone sensors keep their plain names (`Temperature`, `Humidity`) and the clean ids `sensor.system_basement_temperature` / `..._humidity`.
+   - To remove the collision with the BLE sensors, give the BLE devices a model-specific suffix held in the BLE metadata, next to each model's sensor lists: for example `lennox_22v25_device_suffix = "Sensor"`, `lennox_21p02_device_suffix = "Air quality"`, `lennox_22v26_device_suffix = "Repeater"` (suffix wording to be confirmed).
+   - `S40BleDevice.register_device` (`device.py`) builds the name as `f"{system.name} {deviceName} {suffix}"`. An unknown model gets no suffix. Decide a fallback for an empty `deviceName` (`helpers.py:88-91` only filters thermostats and devices without a model number).
+   - Fresh installs then get BLE ids such as `sensor.system_basement_sensor_temperature`. Existing installs keep their registered BLE ids (`sensor.system_basement_temperature`), so nothing changes for them except the friendly names of the BLE entities.
+   - Do this in the same release as 4.2, so fresh installs never see the colliding ids. The snapshots then show the BLE `entity_id`s with the suffix and the zone sensors without a `_2`; `compare_ambr.py` should report no remaining collisions.
 4.3 **Tests**
    - The `tests/conftest.py` log assertions are updated per platform in step 4.1b.
    - `tests/test_select_humidity_mode.py:41` asserts the old full name; update it.
@@ -150,6 +156,11 @@ Rules:
 
 - **Friendly-name change for existing users.**
   Not an id change, but visible (dashboards, voice, templates). Release-note it.
+- **Zone vs BLE sensor id collisions (new installs only).**
+  A zone device (`System_Basement`) and a BLE sensor device (`System Basement`) slug to the same prefix, so zone `Temperature` / `Humidity` and the BLE `Temperature` / `Humidity` both want `sensor.system_basement_temperature` / `..._humidity`.
+  HA gives the second one `_2` (in the snapshot the BLE sensors get it), and which one depends on setup order.
+  Existing installs are unaffected (registered ids are kept), but fresh installs get unstable, ambiguous ids.
+  Decision: keep the zone sensor names and suffix the BLE device names from the BLE metadata (step 4.2a).
 - **Min HA version.**
   Id composition (`area + device + entity`) was only verified on 2026.12.0. `pytest-homeassistant` starts at 2026.11.0, so 2026.9.0 cannot be tested in this repo.
   Review the minimum supported version before release.
@@ -157,7 +168,8 @@ Rules:
   Dropping the `wt_env` prefix gives generic names (`Humidity`, `Dew point`) on a device that may not make the context obvious.
   Keep `Weather ...` in the name.
 - **Device names.**
-  Zone devices are still named `System_Basement` (underscore). Cleaning that up changes friendly names only, not ids. It is out of scope for these PRs and will be done as a separate step.
+  Zone devices are still named `System_Basement` (underscore) while BLE devices are `System Basement`, which looks like a typo to users. Step 4.2a gives BLE devices a model suffix, so the two no longer look alike.
+  Normalizing the zone device name (removing the underscore) changes friendly names only, not ids, and includes the climate entity. It is out of scope for these PRs and will be done as a separate step.
 - **Icons.**
   Still future work (existing repo note); don't mix it into these PRs.
 - **Scope of PRs.**
