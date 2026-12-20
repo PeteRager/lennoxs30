@@ -177,3 +177,15 @@ Rules:
   Still future work (existing repo note); don't mix it into these PRs.
 - **Scope of PRs.**
   Suggest one PR per platform to keep snapshot diffs reviewable (about 260 entities in total).
+
+## 6. Release notes (draft)
+
+Bug fix (commit `114c434`, not yet released):
+
+- Humidification and dehumidification setpoint numbers are no longer created for inactive zones. Previously an inactive zone with the option enabled got a setpoint attached to a device that was never registered, so Home Assistant created an extra device named after the config entry (for example `localhost:8082`). Existing installs will lose that device after upgrading; the setpoint entities for active zones are unchanged.
+  This bug was introduced in `08089be` (2025-05-08, "add humidity mode both") and has shipped in every release since 2025.5.0, including 2026.12.0.
+
+Entity naming (section 4.4 entry, to be filled in as platforms are converted):
+
+- Friendly names change for existing entities; `entity_id`s of existing entities do not. New installs get shorter ids.
+- To regenerate ids, use Home Assistant's "Recreate entity IDs" action in the entity settings.
