@@ -119,13 +119,17 @@ Rules:
      If a log is needed in `__init__`, log the class name and `unique_id` instead, because `entity_id` is still `None` there.
    - The button conversion already in progress logs `self.name`; switch it to `self.log_name` as part of the button step.
    - Update the matching `tests/conftest.py` log assertions (`name [{entity._myname}]` and `name [{entity.name}]`, at lines 758, 772 and 785) to `entity [{entity.log_name}]` in the same PR as the platform they check.
+
+
 4.2 **Convert each platform**
    - Order: binary_sensor, switch, button, number, select, sensor (all `sensor_*.py`), climate.
    - Status: binary_sensor done (`binary_sensor.py`, `binary_sensor_ble.py`); button done; sensor done (`sensor.py`, `sensor_ble.py`, `sensor_iaq.py`, `sensor_wifi.py`, `sensor_wt_env.py`, `sensor_reminder.py`), done ahead of switch, number and select at the user's request; climate done (`climate.py`, `_attr_name = None`); switch done (`switch.py`, `const.py` log text); number done (`number.py`, `const.py` log text, `tests/conftest.py` assertion); select done (`select.py`, `const.py` log text, `tests/conftest.py` assertions, `tests/test_select_humidity_mode.py`). Step 4.2 complete for all platforms.
    - Per entity: replace `self._myname = ...` with `_attr_name` (class-level when static), delete the `name` property, and remove `_myname` (logs and errors switch to `log_name` per step 4.1b).
    - Remove the helpers' name-building code once unused (`helper_create_equipment_entity_name`, and the name use of `helper_create_zone_entity_name`; it is still needed for the zone device name).
    - Number zone setpoints are done: `HumidifySetpointNumber` and `DehumidifySetpointNumber` use class-level `_attr_name` ("Humidification setpoint", "Dehumidification setpoint").
-4.2a **BLE device suffix** (decided; pending)
+
+
+4.2a **BLE device suffix** (done)
    - Zone sensors are much more common than BLE sensors and are the primary reference even on systems with both, so the zone sensors keep their plain names (`Temperature`, `Humidity`) and the clean ids `sensor.system_basement_temperature` / `..._humidity`.
    - To remove the collision with the BLE sensors, give the BLE devices a model-specific suffix held in the BLE metadata, next to each model's sensor lists: for example `lennox_22v25_device_suffix = "Sensor"`, `lennox_21p02_device_suffix = "Air quality"`, `lennox_22v26_device_suffix = "Repeater"` (suffix wording to be confirmed).
    - `S40BleDevice.register_device` (`device.py`) builds the name as `f"{system.name} {deviceName} {suffix}"`. An unknown model gets no suffix. Decide a fallback for an empty `deviceName` (`helpers.py:88-91` only filters thermostats and devices without a model number).

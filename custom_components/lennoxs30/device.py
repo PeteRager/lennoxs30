@@ -8,8 +8,18 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
+from .ble_device_21p02 import lennox_21p02_device_suffix
+from .ble_device_22v25 import lennox_22v25_device_suffix
+from .ble_device_22v26 import lennox_22v26_device_suffix
 from .const import LENNOX_DOMAIN, LENNOX_MFG
 from .helpers import helper_create_zone_entity_name
+
+BLE_DEVICE_SUFFIX_UNKNOWN = "BLE"
+BLE_DEVICE_SUFFIXES: dict[str, str | None] = {
+    "21P02": lennox_21p02_device_suffix,
+    "22V25": lennox_22v25_device_suffix,
+    "22V26": lennox_22v26_device_suffix,
+}
 
 
 class Device:
@@ -303,6 +313,13 @@ def helper_create_ble_device_id(system: lennox_system, ble_device: LennoxBle) ->
     return f"{system.unique_id}_ble_{ble_device.ble_id}"
 
 
+def helper_create_ble_device_name(system: lennox_system, ble_device: LennoxBle) -> str:
+    """Construct the device name for a Lennox BLE device, e.g. 'System Basement Sensor'."""
+    suffix = BLE_DEVICE_SUFFIXES.get(ble_device.controlModelNumber, BLE_DEVICE_SUFFIX_UNKNOWN)
+    device_name = ble_device.deviceName.replace("_", " ") if ble_device.deviceName else None
+    return " ".join(part for part in (system.name, device_name, suffix) if part)
+
+
 class S40BleDevice(Device):
     """Represents a BLE device."""
 
@@ -335,7 +352,7 @@ class S40BleDevice(Device):
             config_entry_id=self._config_entry.entry_id,
             identifiers={(LENNOX_DOMAIN, self.unique_name)},
             manufacturer=LENNOX_MFG,
-            name=self._system.name + " " + self._ble_device.deviceName,
+            name=helper_create_ble_device_name(self._system, self._ble_device),
             model=self._ble_device.controlModelNumber,
             via_device_id=self._s30_controller_device.device_id,
             sw_version=self._ble_device.controlSoftwareVersion,

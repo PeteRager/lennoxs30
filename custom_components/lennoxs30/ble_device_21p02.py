@@ -4,6 +4,9 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfDensity, UnitOfRatio
 from homeassistant.helpers.entity import EntityCategory
 
+# Appended to the system and device name to form the BLE device name (None adds nothing)
+lennox_21p02_device_suffix = None
+
 lennox_21p02_sensors = [
     {
         "input_id": 4000,

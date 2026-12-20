@@ -9,7 +9,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import LENNOX_MFG
-from custom_components.lennoxs30.device import S30IndoorUnit, S30OutdoorUnit
+from custom_components.lennoxs30.device import S30IndoorUnit, S30OutdoorUnit, helper_create_ble_device_name
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
@@ -171,9 +171,9 @@ async def test_devices_furn_ac_zoning_ble(hass: HomeAssistant, lennox_config_ent
     system_device = by_identifier["HD21212121"]
 
     expected = {
-        "HD21212121_ble_512": ("System Master Bedroom", "22V25", "B", "04.00.0481"),
-        "HD21212121_ble_513": ("System Basement", "22V25", "B", "04.00.0481"),
-        "HD21212121_ble_576": ("System air_sensor", "21P02", "A", "04.00.0334"),
+        "HD21212121_ble_512": ("System Master Bedroom Sensor", "22V25", "B", "04.00.0481"),
+        "HD21212121_ble_513": ("System Basement Sensor", "22V25", "B", "04.00.0481"),
+        "HD21212121_ble_576": ("System air sensor", "21P02", "A", "04.00.0334"),
     }
     ble_identifiers = {identifier for identifier in by_identifier if "_ble_" in identifier}
     assert ble_identifiers == set(expected)
@@ -290,3 +290,23 @@ def test_unit_register_device_generic_name(device_class, equipment_method, unit_
         unit.register_device()
 
     assert registry.async_get_or_create.call_args.kwargs["name"] == expected_name
+
+
+@pytest.mark.parametrize(
+    ("model", "device_name", "expected"),
+    [
+        ("22V25", "Basement", "System Basement Sensor"),
+        ("22V25", "air_sensor", "System air sensor Sensor"),
+        ("UNKNOWN", "Basement", "System Basement BLE"),
+        ("UNKNOWN", "", "System BLE"),
+    ],
+)
+def test_ble_device_name_suffix(model, device_name, expected) -> None:
+    """Known models get their metadata suffix, unknown models get the generic BLE suffix, and an empty device name is skipped."""
+    system = MagicMock(name="system")
+    system.name = "System"
+    ble_device = MagicMock()
+    ble_device.controlModelNumber = model
+    ble_device.deviceName = device_name
+
+    assert helper_create_ble_device_name(system, ble_device) == expected
