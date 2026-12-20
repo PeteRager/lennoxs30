@@ -61,6 +61,13 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 
 @pytest.fixture(autouse=True)
+def mock_zeroconf_setup() -> Generator[None]:
+    """Prevent the zeroconf dependency from opening real sockets."""
+    with patch("homeassistant.components.zeroconf.async_setup", return_value=True):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def disable_device_registry(hass, request):
     """Stub out device registry creation unless the test loads a config entry."""
     # Tests that load the integration through a config entry need the real device registry.

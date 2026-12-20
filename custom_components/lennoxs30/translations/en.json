@@ -33,6 +33,13 @@
           "protocol": "Should be HTTPS unless using simulator"
         }
       },
+      "reconfigure": {
+        "title": "Change the thermostat address",
+        "description": "Enter an IP address or hostname, such as a .local (mDNS) name. Entities and other settings are kept.",
+        "data": {
+          "host": "The Lennox S30/E30 - Local IP or Hostname"
+        }
+      },
       "advanced": {
         "title": "Advanced connection parameters",
         "data": {
@@ -57,7 +64,10 @@
       "unable_to_connect_cloud" : "Unable to connect to Lennox Cloud, please check internet connection and log file for additional information"
     },
     "abort": {
-      "already_configured": "Device is already configured"
+      "already_configured": "Device is already configured",
+      "not_lennox": "The discovered device is not a Lennox thermostat",
+      "reconfigure_local_only": "Only local connections have an address to change",
+      "reconfigure_successful": "The thermostat address was updated"
     }
   },
   "options": {

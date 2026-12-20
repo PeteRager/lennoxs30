@@ -16,7 +16,7 @@ Cloud Connections depending on the device model. We believe these configurations
 # Requirements
 
 - Home Assistant >= 2023.3.0
-- Thermostat linked to a lennoxicomfort.com account or a Thermostat on local LAN with a static/ DHCP leased IP address
+- Thermostat linked to a lennoxicomfort.com account or a thermostat reachable on the local LAN
 
 # Development
 
@@ -118,7 +118,9 @@ Need both or have multiple S30s? You are able to run multiple local and multiple
 
 The next step is providing the connection information.
 
-1. Enter the IP address of the S30. Alternatively, you can use a DNS name. If you have firewalls and do port mapping you may specify the port (hostname:port or ip:port) By default the S30 exposes HTTPS on Port 443.
+1. Enter the IP address or hostname of the S30. If the thermostat advertises itself using mDNS, Home Assistant will offer a prefilled local setup form using its `.local` hostname. You may also specify a port (`hostname:port` or `ip:port`); the default is HTTPS on port 443.
+1. Existing manually configured IP addresses and hostnames are not changed by mDNS discovery.
+1. To change the address of an existing local connection, for example to a `.local` name, choose **Reconfigure** from the connection's menu in Home Assistant. Entities and other settings are kept. The `lennoxs30.conn_<address>` connection state is named after the address, so update anything that uses it.
 1. You can use the defaults for the rest of the fields, or adjust as needed. See detailed configuration parameters below. Configuration can be changed later when needed. See [Detailed Configuration](#Detailed-Configuration-Parameters)
 1. Submit the form
 
