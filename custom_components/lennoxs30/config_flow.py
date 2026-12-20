@@ -15,6 +15,7 @@ from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from . import Manager
 from .const import (
@@ -46,6 +47,7 @@ DEFAULT_FAST_POLL_COUNT: int = 10
 MAX_ERRORS = 5
 RETRY_INTERVAL_SECONDS = 60
 DOMAIN = "lennoxs30"
+ZEROCONF_TYPE = "_icomfort4._res._lii._http._tcp.local."
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -80,6 +82,28 @@ STEP_LOCAL = vol.Schema(
 )
 
 
+def _local_schema(default_host: str | None = None) -> vol.Schema:
+    """Return the local configuration schema, optionally prefilled by discovery."""
+    if default_host is None:
+        return STEP_LOCAL
+    return STEP_LOCAL.extend({vol.Required(CONF_HOST, default=default_host): cv.string})
+
+
+def _discovered_identity(discovery_info: ZeroconfServiceInfo) -> str | None:
+    """Extract the thermostat identity without opening an API connection."""
+    for key in ("id", "uuid", "device_id", "deviceId", "thermostat_id", "thermostatId", "serial", "serialNumber"):
+        value = discovery_info.properties.get(key)
+        if value:
+            return str(value).strip()
+
+    # For example hostname Lennox-S40-<serial>.local. and name _<serial>_1._icomfort4...
+    for name in (discovery_info.hostname, discovery_info.name):
+        match = re.search(r"(?:^|[^A-Z0-9])(BT[A-Z0-9]+)", name or "", re.IGNORECASE)
+        if match:
+            return match.group(1)
+    return None
+
+
 def host_valid(hostport: str) -> bool:
     """Return True if hostname or IP address is valid."""
     # We allow an host:port syntax.
@@ -108,6 +132,8 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Initialize the config flow."""
         super().__init__()
         self.config_input: dict[str, Any] = {}
+        self._discovered_host: str | None = None
+        self._discovered_unique_id: str | None = None
 
     def _host_in_configuration_exists(self, host: str) -> bool:
         """Return True if host exists in configuration."""
@@ -190,7 +216,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             elif not host_valid(user_input[CONF_HOST]):
                 errors[CONF_HOST] = "invalid_hostname"
             else:
-                await self.async_set_unique_id(DOMAIN + "_" + user_input[CONF_HOST])
+                await self.async_set_unique_id(self._discovered_unique_id or DOMAIN + "_" + user_input[CONF_HOST])
                 self._abort_if_unique_id_configured()
                 try:
                     await self.try_to_connect(user_input)
@@ -199,7 +225,32 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 except S30Exception:
                     _LOGGER.exception("async_step_local error")
                     errors[CONF_HOST] = "unable_to_connect_local"
-        return self.async_show_form(step_id="local", data_schema=STEP_LOCAL, errors=errors)
+        return self.async_show_form(step_id="local", data_schema=_local_schema(self._discovered_host), errors=errors)
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
+        """Handle a thermostat discovered by Home Assistant's Zeroconf flow."""
+        _LOGGER.debug("async_step_zeroconf name [%s] hostname [%s]", discovery_info.name, discovery_info.hostname)
+        # An S40 announces itself as a generic http service, with the Lennox service type as part of its name.
+        if discovery_info.type != ZEROCONF_TYPE and f".{ZEROCONF_TYPE}" not in discovery_info.name.lower():
+            return self.async_abort(reason="not_lennox")
+        hostname = (discovery_info.hostname or discovery_info.name.split(".", 1)[0]).rstrip(".")
+        port = discovery_info.port or 443
+        self._discovered_host = hostname if port == 443 else f"{hostname}:{port}"
+        advertised = (discovery_info.host.lower(), hostname.lower())
+        if any(
+            not entry.data.get(CONF_CLOUD_CONNECTION, False)
+            and str(entry.data.get(CONF_HOST, "")).split(":", 1)[0].rstrip(".").lower() in advertised
+            for entry in self.hass.config_entries.async_entries(DOMAIN)
+        ):
+            return self.async_abort(reason="already_configured")
+        identity = _discovered_identity(discovery_info)
+        if identity:
+            self._discovered_unique_id = f"{DOMAIN}_{identity}"
+            await self.async_set_unique_id(self._discovered_unique_id)
+            self._abort_if_unique_id_configured()
+        self.context["title_placeholders"] = {"name": hostname}
+        self.config_input = {CONF_CLOUD_CONNECTION: False}
+        return await self.async_step_local()
 
     async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle advanced configuration."""
@@ -218,7 +269,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def create_entry(self) -> ConfigFlowResult:
         """Create the config entry."""
         title = redact_email(self.config_input[CONF_EMAIL]) if self.config_input[CONF_CLOUD_CONNECTION] else self.config_input[CONF_HOST]
-        await self.async_set_unique_id(DOMAIN + "_" + title)
+        await self.async_set_unique_id(self._discovered_unique_id or DOMAIN + "_" + title)
         self._abort_if_unique_id_configured()
         if self.config_input[CONF_LOG_MESSAGES_TO_FILE] is False:
             self.config_input[CONF_MESSAGE_DEBUG_FILE] = ""
@@ -288,6 +339,8 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             dict_redact_fields(self.config_entry.data),
         )
         if user_input is not None:
+            # Keep stored values the form does not show
+            user_input = {**self.config_entry.data, **user_input}
             if CONF_HOST in self.config_entry.data:
                 user_input[CONF_HOST] = self.config_entry.data[CONF_HOST]
             if CONF_EMAIL in self.config_entry.data:
