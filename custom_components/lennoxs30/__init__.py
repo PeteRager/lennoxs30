@@ -14,13 +14,11 @@ from typing import Any
 from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception, lennox_system, s30api_async
 from lennoxs30api.lennox_ble import LennoxBle
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT
-import voluptuous as vol
 
-from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_EMAIL,
     CONF_HOST,
-    CONF_HOSTS,
     CONF_PASSWORD,
     CONF_PROTOCOL,
     CONF_SCAN_INTERVAL,
@@ -29,9 +27,8 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from .const import (
@@ -43,14 +40,11 @@ from .const import (
     CONF_FAST_POLL_COUNT,
     CONF_FAST_POLL_INTERVAL,
     CONF_INIT_WAIT_TIME,
-    CONF_LOG_MESSAGES_TO_FILE,
     CONF_MESSAGE_DEBUG_FILE,
     CONF_MESSAGE_DEBUG_LOGGING,
     CONF_PII_IN_MESSAGE_LOGS,
     DEFAULT_CLOUD_TIMEOUT,
     DEFAULT_LOCAL_TIMEOUT,
-    LENNOX_DEFAULT_CLOUD_APP_ID,
-    LENNOX_DEFAULT_LOCAL_APP_ID,
     LENNOX_DOMAIN,
     MANAGER,
     SIGNAL_BLE_DEVICES_UPDATED,
@@ -88,8 +82,6 @@ DS_CONNECTED = "Connected"
 DS_RETRY_WAIT = "Waiting to Retry"
 DS_FAILED = "Failed"
 
-DEFAULT_POLL_INTERVAL: int = 10
-DEFAULT_LOCAL_POLL_INTERVAL: int = 1
 DEFAULT_FAST_POLL_INTERVAL: float = 0.75
 MAX_ERRORS = 2
 RETRY_INTERVAL_SECONDS = 60
@@ -114,111 +106,19 @@ UNTRACKED_STATE_ATTRIBUTES = {
 }
 
 
-# The removed create_sensors option, YAML still accepts it so existing configurations keep loading.
+# Removed options, still stripped from stored entries by the v5 to v6 migration.
 CONF_CREATE_SENSORS_REMOVED = "create_sensors"
 CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED = "allergen_defender_switch"
 
-CONFIG_SCHEMA = vol.Schema(
-    {
-        DOMAIN: vol.Schema(
-            {
-                vol.Required(CONF_EMAIL): cv.string,
-                vol.Required(CONF_PASSWORD): cv.string,
-                vol.Optional(CONF_HOSTS, default="Cloud"): str,
-                vol.Optional(CONF_SCAN_INTERVAL): cv.positive_int,
-                vol.Optional(CONF_FAST_POLL_INTERVAL, default=DEFAULT_FAST_POLL_INTERVAL): cv.positive_float,
-                vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED): cv.boolean,
-                vol.Optional(CONF_APP_ID): cv.string,
-                vol.Optional(CONF_INIT_WAIT_TIME, default=30): cv.positive_int,
-                vol.Optional(CONF_CREATE_INVERTER_POWER, default=False): cv.boolean,
-                vol.Optional(CONF_PROTOCOL, default="https"): cv.string,
-                vol.Optional(CONF_PII_IN_MESSAGE_LOGS, default=False): cv.boolean,
-                vol.Optional(CONF_MESSAGE_DEBUG_LOGGING, default=True): cv.boolean,
-                vol.Optional(CONF_MESSAGE_DEBUG_FILE, default=""): cv.string,
-                # Removed option, still accepted so existing YAML keeps loading. The value is ignored.
-                vol.Optional(CONF_CREATE_SENSORS_REMOVED): cv.boolean,
-            }
-        )
-    },
-    extra=vol.ALLOW_EXTRA,
-)
-
 _LOGGER = logging.getLogger(__name__)
 
-
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Import config as config entry."""
-    hass.data[DOMAIN] = {}
-    if config.get(DOMAIN) is None:
-        return True
-
-    _LOGGER.warning(
-        "Configuration of the LennoxS30 platform in YAML is deprecated "
-        "and will be removed; Your existing configuration "
-        "has been imported into the UI automatically and can be safely removed "
-        "from your configuration.yaml file"
-    )
-    conf_hosts: str = config.get(DOMAIN).get(CONF_HOSTS)
-    host_list = []
-    if conf_hosts == "Cloud":
-        conf_hosts = None
-        host_list.append(None)
-    else:
-        host_list = conf_hosts.split(",")
-
-    for host_name in host_list:
-        cloud_connection: bool = False
-        if host_name is None:
-            cloud_connection = True
-        log_to_file = True
-        if config.get(DOMAIN).get(CONF_MESSAGE_DEBUG_FILE) == "":
-            log_to_file = False
-
-        conf_scan_interval = config.get(DOMAIN).get(CONF_SCAN_INTERVAL)
-        if conf_scan_interval is None:
-            conf_scan_interval = DEFAULT_POLL_INTERVAL if cloud_connection else DEFAULT_LOCAL_POLL_INTERVAL
-
-        migration_data = {
-            CONF_SCAN_INTERVAL: conf_scan_interval,
-            CONF_FAST_POLL_INTERVAL: config.get(DOMAIN).get(CONF_FAST_POLL_INTERVAL),
-            CONF_APP_ID: config.get(DOMAIN).get(CONF_APP_ID),
-            CONF_INIT_WAIT_TIME: config.get(DOMAIN).get(CONF_INIT_WAIT_TIME),
-            CONF_PROTOCOL: config.get(DOMAIN).get(CONF_PROTOCOL),
-            CONF_PII_IN_MESSAGE_LOGS: config.get(DOMAIN).get(CONF_PII_IN_MESSAGE_LOGS),
-            CONF_MESSAGE_DEBUG_LOGGING: config.get(DOMAIN).get(CONF_MESSAGE_DEBUG_LOGGING),
-            CONF_MESSAGE_DEBUG_FILE: config.get(DOMAIN).get(CONF_MESSAGE_DEBUG_FILE),
-            CONF_LOG_MESSAGES_TO_FILE: log_to_file,
-            CONF_CLOUD_CONNECTION: cloud_connection,
-        }
-
-        if cloud_connection:
-            migration_data[CONF_EMAIL] = config.get(DOMAIN).get(CONF_EMAIL)
-            migration_data[CONF_PASSWORD] = config.get(DOMAIN).get(CONF_PASSWORD)
-            if migration_data[CONF_APP_ID] is None:
-                migration_data[CONF_APP_ID] = LENNOX_DEFAULT_CLOUD_APP_ID
-        else:
-            migration_data[CONF_HOST] = host_name
-            if migration_data[CONF_APP_ID] is None:
-                migration_data[CONF_APP_ID] = LENNOX_DEFAULT_LOCAL_APP_ID
-            migration_data[CONF_CREATE_INVERTER_POWER] = config.get(DOMAIN).get(CONF_CREATE_INVERTER_POWER)
-        # Make sure when migrating YAML, that any new configuration defaults are added.
-        _upgrade_config(migration_data, 1)
-        create_migration_task(hass, migration_data)
-    return True
-
-
-def create_migration_task(hass: HomeAssistant, migration_data: dict[str, Any]) -> None:
-    """Migrates configuration from YAML to a config_entry."""
-    hass.async_create_task(
-        hass.config_entries.flow.async_init(
-            DOMAIN,
-            context={"source": SOURCE_IMPORT},
-            data=migration_data,
-        )
-    )
-
-
 g_unique_id_update: dict = {}
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Initialize the integration's shared data store."""
+    hass.data.setdefault(DOMAIN, {})
+    return True
 
 
 def _upgrade_config(config: dict, current_version: int) -> int:
@@ -252,8 +152,7 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
     new = {**config_entry.data}
     old_version = config_entry.version
     new_version = _upgrade_config(new, old_version)
-    # Entities and devices created before version 5 need their unique ids updated. Only flag real entries,
-    # not YAML imports, which are created at the current version.
+    # Entities and devices created before version 5 need their unique ids updated.
     if old_version < 5:
         g_unique_id_update[4] = True
     if new_version > old_version:

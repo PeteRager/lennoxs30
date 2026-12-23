@@ -255,13 +255,6 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         await manager.connect()
         await manager.async_shutdown(None)
 
-    async def async_step_import(self, user_input: dict[str, Any]) -> ConfigFlowResult:
-        """Handle the import step."""
-        self.config_input = {}
-        _LOGGER.debug("async_step_import user_input [%s]", dict_redact_fields(user_input))
-        self.config_input.update(user_input)
-        return await self.create_entry()
-
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> OptionsFlowHandler:

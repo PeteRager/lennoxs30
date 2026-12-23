@@ -829,7 +829,9 @@ This section documents the detailed configuration parameters, that are editable 
 
 ### Migration from 0.1.3 to 0.2.0
 
-In Release 0.2.0 configuration is moved from configuration.yaml to the internal home assistant configuration repository. On startup of 0.2.0 (or later releases), the YAML configuration will be migrated to the repository. After HA starts please check your entities to verify they are working. Once verified remove the lennoxs30 configuration from configuration.yaml. All of your entities should be preserved and the migration should be seamless.
+In Release 0.2.0 configuration is moved from configuration.yaml to the internal home assistant configuration repository. On startup of 0.2.0 (or later releases), the YAML configuration was migrated to the repository. After HA starts please check your entities to verify they are working. Once verified remove the lennoxs30 configuration from configuration.yaml. All of your entities should be preserved and the migration should be seamless.
+
+Note: YAML import was removed in a later release. A `lennoxs30:` block left in configuration.yaml is now ignored, so it can be removed at any time. Configure the integration through the UI.
 
 ### Migration from <0.1.3 to 0.2.0
 
