@@ -15,7 +15,6 @@ from custom_components.lennoxs30.const import (
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_PARAMETERS,
-    CONF_CREATE_SENSORS,
     CONF_FAST_POLL_COUNT,
     CONF_FAST_POLL_INTERVAL,
     CONF_INIT_WAIT_TIME,
@@ -112,7 +111,6 @@ async def test_configure_local_entry(hass: HomeAssistant, mock_manager: MagicMoc
         CONF_CLOUD_CONNECTION: False,
         CONF_HOST: TEST_HOST,
         CONF_APP_ID: LENNOX_DEFAULT_LOCAL_APP_ID,
-        CONF_CREATE_SENSORS: True,
         CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_CREATE_INVERTER_POWER: False,
         CONF_CREATE_DIAGNOSTICS_SENSORS: False,
@@ -158,7 +156,6 @@ async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMoc
         CONF_EMAIL: TEST_EMAIL,
         CONF_PASSWORD: TEST_PASSWORD,
         CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
-        CONF_CREATE_SENSORS: True,
         CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_SCAN_INTERVAL: 15,
         CONF_FAST_POLL_INTERVAL: 0.75,
@@ -184,7 +181,6 @@ async def test_configure_local_entry_with_options(hass: HomeAssistant) -> None:
         LOCAL_USER_INPUT
         | {
             CONF_APP_ID: "my_app",
-            CONF_CREATE_SENSORS: False,
             CONF_ALLERGEN_DEFENDER_SWITCH: True,
             CONF_CREATE_INVERTER_POWER: True,
             CONF_CREATE_DIAGNOSTICS_SENSORS: True,
@@ -212,7 +208,6 @@ async def test_configure_local_entry_with_options(hass: HomeAssistant) -> None:
         CONF_CLOUD_CONNECTION: False,
         CONF_HOST: TEST_HOST,
         CONF_APP_ID: "my_app",
-        CONF_CREATE_SENSORS: False,
         CONF_ALLERGEN_DEFENDER_SWITCH: True,
         CONF_CREATE_INVERTER_POWER: True,
         CONF_CREATE_DIAGNOSTICS_SENSORS: True,
@@ -384,7 +379,6 @@ def test_host_valid(host: str, valid: bool) -> None:
 
 LOCAL_OPTION_KEYS = {
     CONF_APP_ID,
-    CONF_CREATE_SENSORS,
     CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
@@ -403,7 +397,6 @@ LOCAL_OPTION_KEYS = {
 CLOUD_OPTION_KEYS = {
     CONF_PASSWORD,
     CONF_APP_ID,
-    CONF_CREATE_SENSORS,
     CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_SCAN_INTERVAL,
     CONF_INIT_WAIT_TIME,
@@ -430,7 +423,7 @@ def cloud_entry_fixture(hass: HomeAssistant) -> MockConfigEntry:
     """Add a cloud config entry to hass."""
     entry = MockConfigEntry(
         domain=DOMAIN,
-        version=5,
+        version=6,
         title=redact_email(TEST_EMAIL),
         unique_id=f"{DOMAIN}_{redact_email(TEST_EMAIL)}",
         data={
@@ -438,7 +431,6 @@ def cloud_entry_fixture(hass: HomeAssistant) -> MockConfigEntry:
             CONF_EMAIL: TEST_EMAIL,
             CONF_PASSWORD: TEST_PASSWORD,
             CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
-            CONF_CREATE_SENSORS: True,
             CONF_ALLERGEN_DEFENDER_SWITCH: True,
             CONF_SCAN_INTERVAL: 10,
             CONF_FAST_POLL_INTERVAL: 1.0,
@@ -476,7 +468,6 @@ async def test_options_flow_save_local(hass: HomeAssistant, local_entry: MockCon
     """Test saving local options updates the entry and keeps the connection identity."""
     user_input = {
         CONF_APP_ID: "my_app",
-        CONF_CREATE_SENSORS: False,
         CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_CREATE_INVERTER_POWER: False,
         CONF_CREATE_DIAGNOSTICS_SENSORS: False,
@@ -505,7 +496,6 @@ async def test_options_flow_save_cloud(hass: HomeAssistant, cloud_entry: MockCon
     user_input = {
         CONF_PASSWORD: "new_secret",
         CONF_APP_ID: "my_app",
-        CONF_CREATE_SENSORS: False,
         CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_SCAN_INTERVAL: 20,
         CONF_INIT_WAIT_TIME: 90,

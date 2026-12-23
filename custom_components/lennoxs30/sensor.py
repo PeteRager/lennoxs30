@@ -165,11 +165,10 @@ def _create_zone_sensors(hass: HomeAssistant, manager: Manager, system: lennox_s
     for zone in system.zone_list:
         if not zone.is_zone_active():
             continue
-        if manager.create_sensors:
-            _LOGGER.debug("Create S30TempSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-            sensor_list.append(S30TempSensor(hass, manager, system, zone))
-            _LOGGER.debug("Create S30HumSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
-            sensor_list.append(S30HumiditySensor(hass, manager, system, zone))
+        _LOGGER.debug("Create S30TempSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
+        sensor_list.append(S30TempSensor(hass, manager, system, zone))
+        _LOGGER.debug("Create S30HumSensor sensor system [%s] zone [%s]", system.sysId, zone.id)
+        sensor_list.append(S30HumiditySensor(hass, manager, system, zone))
         if zone.humidificationOption or zone.dehumidificationOption:
             sensor_list.append(S30ZoneHumidityOperationSensor(hass, manager, system, zone))
         sensor_list.append(S30ZoneDemandSensor(hass, manager, system, zone))

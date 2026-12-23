@@ -26,7 +26,6 @@ from custom_components.lennoxs30.const import (
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_PARAMETERS,
-    CONF_CREATE_SENSORS,
     CONF_FAST_POLL_COUNT,
     CONF_FAST_POLL_INTERVAL,
     CONF_INIT_WAIT_TIME,
@@ -144,14 +143,13 @@ def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
     """Create a config entry for a local connection with all optional entities enabled, overriding any data."""
     return MockConfigEntry(
         domain=DOMAIN,
-        version=5,
+        version=6,
         title="10.0.0.1",
         unique_id="10.0.0.1",
         data={
             CONF_CLOUD_CONNECTION: False,
             CONF_HOST: "10.0.0.1",
             CONF_APP_ID: "ha_prod",
-            CONF_CREATE_SENSORS: True,
             CONF_ALLERGEN_DEFENDER_SWITCH: True,
             CONF_CREATE_INVERTER_POWER: True,
             CONF_CREATE_DIAGNOSTICS_SENSORS: True,
@@ -439,7 +437,6 @@ def config_entry_local() -> config_entries.ConfigEntry:
     data[CONF_CLOUD_CONNECTION] = False
     data[CONF_HOST] = "10.0.0.1"
     data[CONF_APP_ID] = "ha_prod"
-    data[CONF_CREATE_SENSORS] = True
     data[CONF_ALLERGEN_DEFENDER_SWITCH] = True
     data[CONF_CREATE_INVERTER_POWER] = True
     data[CONF_CREATE_DIAGNOSTICS_SENSORS] = True
@@ -477,7 +474,6 @@ def manager(hass: HomeAssistant, config_entry_local) -> Manager:
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
-        create_sensors=False,
         create_inverter_power=False,
         protocol="https",
         index=0,
@@ -522,7 +518,6 @@ def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manag
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
-        create_sensors=False,
         create_inverter_power=False,
         protocol="https",
         index=0,
@@ -577,7 +572,6 @@ def manager_mz(hass) -> Manager:
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
-        create_sensors=False,
         create_inverter_power=False,
         protocol="https",
         index=0,
@@ -632,7 +626,6 @@ def manager_system_04_furn_ac_zoning(hass) -> Manager:
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
-        create_sensors=False,
         create_inverter_power=False,
         protocol="https",
         index=0,

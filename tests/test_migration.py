@@ -14,7 +14,6 @@ from custom_components.lennoxs30.const import (
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_PARAMETERS,
-    CONF_CREATE_SENSORS,
     CONF_FAST_POLL_COUNT,
     CONF_FAST_POLL_INTERVAL,
     CONF_INIT_WAIT_TIME,
@@ -40,7 +39,6 @@ LOCAL_ENTRY_DATA: dict[str, Any] = {
     CONF_CLOUD_CONNECTION: False,
     CONF_HOST: "192.168.1.93",
     CONF_APP_ID: "homeassistant",
-    CONF_CREATE_SENSORS: True,
     CONF_ALLERGEN_DEFENDER_SWITCH: False,
     CONF_CREATE_INVERTER_POWER: False,
     CONF_CREATE_DIAGNOSTICS_SENSORS: False,
@@ -61,7 +59,6 @@ CLOUD_ENTRY_DATA: dict[str, Any] = {
     CONF_EMAIL: TEST_EMAIL,
     CONF_PASSWORD: TEST_PASSWORD,
     CONF_APP_ID: "homeassistant",
-    CONF_CREATE_SENSORS: True,
     CONF_ALLERGEN_DEFENDER_SWITCH: False,
     CONF_CREATE_INVERTER_POWER: False,
     CONF_CREATE_DIAGNOSTICS_SENSORS: False,
@@ -99,7 +96,7 @@ def _old_entry_data(current_data: dict[str, Any], version: int) -> dict[str, Any
 
 
 @pytest.mark.parametrize("current_data", [LOCAL_ENTRY_DATA, CLOUD_ENTRY_DATA], ids=["local", "cloud"])
-@pytest.mark.parametrize("version", [1, 2, 3, 4])
+@pytest.mark.parametrize("version", [1, 2, 3, 4, 5])
 async def test_entry_migrated_to_current_version(
     hass: HomeAssistant, mock_setup_entry: AsyncMock, current_data: dict[str, Any], version: int
 ) -> None:
@@ -110,14 +107,39 @@ async def test_entry_migrated_to_current_version(
     assert await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.version == 5
+    assert entry.version == 6
     assert entry.data == current_data
     mock_setup_entry.assert_called_once()
 
 
+async def test_create_sensors_removed_from_version_5_entry(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
+    """Test the removed create_sensors option is dropped from version 5 entries."""
+    entry = MockConfigEntry(domain=DOMAIN, version=5, title="Test", unique_id="12345", data=LOCAL_ENTRY_DATA | {"create_sensors": True})
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    assert entry.version == 6
+    assert entry.data == LOCAL_ENTRY_DATA
+
+
+async def test_version_1_entry_without_cloud_connection_migrated_as_local(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
+    """Test version 1 entries created before cloud connections existed have no cloud_connection key and are local."""
+    data = _old_entry_data(LOCAL_ENTRY_DATA, 1)
+    del data[CONF_CLOUD_CONNECTION]
+    entry = MockConfigEntry(domain=DOMAIN, version=1, title="Test", unique_id="12345", data=data)
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.version == 6
+    assert entry.data == LOCAL_ENTRY_DATA
+
+
 async def test_entry_at_current_version_not_migrated(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
     """Test an up to date entry is left untouched and no unique id update is requested."""
-    entry = MockConfigEntry(domain=DOMAIN, version=5, title="Test", unique_id="12345", data=LOCAL_ENTRY_DATA)
+    entry = MockConfigEntry(domain=DOMAIN, version=6, title="Test", unique_id="12345", data=LOCAL_ENTRY_DATA)
     entry.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -145,7 +167,6 @@ def _imported_local(host: str, **overrides: Any) -> dict[str, Any]:
         CONF_CLOUD_CONNECTION: False,
         CONF_HOST: host,
         CONF_APP_ID: LENNOX_DEFAULT_LOCAL_APP_ID,
-        CONF_CREATE_SENSORS: False,
         CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_CREATE_INVERTER_POWER: False,
         CONF_CREATE_DIAGNOSTICS_SENSORS: False,
@@ -170,7 +191,6 @@ def _imported_cloud(**overrides: Any) -> dict[str, Any]:
         CONF_EMAIL: TEST_EMAIL,
         CONF_PASSWORD: TEST_PASSWORD,
         CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
-        CONF_CREATE_SENSORS: False,
         CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_CREATE_DIAGNOSTICS_SENSORS: False,
         CONF_PROTOCOL: "https",
@@ -192,7 +212,6 @@ YAML_FULL_OPTIONS = {
     CONF_ALLERGEN_DEFENDER_SWITCH: True,
     CONF_APP_ID: "thisismyapp_id",
     CONF_INIT_WAIT_TIME: 45,
-    CONF_CREATE_SENSORS: True,
     CONF_PROTOCOL: "http",
     CONF_PII_IN_MESSAGE_LOGS: True,
     CONF_MESSAGE_DEBUG_LOGGING: False,
@@ -204,7 +223,6 @@ YAML_FULL_EXPECTED = {
     CONF_ALLERGEN_DEFENDER_SWITCH: True,
     CONF_APP_ID: "thisismyapp_id",
     CONF_INIT_WAIT_TIME: 45,
-    CONF_CREATE_SENSORS: True,
     CONF_PROTOCOL: "http",
     CONF_PII_IN_MESSAGE_LOGS: True,
     CONF_MESSAGE_DEBUG_LOGGING: False,
@@ -249,8 +267,10 @@ async def test_yaml_configuration_imported(
 
     entries = hass.config_entries.async_entries(DOMAIN)
     assert [(entry.title, dict(entry.data)) for entry in entries] == expected_entries
-    assert {entry.version for entry in entries} == {5}
+    assert {entry.version for entry in entries} == {6}
     assert caplog.text.count("Configuration of the LennoxS30 platform in YAML is deprecated") == 1
+    # YAML imports are created at the current version, so no unique id update is requested.
+    assert not g_unique_id_update
 
 
 async def test_no_yaml_configuration(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
@@ -261,3 +281,16 @@ async def test_no_yaml_configuration(hass: HomeAssistant, caplog: pytest.LogCapt
     assert hass.config_entries.async_entries(DOMAIN) == []
     assert hass.data[DOMAIN] == {}
     assert "deprecated" not in caplog.text
+
+
+async def test_yaml_configuration_with_removed_option_accepted(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
+    """Test YAML still containing the removed create_sensors option loads and the value is not imported."""
+    config = {DOMAIN: {CONF_EMAIL: TEST_EMAIL, CONF_PASSWORD: TEST_PASSWORD, "create_sensors": True}}
+
+    assert await async_setup_component(hass, DOMAIN, config)
+    await hass.async_block_till_done()
+
+    entries = hass.config_entries.async_entries(DOMAIN)
+    assert len(entries) == 1
+    assert "create_sensors" not in entries[0].data
+    assert entries[0].version == 6

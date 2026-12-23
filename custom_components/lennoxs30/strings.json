@@ -15,8 +15,7 @@
           "email": "Lennox account email",
           "password": "Lennox Account password",
           "allergen_defender_switch": "Create allergenDefender switch",
-          "app_id": "Unique application id to use. See documentation.",
-          "create_sensors": "Temperature and Humidity Sensors"
+          "app_id": "Unique application id to use. See documentation."
         }
       },
       "local": {
@@ -26,7 +25,6 @@
           "allergen_defender_switch": "Create allergenDefender switch",
           "app_id": "Unique application id to use. See documentation",
           "init_wait_time": "Configuration Wait time in seconds",
-          "create_sensors": "Temperature and Humidity Sensors",
           "create_inverter_power": "Inverter Power Sensor",
           "create_diagnostic_sensors": "Diagnostic Sensors",
           "create_parameters": "Equipment Parameters",
@@ -65,7 +63,6 @@
           "password": "Your Lennox Account password",
           "allergen_defender_switch": "Create Allergen Defender switch",
           "app_id": "Unique application id to use. See documentation.",
-          "create_sensors": "Temperature and humidity Sensors",
           "create_inverter_power": "Inverter power sensor",
           "create_diagnostic_sensors": "Diagnostic Sensors",
           "create_parameters": "Equipment Parameters",
