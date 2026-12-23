@@ -11,7 +11,7 @@ import re
 import time
 from typing import Any
 
-from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception, lennox_system, s30api_async
+from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, LennoxCloudApiVersion, S30Exception, lennox_system, s30api_async
 from lennoxs30api.lennox_ble import LennoxBle
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT
 import voluptuous as vol
@@ -352,6 +352,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             message_logging_file=conf_message_debug_file,
             create_diagnostic_sensors=create_diagnostic_sensors,
             create_equipment_parameters=create_parameters,
+            cloud_api_version="v2",
         )
     )
     try:
@@ -424,6 +425,7 @@ class Manager:
         message_logging_file: str | None = None,
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
+        cloud_api_version: LennoxCloudApiVersion | str = LennoxCloudApiVersion.V1,
     ) -> None:
         """Initialize the manager."""
         self.system_parameter_safety_on = {}
@@ -452,6 +454,7 @@ class Manager:
             message_debug_logging=self._message_debug_logging,
             message_logging_file=self._message_logging_file,
             timeout=timeout,
+            cloud_api_version=cloud_api_version,
         )
         self._shutdown = False
         self._retrieve_task = None

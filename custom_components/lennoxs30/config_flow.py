@@ -259,6 +259,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             message_logging_file=None,
             timeout=timeout,
             fast_poll_count=10,
+            cloud_api_version="v2",
         )
         await manager.connect()
         await manager.async_shutdown(None)
