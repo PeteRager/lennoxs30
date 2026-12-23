@@ -425,7 +425,7 @@ class Manager:
         message_logging_file: str | None = None,
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
-        cloud_api_version: LennoxCloudApiVersion | str = LennoxCloudApiVersion.V1,
+        cloud_api_version: LennoxCloudApiVersion | str = LennoxCloudApiVersion.V2,
     ) -> None:
         """Initialize the manager."""
         self.system_parameter_safety_on = {}
