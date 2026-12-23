@@ -56,6 +56,7 @@ from .const import (
     LENNOX_DOMAIN,
     MANAGER,
     SIGNAL_BLE_DEVICES_UPDATED,
+    SIGNAL_REMINDERS_UPDATED,
     VENTILATION_EQUIPMENT_ID,
 )
 from .device import (
@@ -572,6 +573,9 @@ class Manager:
             for system in self.api.system_list:
                 system.registerOnUpdateCallback(partial(self._ble_devices_updated, system), ["ble_devices"])
                 self._ble_devices_updated(system)
+                # Likewise, reminders can arrive after the platforms are setup
+                system.registerOnUpdateCallback(partial(self._reminders_updated, system), ["reminders"])
+                self._reminders_updated(system)
         self.update_state(DS_CONNECTED)
 
     async def unique_id_updates(self) -> None:
@@ -728,6 +732,10 @@ class Manager:
                 )
                 self._register_ble_device(system, ble_device)
         async_dispatcher_send(self._hass, SIGNAL_BLE_DEVICES_UPDATED.format(self.config_entry.entry_id), system)
+
+    def _reminders_updated(self, system: lennox_system) -> None:
+        """Tell the platforms that the set of reminders may have changed."""
+        async_dispatcher_send(self._hass, SIGNAL_REMINDERS_UPDATED.format(self.config_entry.entry_id), system)
 
     def start_initialize_retry_task(self) -> None:
         """Start the background task that retries the initial connection."""
