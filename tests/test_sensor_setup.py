@@ -9,12 +9,7 @@ from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.const import (
-    CONF_CLOUD_CONNECTION,
-    CONF_CREATE_DIAGNOSTICS_SENSORS,
-    CONF_CREATE_INVERTER_POWER,
-    CONF_CREATE_SENSORS,
-)
+from custom_components.lennoxs30.const import CONF_CLOUD_CONNECTION, CONF_CREATE_DIAGNOSTICS_SENSORS, CONF_CREATE_INVERTER_POWER
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -50,21 +45,12 @@ async def test_wifi_rssi_sensor_not_registered_for_cloud(entity_registry: er.Ent
     assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_WIFI_RSSI") is None
 
 
-@pytest.mark.parametrize(
-    ("lennox_config_entry", "create_sensors"),
-    [
-        (create_lennox_config_entry(**{CONF_CREATE_SENSORS: False}), False),
-        (create_lennox_config_entry(**{CONF_CREATE_SENSORS: True}), True),
-    ],
-    ids=["create_sensors_off", "create_sensors_on"],
-)
 @pytest.mark.usefixtures("load_lennox_config_entry")
-async def test_zone_sensors_registered(entity_registry: er.EntityRegistry, create_sensors: bool) -> None:
-    """Zone temperature and humidity sensors depend on create_sensors."""
+async def test_zone_sensors_registered(entity_registry: er.EntityRegistry) -> None:
+    """Zone temperature and humidity sensors are created for each zone by default."""
     for zone_id in range(3):
         for suffix in ("T", "H"):
-            entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_{suffix}")
-            assert (entity_id is not None) is create_sensors
+            assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_{suffix}") is not None
         assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, f"HD21212121_{zone_id}_T_ZONE_DEMAND") is not None
 
 

@@ -30,13 +30,11 @@
       'timeouts': 0,
     }),
     'config': dict({
-      'allergen_defender_switch': True,
       'app_id': 'ha_prod',
       'cloud_connection': False,
       'create_diagnostic_sensors': True,
       'create_inverter_power': True,
       'create_parameters': True,
-      'create_sensors': True,
       'fast_scan_count': 5,
       'fast_scan_interval': 1.0,
       'host': '10.0.0.1',

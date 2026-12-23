@@ -1,6 +1,7 @@
 pytest-homeassistant==2026.12.0
 pytest-cov==7.1.0
 setuptools
+habluetooth==7.2.1
 lennoxs30api==0.3.0
 ruff==0.17.8
 pylint==4.2.0
