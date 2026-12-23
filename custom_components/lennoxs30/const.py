@@ -4,7 +4,6 @@ from typing import Final
 
 CONF_FAST_POLL_INTERVAL = "fast_scan_interval"
 CONF_FAST_POLL_COUNT = "fast_scan_count"
-CONF_ALLERGEN_DEFENDER_SWITCH = "allergen_defender_switch"
 CONF_APP_ID = "app_id"
 CONF_INIT_WAIT_TIME = "init_wait_time"
 CONF_CREATE_INVERTER_POWER = "create_inverter_power"

@@ -8,7 +8,7 @@ from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.lennoxs30 import DOMAIN
-from custom_components.lennoxs30.const import CONF_ALLERGEN_DEFENDER_SWITCH, CONF_CREATE_PARAMETERS
+from custom_components.lennoxs30.const import CONF_CREATE_PARAMETERS
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -40,17 +40,23 @@ def _messages_with(*data: dict) -> list[dict]:
 @pytest.mark.parametrize(
     ("lennox_config_entry", "unique_id", "expected"),
     [
-        (create_lennox_config_entry(**{CONF_ALLERGEN_DEFENDER_SWITCH: False}), ALLERGEN_DEFENDER_SWITCH, False),
-        (create_lennox_config_entry(**{CONF_ALLERGEN_DEFENDER_SWITCH: True}), ALLERGEN_DEFENDER_SWITCH, True),
         (create_lennox_config_entry(**{CONF_CREATE_PARAMETERS: False}), PARAMETER_SAFETY_SWITCH, False),
         (create_lennox_config_entry(**{CONF_CREATE_PARAMETERS: True}), PARAMETER_SAFETY_SWITCH, True),
     ],
-    ids=["allergen_defender_off", "allergen_defender_on", "parameters_off", "parameters_on"],
+    ids=["parameters_off", "parameters_on"],
 )
 @pytest.mark.usefixtures("load_lennox_config_entry")
 async def test_optional_switch_registered(entity_registry: er.EntityRegistry, unique_id: str, expected: bool) -> None:
-    """Allergen defender and parameter safety switches are only registered when enabled in the configuration."""
+    """The parameter safety switch is only registered when enabled in the configuration."""
     assert (entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, unique_id) is not None) is expected
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_allergen_defender_switch_disabled_by_default(entity_registry: er.EntityRegistry) -> None:
+    """The allergen defender switch is always registered but disabled by default."""
+    entity_id = entity_registry.async_get_entity_id(Platform.SWITCH, DOMAIN, ALLERGEN_DEFENDER_SWITCH)
+    assert entity_id is not None
+    assert entity_registry.async_get(entity_id).disabled_by is not None
 
 
 @pytest.mark.parametrize(

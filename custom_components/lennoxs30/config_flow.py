@@ -18,7 +18,6 @@ from homeassistant.helpers import config_validation as cv
 
 from . import Manager
 from .const import (
-    CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_APP_ID,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
@@ -60,7 +59,6 @@ STEP_CLOUD = vol.Schema(
         vol.Required(CONF_EMAIL): cv.string,
         vol.Required(CONF_PASSWORD): cv.string,
         vol.Optional(CONF_APP_ID, default=LENNOX_DEFAULT_CLOUD_APP_ID): cv.string,
-        vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH, default=False): cv.boolean,
     }
 )
 
@@ -68,7 +66,6 @@ STEP_LOCAL = vol.Schema(
     {
         vol.Required(CONF_HOST): cv.string,
         vol.Optional(CONF_APP_ID, default=LENNOX_DEFAULT_LOCAL_APP_ID): cv.string,
-        vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH, default=False): cv.boolean,
         vol.Optional(CONF_CREATE_INVERTER_POWER, default=False): cv.boolean,
         vol.Optional(CONF_CREATE_DIAGNOSTICS_SENSORS, default=False): cv.boolean,
         vol.Optional(CONF_CREATE_PARAMETERS, default=False): cv.boolean,
@@ -244,7 +241,6 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             password=password,
             poll_interval=1,
             fast_poll_interval=1.0,
-            allergen_defender_switch=False,
             app_id=user_input[CONF_APP_ID],
             conf_init_wait_time=30,
             ip_address=ip_address,
@@ -303,10 +299,6 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 data_schema=vol.Schema(
                     {
                         vol.Optional(CONF_APP_ID, default=self.config_entry.data[CONF_APP_ID]): cv.string,
-                        vol.Optional(
-                            CONF_ALLERGEN_DEFENDER_SWITCH,
-                            default=self.config_entry.data[CONF_ALLERGEN_DEFENDER_SWITCH],
-                        ): cv.boolean,
                         vol.Optional(
                             CONF_CREATE_INVERTER_POWER,
                             default=self.config_entry.data[CONF_CREATE_INVERTER_POWER],
@@ -368,10 +360,6 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                         default=self.config_entry.data[CONF_PASSWORD],
                     ): cv.string,
                     vol.Optional(CONF_APP_ID, default=self.config_entry.data[CONF_APP_ID]): cv.string,
-                    vol.Optional(
-                        CONF_ALLERGEN_DEFENDER_SWITCH,
-                        default=self.config_entry.data[CONF_ALLERGEN_DEFENDER_SWITCH],
-                    ): cv.boolean,
                     vol.Optional(
                         CONF_SCAN_INTERVAL,
                         default=self.config_entry.data[CONF_SCAN_INTERVAL],

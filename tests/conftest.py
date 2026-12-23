@@ -20,7 +20,6 @@ from pytest_homeassistant.common import MockConfigEntry, assert_setup_component,
 
 from custom_components.lennoxs30 import DOMAIN, DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.const import (
-    CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_APP_ID,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
@@ -150,7 +149,6 @@ def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
             CONF_CLOUD_CONNECTION: False,
             CONF_HOST: "10.0.0.1",
             CONF_APP_ID: "ha_prod",
-            CONF_ALLERGEN_DEFENDER_SWITCH: True,
             CONF_CREATE_INVERTER_POWER: True,
             CONF_CREATE_DIAGNOSTICS_SENSORS: True,
             CONF_CREATE_PARAMETERS: True,
@@ -437,7 +435,6 @@ def config_entry_local() -> config_entries.ConfigEntry:
     data[CONF_CLOUD_CONNECTION] = False
     data[CONF_HOST] = "10.0.0.1"
     data[CONF_APP_ID] = "ha_prod"
-    data[CONF_ALLERGEN_DEFENDER_SWITCH] = True
     data[CONF_CREATE_INVERTER_POWER] = True
     data[CONF_CREATE_DIAGNOSTICS_SENSORS] = True
     data[CONF_CREATE_PARAMETERS] = True
@@ -470,7 +467,6 @@ def manager(hass: HomeAssistant, config_entry_local) -> Manager:
         password=None,
         poll_interval=1,
         fast_poll_interval=2,
-        allergen_defender_switch=False,
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
@@ -514,7 +510,6 @@ def manager_us_customary_units(hass: HomeAssistant, config_entry_local) -> Manag
         password=None,
         poll_interval=1,
         fast_poll_interval=0.5,
-        allergen_defender_switch=False,
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
@@ -568,7 +563,6 @@ def manager_mz(hass) -> Manager:
         password=None,
         poll_interval=1,
         fast_poll_interval=2,
-        allergen_defender_switch=False,
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",
@@ -622,7 +616,6 @@ def manager_system_04_furn_ac_zoning(hass) -> Manager:
         password=None,
         poll_interval=1,
         fast_poll_interval=2,
-        allergen_defender_switch=False,
         app_id="HA",
         conf_init_wait_time=30,
         ip_address="10.0.0.1",

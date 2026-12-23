@@ -23,7 +23,6 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
         "cloud_connection": False,
         "host": "192.168.1.93",
         "app_id": "homeassistant",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,
@@ -70,7 +69,6 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
         assert manager._pii_message_log is False
         assert manager._message_debug_logging is True
         assert manager._message_logging_file == "messages.log"
-        assert manager.allergen_defender_switch is False
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -157,7 +155,6 @@ async def test_async_setup_entry_cloud(hass, caplog):
         "email": "pete.rage@rage.com",
         "password": "rage",
         "app_id": "homeassistant",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,
@@ -203,7 +200,6 @@ async def test_async_setup_entry_cloud(hass, caplog):
         assert manager._pii_message_log is False
         assert manager._message_debug_logging is True
         assert manager._message_logging_file is None
-        assert manager.allergen_defender_switch is False
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -219,7 +215,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         "cloud_connection": False,
         "host": "192.168.1.93",
         "app_id": "homeassistant",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,
@@ -266,7 +261,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager._pii_message_log is False
         assert manager._message_debug_logging is True
         assert manager._message_logging_file == "messages.log"
-        assert manager.allergen_defender_switch is False
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -277,7 +271,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
     data = {
         "cloud_connection": False,
         "host": "192.168.1.94",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,
@@ -324,7 +317,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager._pii_message_log is False
         assert manager._message_debug_logging is True
         assert manager._message_logging_file == "messages.log"
-        assert manager.allergen_defender_switch is False
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -337,7 +329,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         "email": "_pete._rage@rage.com",
         "password": "rage",
         "app_id": "homeassistant",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,
@@ -383,7 +374,6 @@ async def test_async_setup_entry_multiple(hass, caplog):
         assert manager._pii_message_log is False
         assert manager._message_debug_logging is True
         assert manager._message_logging_file is None
-        assert manager.allergen_defender_switch is False
         assert manager.create_inverter_power is False
         assert manager.create_diagnostic_sensors is False
         assert manager.create_equipment_parameters is False
@@ -399,7 +389,6 @@ async def test_async_unload_entry_success(hass, caplog):
         "cloud_connection": False,
         "host": "192.168.1.93",
         "app_id": "homeassistant",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,
@@ -458,7 +447,6 @@ async def test_async_unload_entry_unload_fail(hass, caplog):
         "cloud_connection": False,
         "host": "192.168.1.93",
         "app_id": "homeassistant",
-        "allergen_defender_switch": False,
         "create_inverter_power": False,
         "create_diagnostic_sensors": False,
         "create_parameters": False,

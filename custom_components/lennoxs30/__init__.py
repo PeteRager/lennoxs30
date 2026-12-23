@@ -35,7 +35,6 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from .const import (
-    CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_APP_ID,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
@@ -117,6 +116,7 @@ UNTRACKED_STATE_ATTRIBUTES = {
 
 # The removed create_sensors option, YAML still accepts it so existing configurations keep loading.
 CONF_CREATE_SENSORS_REMOVED = "create_sensors"
+CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED = "allergen_defender_switch"
 
 CONFIG_SCHEMA = vol.Schema(
     {
@@ -127,7 +127,7 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Optional(CONF_HOSTS, default="Cloud"): str,
                 vol.Optional(CONF_SCAN_INTERVAL): cv.positive_int,
                 vol.Optional(CONF_FAST_POLL_INTERVAL, default=DEFAULT_FAST_POLL_INTERVAL): cv.positive_float,
-                vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH, default=False): cv.boolean,
+                vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED): cv.boolean,
                 vol.Optional(CONF_APP_ID): cv.string,
                 vol.Optional(CONF_INIT_WAIT_TIME, default=30): cv.positive_int,
                 vol.Optional(CONF_CREATE_INVERTER_POWER, default=False): cv.boolean,
@@ -181,7 +181,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         migration_data = {
             CONF_SCAN_INTERVAL: conf_scan_interval,
             CONF_FAST_POLL_INTERVAL: config.get(DOMAIN).get(CONF_FAST_POLL_INTERVAL),
-            CONF_ALLERGEN_DEFENDER_SWITCH: config.get(DOMAIN).get(CONF_ALLERGEN_DEFENDER_SWITCH),
             CONF_APP_ID: config.get(DOMAIN).get(CONF_APP_ID),
             CONF_INIT_WAIT_TIME: config.get(DOMAIN).get(CONF_INIT_WAIT_TIME),
             CONF_PROTOCOL: config.get(DOMAIN).get(CONF_PROTOCOL),
@@ -239,9 +238,10 @@ def _upgrade_config(config: dict, current_version: int) -> int:
     # Version 4 to 5 changes no data, the unique id update is flagged in async_migrate_entry.
     if current_version == 4:
         current_version = 5
-    # Version 5 to 6 removes the create_sensors option, which is now always enabled.
+    # Version 5 to 6 removes the create_sensors and allergen_defender_switch options, which are now always enabled.
     if current_version == 5:
         config.pop(CONF_CREATE_SENSORS_REMOVED, None)
+        config.pop(CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED, None)
         current_version = 6
     return current_version
 
@@ -314,8 +314,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     fast_poll_count = entry.data[CONF_FAST_POLL_COUNT]
     timeout = entry.data[CONF_TIMEOUT]
 
-    allergen_defender_switch = entry.data[CONF_ALLERGEN_DEFENDER_SWITCH]
-
     conf_init_wait_time = entry.data[CONF_INIT_WAIT_TIME]
     conf_pii_in_message_logs = entry.data[CONF_PII_IN_MESSAGE_LOGS]
     conf_message_debug_logging = entry.data[CONF_MESSAGE_DEBUG_LOGGING]
@@ -348,7 +346,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             fast_poll_interval=fast_poll_interval,
             fast_poll_count=fast_poll_count,
             timeout=timeout,
-            allergen_defender_switch=allergen_defender_switch,
             app_id=app_id,
             conf_init_wait_time=conf_init_wait_time,
             ip_address=host_name,
@@ -419,7 +416,6 @@ class Manager:
         fast_poll_interval: float,
         fast_poll_count: int,
         timeout: int,
-        allergen_defender_switch: bool,
         app_id: str,
         conf_init_wait_time: int,
         ip_address: str,
@@ -464,7 +460,6 @@ class Manager:
         self._retrieve_task = None
         self._init_retry_task: asyncio.Task | None = None
         self._reinit_task: asyncio.Task | None = None
-        self.allergen_defender_switch = allergen_defender_switch
         self.create_inverter_power: bool = create_inverter_power
         self.create_diagnostic_sensors: bool = create_diagnostic_sensors
         self.create_equipment_parameters: bool = create_equipment_parameters

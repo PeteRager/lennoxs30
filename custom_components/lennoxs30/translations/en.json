@@ -14,7 +14,6 @@
         "data": {
           "email": "Lennox account email",
           "password": "Lennox Account password",
-          "allergen_defender_switch": "Create allergenDefender switch",
           "app_id": "Unique application id to use. See documentation"
         }
       },
@@ -22,7 +21,6 @@
         "title": "Define your Lennox S30/E30 connection",
         "data": {
           "host": "The Lennox S30/E30 - Local IP or Hostname",
-          "allergen_defender_switch": "Create allergenDefender switch",
           "app_id": "Unique application id to use. See documentation",
           "init_wait_time": "Configuration Wait time in seconds",
           "create_inverter_power": "Inverter Power Sensor",
@@ -63,7 +61,6 @@
         "init": {
             "data": {
               "password": "Your Lennox Account password",
-              "allergen_defender_switch": "Create allergenDefender switch",
               "app_id": "Unique application id to use. See documentation",
               "create_inverter_power": "Inverter power sensor",
               "create_diagnostic_sensors": "Diagnostic Sensors",

@@ -30,7 +30,7 @@ def platform_switch_fixture():
     [(True, STATE_ON), (False, STATE_OFF)],
     ids=["on", "off"],
 )
-@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
 async def test_allergen_defender_state_follows_system(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -54,7 +54,7 @@ async def test_allergen_defender_state_follows_system(
     [(SwitchService.TURN_ON, "allergenDefender_on"), (SwitchService.TURN_OFF, "allergenDefender_off")],
     ids=["turn_on", "turn_off"],
 )
-@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
 async def test_allergen_defender_turn_on_off(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -87,7 +87,7 @@ async def test_allergen_defender_turn_on_off(
     ],
     ids=["s30_exception", "unexpected_exception"],
 )
-@pytest.mark.usefixtures("load_lennox_config_entry")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
 async def test_allergen_defender_command_error(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,

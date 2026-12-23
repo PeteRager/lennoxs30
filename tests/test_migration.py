@@ -8,7 +8,6 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.lennoxs30 import DEFAULT_LOCAL_POLL_INTERVAL, DEFAULT_POLL_INTERVAL, DOMAIN, g_unique_id_update
 from custom_components.lennoxs30.const import (
-    CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_APP_ID,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
@@ -39,7 +38,6 @@ LOCAL_ENTRY_DATA: dict[str, Any] = {
     CONF_CLOUD_CONNECTION: False,
     CONF_HOST: "192.168.1.93",
     CONF_APP_ID: "homeassistant",
-    CONF_ALLERGEN_DEFENDER_SWITCH: False,
     CONF_CREATE_INVERTER_POWER: False,
     CONF_CREATE_DIAGNOSTICS_SENSORS: False,
     CONF_CREATE_PARAMETERS: False,
@@ -59,7 +57,6 @@ CLOUD_ENTRY_DATA: dict[str, Any] = {
     CONF_EMAIL: TEST_EMAIL,
     CONF_PASSWORD: TEST_PASSWORD,
     CONF_APP_ID: "homeassistant",
-    CONF_ALLERGEN_DEFENDER_SWITCH: False,
     CONF_CREATE_INVERTER_POWER: False,
     CONF_CREATE_DIAGNOSTICS_SENSORS: False,
     CONF_PROTOCOL: "https",
@@ -123,6 +120,20 @@ async def test_create_sensors_removed_from_version_5_entry(hass: HomeAssistant, 
     assert entry.data == LOCAL_ENTRY_DATA
 
 
+async def test_allergen_defender_switch_removed_from_version_5_entry(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
+    """Test the allergen_defender_switch option, now always enabled, is dropped from version 5 entries."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, version=5, title="Test", unique_id="12345", data=LOCAL_ENTRY_DATA | {"allergen_defender_switch": True}
+    )
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    assert entry.version == 6
+    assert "allergen_defender_switch" not in entry.data
+    assert entry.data == LOCAL_ENTRY_DATA
+
+
 async def test_version_1_entry_without_cloud_connection_migrated_as_local(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
     """Test version 1 entries created before cloud connections existed have no cloud_connection key and are local."""
     data = _old_entry_data(LOCAL_ENTRY_DATA, 1)
@@ -167,7 +178,6 @@ def _imported_local(host: str, **overrides: Any) -> dict[str, Any]:
         CONF_CLOUD_CONNECTION: False,
         CONF_HOST: host,
         CONF_APP_ID: LENNOX_DEFAULT_LOCAL_APP_ID,
-        CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_CREATE_INVERTER_POWER: False,
         CONF_CREATE_DIAGNOSTICS_SENSORS: False,
         CONF_CREATE_PARAMETERS: False,
@@ -191,7 +201,6 @@ def _imported_cloud(**overrides: Any) -> dict[str, Any]:
         CONF_EMAIL: TEST_EMAIL,
         CONF_PASSWORD: TEST_PASSWORD,
         CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
-        CONF_ALLERGEN_DEFENDER_SWITCH: False,
         CONF_CREATE_DIAGNOSTICS_SENSORS: False,
         CONF_PROTOCOL: "https",
         CONF_SCAN_INTERVAL: DEFAULT_POLL_INTERVAL,
@@ -209,7 +218,7 @@ def _imported_cloud(**overrides: Any) -> dict[str, Any]:
 YAML_FULL_OPTIONS = {
     CONF_SCAN_INTERVAL: 3,
     CONF_FAST_POLL_INTERVAL: 0.5,
-    CONF_ALLERGEN_DEFENDER_SWITCH: True,
+    "allergen_defender_switch": True,
     CONF_APP_ID: "thisismyapp_id",
     CONF_INIT_WAIT_TIME: 45,
     CONF_PROTOCOL: "http",
@@ -220,7 +229,6 @@ YAML_FULL_OPTIONS = {
 YAML_FULL_EXPECTED = {
     CONF_SCAN_INTERVAL: 3,
     CONF_FAST_POLL_INTERVAL: 0.5,
-    CONF_ALLERGEN_DEFENDER_SWITCH: True,
     CONF_APP_ID: "thisismyapp_id",
     CONF_INIT_WAIT_TIME: 45,
     CONF_PROTOCOL: "http",
