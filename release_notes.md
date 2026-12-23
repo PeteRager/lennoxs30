@@ -6,7 +6,7 @@ With a cloud connection the thermostat can send its name and zones before the re
 
 - Setup now waits for the thermostat's equipment data, so indoor and outdoor units get their model and serial number.
 - Reminder sensors are added when reminders arrive after setup.
-- Requires the lennoxs30api release that follows 0.2.27.
+- Requires lennoxs30api 0.3.0.
 
 ## Modern entity names
 
