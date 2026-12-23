@@ -1,5 +1,13 @@
 # Unreleased
 
+## Startup with incomplete data
+
+With a cloud connection the thermostat can send its name and zones before the rest of its configuration.
+
+- Setup now waits for the thermostat's equipment data, so indoor and outdoor units get their model and serial number.
+- Reminder sensors are added when reminders arrive after setup.
+- Requires lennoxs30api 0.3.0.
+
 ## Modern entity names
 
 Entities now use short names relative to their device, for example `Home state` on the `System` device instead of `System_home_state`. Home Assistant builds the entity id from the area, device name and entity name, so the system, zone or equipment name is no longer repeated. Details in the docs - https://github.com/PeteRager/lennoxs30#entity-names-and-entity-ids

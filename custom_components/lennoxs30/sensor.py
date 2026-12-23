@@ -38,6 +38,7 @@ from .ble_device_22v26 import lennox_22v26_sensors
 from .const import (
     MANAGER,
     SIGNAL_BLE_DEVICES_UPDATED,
+    SIGNAL_REMINDERS_UPDATED,
     UNIQUE_ID_SUFFIX_ACTIVE_ALERTS_SENSOR,
     UNIQUE_ID_SUFFIX_ALERT_SENSOR,
     UNIQUE_ID_SUFFIX_DIAG_SENSOR,
@@ -60,9 +61,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     """Set up the home assistant entities."""
     sensor_list = []
     created_ble_devices: set[tuple[str, int]] = set()
+    created_reminders: set[tuple[str, int]] = set()
     manager: Manager = hass.data[DOMAIN][entry.unique_id][MANAGER]
     for system in manager.api.system_list:
-        sensor_list.extend(_create_system_sensors(hass, manager, system, created_ble_devices))
+        sensor_list.extend(_create_system_sensors(hass, manager, system, created_ble_devices, created_reminders))
 
     @callback
     def async_add_ble_sensors(system: lennox_system) -> None:
@@ -74,11 +76,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_BLE_DEVICES_UPDATED.format(entry.entry_id), async_add_ble_sensors))
 
+    @callback
+    def async_add_reminder_sensors(system: lennox_system) -> None:
+        """Add sensors for reminders received after setup."""
+        new_sensors = _create_new_reminder_sensors(hass, manager, system, created_reminders)
+        if len(new_sensors) != 0:
+            _LOGGER.debug("sensor:async_add_reminder_sensors system [%s] adding [%d] sensors", system.sysId, len(new_sensors))
+            async_add_entities(new_sensors, update_before_add=True)
+
+    entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_REMINDERS_UPDATED.format(entry.entry_id), async_add_reminder_sensors))
+
     if len(sensor_list) != 0:
         async_add_entities(sensor_list, update_before_add=True)
 
 
-def _create_system_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system, created_ble_devices: set[tuple[str, int]]) -> list:
+def _create_system_sensors(
+    hass: HomeAssistant,
+    manager: Manager,
+    system: lennox_system,
+    created_ble_devices: set[tuple[str, int]],
+    created_reminders: set[tuple[str, int]],
+) -> list:
     """Create all sensors for a system."""
     sensor_list = []
     if system.outdoorTemperatureStatus != LENNOX_STATUS_NOT_EXIST:
@@ -104,7 +122,7 @@ def _create_system_sensors(hass: HomeAssistant, manager: Manager, system: lennox
     if manager.api.isLANConnection:
         sensor_list.append(WifiRSSISensor(hass, manager, system))
 
-    sensor_list.extend(_create_reminder_sensors(hass, manager, system))
+    sensor_list.extend(_create_new_reminder_sensors(hass, manager, system, created_reminders))
     return sensor_list
 
 
@@ -175,14 +193,19 @@ def _create_zone_sensors(hass: HomeAssistant, manager: Manager, system: lennox_s
     return sensor_list
 
 
-def _create_reminder_sensors(hass: HomeAssistant, manager: Manager, system: lennox_system) -> list:
-    """Create a reminder sensor for each valid reminder slot of a system."""
+def _create_new_reminder_sensors(
+    hass: HomeAssistant, manager: Manager, system: lennox_system, created_reminders: set[tuple[str, int]]
+) -> list:
+    """Create sensors for valid reminder slots that do not have a sensor yet."""
     sensor_list = []
     for reminder in system.reminders.values():
+        key = (system.sysId, reminder.reminder_id)
         # Slots the thermostat marks invalid (e.g. ventilation reminders without a ventilator) are skipped
-        if reminder.kind is not None and reminder.is_valid is not False:
-            _LOGGER.debug("Create S30ReminderSensor system [%s] kind [%s]", system.sysId, reminder.kind)
-            sensor_list.append(S30ReminderSensor(hass, manager, system, reminder))
+        if key in created_reminders or reminder.kind is None or reminder.is_valid is False:
+            continue
+        _LOGGER.debug("Create S30ReminderSensor system [%s] kind [%s]", system.sysId, reminder.kind)
+        created_reminders.add(key)
+        sensor_list.append(S30ReminderSensor(hass, manager, system, reminder))
     return sensor_list
 
 

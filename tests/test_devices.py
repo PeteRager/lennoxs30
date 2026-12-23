@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from lennoxs30api.s30api_async import LENNOX_NONE_STR
+from lennoxs30api.s30api_async import LENNOX_NONE_STR, s30api_async
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
@@ -16,6 +16,7 @@ from homeassistant.helpers import device_registry as dr
 from tests.conftest import (
     LOCAL_SYSTEM_ID,
     LOCAL_SYSTEM_MESSAGE_FILES,
+    MockLennoxApi,
     create_lennox_cloud_config_entry,
     lennox_messages_with_files,
     loadfile,
@@ -93,6 +94,53 @@ class TestTwoSystemCloudAccount:
                 for zone in range(4)
             },
         }
+
+
+class TestEquipmentArrivesAfterZones:
+    """A cloud S30 can send its name and zones before its equipment, setup waits for the equipment."""
+
+    @pytest.fixture(name="lennox_messages")
+    def lennox_messages_fixture(self) -> list[dict]:
+        """Return the messages received by the first message pump."""
+        return [loadfile("config_response_system_02.json")]
+
+    @pytest.fixture(name="lennox_login_response")
+    def lennox_login_response_fixture(self) -> dict:
+        """Return the cloud login response."""
+        return loadfile("login_response.json")
+
+    @pytest.fixture(name="lennox_config_entry")
+    def lennox_config_entry_fixture(self) -> MockConfigEntry:
+        """Return a cloud config entry."""
+        return create_lennox_cloud_config_entry()
+
+    @pytest.fixture(name="later_equipment")
+    def later_equipment_fixture(self, mock_lennox_api: MockLennoxApi) -> None:
+        """Queue the equipment only after the first message pump."""
+        later = [loadfile(name, SYSTEM_2_ID) for name in ("equipments_lcc_singlesetpoint.json", "device_response_lcc.json")]
+        message_pump = mock_lennox_api.message_pump
+
+        async def _message_pump(api: s30api_async) -> bool:
+            received = await message_pump(api)
+            mock_lennox_api.pending.extend(later)
+            later.clear()
+            return received
+
+        mock_lennox_api.message_pump = _message_pump
+
+    @pytest.mark.usefixtures("later_equipment", "load_lennox_config_entry")
+    async def test_devices_have_equipment_details(self, hass: HomeAssistant, lennox_config_entry: MockConfigEntry) -> None:
+        """The controller and units are registered with the details from the equipment messages."""
+        devices = {
+            identifier: device
+            for device in dr.async_entries_for_config_entry(dr.async_get(hass), lennox_config_entry.entry_id)
+            for (_, identifier) in device.identifiers
+        }
+        assert devices[SYSTEM_2_ID].sw_version == "3.81.207"
+        outdoor = devices[f"{SYSTEM_2_ID}_ou"]
+        assert (outdoor.model, outdoor.hw_version) == ("XP20-036-230B04", "5821D09999")
+        indoor = devices[f"{SYSTEM_2_ID}_iu"]
+        assert (indoor.model, indoor.hw_version) == ("CBA38MV-036-230-02", "1621B25999")
 
 
 def _messages_without_outdoor_unit() -> list[dict]:
