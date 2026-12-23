@@ -42,10 +42,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
             _LOGGER.info("Create S30 ventilation switch system [%s]", system.sysId)
             switch = S30VentilationSwitch(hass, manager, system)
             switch_list.append(switch)
-        if manager.allergen_defender_switch:
-            _LOGGER.info("Create S30 allergenDefender switch system [%s]", system.sysId)
-            switch = S30AllergenDefenderSwitch(hass, manager, system)
-            switch_list.append(switch)
+        _LOGGER.info("Create S30 allergenDefender switch system [%s]", system.sysId)
+        switch = S30AllergenDefenderSwitch(hass, manager, system)
+        switch_list.append(switch)
         if system.numberOfZones > 1:
             _LOGGER.info("Create S30 zoning switch system [%s]", system.sysId)
             switch = S30ZoningSwitch(hass, manager, system)
@@ -178,6 +177,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
     _attr_name = "Allergen defender"
+    _attr_entity_registry_enabled_default = False
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the allergen defender switch."""

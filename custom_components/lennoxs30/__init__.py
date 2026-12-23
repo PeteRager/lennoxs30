@@ -35,13 +35,11 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from .const import (
-    CONF_ALLERGEN_DEFENDER_SWITCH,
     CONF_APP_ID,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
     CONF_CREATE_PARAMETERS,
-    CONF_CREATE_SENSORS,
     CONF_FAST_POLL_COUNT,
     CONF_FAST_POLL_INTERVAL,
     CONF_INIT_WAIT_TIME,
@@ -116,6 +114,10 @@ UNTRACKED_STATE_ATTRIBUTES = {
 }
 
 
+# The removed create_sensors option, YAML still accepts it so existing configurations keep loading.
+CONF_CREATE_SENSORS_REMOVED = "create_sensors"
+CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED = "allergen_defender_switch"
+
 CONFIG_SCHEMA = vol.Schema(
     {
         DOMAIN: vol.Schema(
@@ -125,15 +127,16 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Optional(CONF_HOSTS, default="Cloud"): str,
                 vol.Optional(CONF_SCAN_INTERVAL): cv.positive_int,
                 vol.Optional(CONF_FAST_POLL_INTERVAL, default=DEFAULT_FAST_POLL_INTERVAL): cv.positive_float,
-                vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH, default=False): cv.boolean,
+                vol.Optional(CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED): cv.boolean,
                 vol.Optional(CONF_APP_ID): cv.string,
                 vol.Optional(CONF_INIT_WAIT_TIME, default=30): cv.positive_int,
-                vol.Optional(CONF_CREATE_SENSORS, default=False): cv.boolean,
                 vol.Optional(CONF_CREATE_INVERTER_POWER, default=False): cv.boolean,
                 vol.Optional(CONF_PROTOCOL, default="https"): cv.string,
                 vol.Optional(CONF_PII_IN_MESSAGE_LOGS, default=False): cv.boolean,
                 vol.Optional(CONF_MESSAGE_DEBUG_LOGGING, default=True): cv.boolean,
                 vol.Optional(CONF_MESSAGE_DEBUG_FILE, default=""): cv.string,
+                # Removed option, still accepted so existing YAML keeps loading. The value is ignored.
+                vol.Optional(CONF_CREATE_SENSORS_REMOVED): cv.boolean,
             }
         )
     },
@@ -178,10 +181,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         migration_data = {
             CONF_SCAN_INTERVAL: conf_scan_interval,
             CONF_FAST_POLL_INTERVAL: config.get(DOMAIN).get(CONF_FAST_POLL_INTERVAL),
-            CONF_ALLERGEN_DEFENDER_SWITCH: config.get(DOMAIN).get(CONF_ALLERGEN_DEFENDER_SWITCH),
             CONF_APP_ID: config.get(DOMAIN).get(CONF_APP_ID),
             CONF_INIT_WAIT_TIME: config.get(DOMAIN).get(CONF_INIT_WAIT_TIME),
-            CONF_CREATE_SENSORS: config.get(DOMAIN).get(CONF_CREATE_SENSORS),
             CONF_PROTOCOL: config.get(DOMAIN).get(CONF_PROTOCOL),
             CONF_PII_IN_MESSAGE_LOGS: config.get(DOMAIN).get(CONF_PII_IN_MESSAGE_LOGS),
             CONF_MESSAGE_DEBUG_LOGGING: config.get(DOMAIN).get(CONF_MESSAGE_DEBUG_LOGGING),
@@ -222,6 +223,8 @@ g_unique_id_update: dict = {}
 
 def _upgrade_config(config: dict, current_version: int) -> int:
     if current_version == 1:
+        # Version 1 entries created before cloud connections were supported were all local.
+        config.setdefault(CONF_CLOUD_CONNECTION, False)
         config[CONF_FAST_POLL_COUNT] = 10
         config[CONF_TIMEOUT] = DEFAULT_CLOUD_TIMEOUT if config[CONF_CLOUD_CONNECTION] is True else DEFAULT_LOCAL_TIMEOUT
         current_version = 2
@@ -232,10 +235,14 @@ def _upgrade_config(config: dict, current_version: int) -> int:
         if config[CONF_CLOUD_CONNECTION] is False:
             config[CONF_CREATE_PARAMETERS] = False
         current_version = 4
-    # Version 4 to 5 is a unique id update, flag it here.
+    # Version 4 to 5 changes no data, the unique id update is flagged in async_migrate_entry.
     if current_version == 4:
-        g_unique_id_update[4] = True
         current_version = 5
+    # Version 5 to 6 removes the create_sensors and allergen_defender_switch options, which are now always enabled.
+    if current_version == 5:
+        config.pop(CONF_CREATE_SENSORS_REMOVED, None)
+        config.pop(CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED, None)
+        current_version = 6
     return current_version
 
 
@@ -245,6 +252,10 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
     new = {**config_entry.data}
     old_version = config_entry.version
     new_version = _upgrade_config(new, old_version)
+    # Entities and devices created before version 5 need their unique ids updated. Only flag real entries,
+    # not YAML imports, which are created at the current version.
+    if old_version < 5:
+        g_unique_id_update[4] = True
     if new_version > old_version:
         hass.config_entries.async_update_entry(config_entry, data=new, version=new_version)
         _LOGGER.info(
@@ -303,10 +314,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     fast_poll_count = entry.data[CONF_FAST_POLL_COUNT]
     timeout = entry.data[CONF_TIMEOUT]
 
-    allergen_defender_switch = entry.data[CONF_ALLERGEN_DEFENDER_SWITCH]
-
     conf_init_wait_time = entry.data[CONF_INIT_WAIT_TIME]
-    create_sensors = entry.data[CONF_CREATE_SENSORS]
     conf_pii_in_message_logs = entry.data[CONF_PII_IN_MESSAGE_LOGS]
     conf_message_debug_logging = entry.data[CONF_MESSAGE_DEBUG_LOGGING]
     conf_message_debug_file = entry.data[CONF_MESSAGE_DEBUG_FILE]
@@ -316,12 +324,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     _LOGGER.debug(
         "async_setup starting scan_interval [%s] fast_scan_interval[%s] app_id [%s]"
-        " config_init_wait_time [%s] create_sensors [%s] create_inverter_power [%s] create_diagnostic_sensors [%s] timeout [%s]",
+        " config_init_wait_time [%s] create_inverter_power [%s] create_diagnostic_sensors [%s] timeout [%s]",
         poll_interval,
         fast_poll_interval,
         app_id,
         conf_init_wait_time,
-        create_sensors,
         create_inverter_power,
         create_diagnostic_sensors,
         timeout,
@@ -339,11 +346,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             fast_poll_interval=fast_poll_interval,
             fast_poll_count=fast_poll_count,
             timeout=timeout,
-            allergen_defender_switch=allergen_defender_switch,
             app_id=app_id,
             conf_init_wait_time=conf_init_wait_time,
             ip_address=host_name,
-            create_sensors=create_sensors,
             create_inverter_power=create_inverter_power,
             protocol=conf_protocol,
             index=index,
@@ -411,11 +416,9 @@ class Manager:
         fast_poll_interval: float,
         fast_poll_count: int,
         timeout: int,
-        allergen_defender_switch: bool,
         app_id: str,
         conf_init_wait_time: int,
         ip_address: str,
-        create_sensors: bool,
         create_inverter_power: bool,
         protocol: str,
         index: int = 0,
@@ -457,8 +460,6 @@ class Manager:
         self._retrieve_task = None
         self._init_retry_task: asyncio.Task | None = None
         self._reinit_task: asyncio.Task | None = None
-        self.allergen_defender_switch = allergen_defender_switch
-        self.create_sensors: bool = create_sensors
         self.create_inverter_power: bool = create_inverter_power
         self.create_diagnostic_sensors: bool = create_diagnostic_sensors
         self.create_equipment_parameters: bool = create_equipment_parameters
@@ -557,7 +558,7 @@ class Manager:
         self.update_state(DS_CONNECTING)
         await self.connect_subscribe()
         await self.configuration_initialization()
-        # Legacy v4 -> v5 migration hook, remove along with _upgrade_config's unique id flag.
+        # Legacy v4 -> v5 migration hook, remove along with the flag set in async_migrate_entry.
         if len(g_unique_id_update) != 0:  # pragma: no cover
             await self.unique_id_updates()
         # Launch the message pump loop
