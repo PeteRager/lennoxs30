@@ -78,14 +78,19 @@ async def test_reminders_arrive_after_setup(
     send_lennox_message: LennoxMessageSender,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Reminders sent after setup get sensors, and resending them does not add them again."""
+    """Reminders sent after setup get sensors, and later updates do not add them again."""
     assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_REMINDER_0") is None
-    reminders = loadfile("reminders.json", LOCAL_SYSTEM_ID)["Data"]
 
-    await send_lennox_message(reminders)
-    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_REMINDER_0") is not None
+    await send_lennox_message(loadfile("reminders.json", LOCAL_SYSTEM_ID)["Data"])
+    entity_id = entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "HD21212121_REMINDER_0")
+    assert entity_id is not None
 
-    await send_lennox_message(reminders)
+    await send_lennox_message({"reminders": [{"id": 0, "status": {"reminderRemainingPct": 40}}]})
+    assert hass.states.get(entity_id).state == "40"
+
+    # Unlike a percentage update, a change of validity makes the integration look for new reminders again
+    for is_valid in (False, True):
+        await send_lennox_message({"reminders": [{"id": 0, "status": {"isValid": is_valid}}]})
     assert "does not generate unique IDs" not in caplog.text
 
 
