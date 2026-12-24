@@ -984,6 +984,17 @@ async def test_manager_message_pump(manager_us_customary_units: Manager, caplog)
 
 
 @pytest.mark.asyncio
+async def test_manager_publish_callback_triggers_fast_poll(manager_us_customary_units: Manager):
+    """A command accepted by the API wakes the message pump so the result is polled sooner."""
+    manager = manager_us_customary_units
+    manager.mp_wakeup_event.clear()
+
+    manager.api._execute_publish_callbacks("sys-id")
+
+    assert manager.mp_wakeup_event.is_set()
+
+
+@pytest.mark.asyncio
 async def test_manager_get_reinitialize(manager_us_customary_units: Manager):
     """Verify get_reinitialize returns the current reinitialize flag."""
     manager = manager_us_customary_units

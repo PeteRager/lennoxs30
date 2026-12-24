@@ -441,10 +441,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             modes.append(HVACMode.HEAT_COOL)
         return modes
 
-    async def async_trigger_fast_poll(self) -> None:
-        """Triggers a fast poll."""
-        self._manager.mp_wakeup_event.set()
-
     async def async_set_hvac_mode(self, hvac_mode: str) -> None:
         """Set new hvac operation mode."""
         try:
@@ -459,7 +455,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 t_hvac_mode,
             )
             await self._zone.setHVACMode(t_hvac_mode)
-            await self.async_trigger_fast_poll()
         except S30Exception as ex:
             err = f"set_hvac_mode [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
@@ -544,11 +539,9 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 if processed is False:
                     _LOGGER.warning("Ignoring request to cancel away mode because system is not in away mode")
                     return
-                await self.async_trigger_fast_poll()
                 return
             if preset_mode == PRESET_AWAY:
                 await self._system.set_manual_away_mode(True)
-                await self.async_trigger_fast_poll()
                 return
             # Need to cancel away modes before requesting a new preset
             if self._system.get_manual_away_mode():
@@ -562,8 +555,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 await self._zone.setManualMode()
             else:
                 await self._zone.setSchedule(preset_mode)
-
-            await self.async_trigger_fast_poll()
 
         except S30Exception as ex:
             err = f"set_preset_mode [{self.log_name}] [{ex.as_string()}]"
@@ -662,8 +653,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
                 else:
                     await self._zone.perform_setpoint(r_hspC=r_hsp, r_cspC=r_csp)
 
-            await self.async_trigger_fast_poll()
-
         except S30Exception as ex:
             err = f"set_temperature [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(err) from ex
@@ -676,7 +665,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         _LOGGER.info("climate:async_set_fan_mode entity [%s] fanMode [%s]", self.log_name, fan_mode)
         try:
             await self._zone.setFanMode(fan_mode)
-            await self.async_trigger_fast_poll()
 
         except S30Exception as ex:
             err = f"set_fan_mode [{self.log_name}] [{ex.as_string()}]"

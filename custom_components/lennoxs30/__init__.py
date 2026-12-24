@@ -366,6 +366,8 @@ class Manager:
             timeout=timeout,
             cloud_api_version=cloud_api_version,
         )
+        # Every command the API accepts (any set operation) starts a fast poll so the result shows sooner.
+        self.api.register_publish_callback(self._on_publish)
         self._shutdown = False
         self._retrieve_task = None
         self._init_retry_task: asyncio.Task | None = None
@@ -844,6 +846,10 @@ class Manager:
     def get_reinitialize(self) -> bool:
         """Determine if object is reinitializing."""
         return self._reinitialize
+
+    def _on_publish(self, _sys_id: str) -> None:
+        """Wake the message pump to start a fast poll after a command is accepted."""
+        self.mp_wakeup_event.set()
 
     async def message_pump_task(self) -> None:
         """Read and process incoming messages."""

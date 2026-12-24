@@ -142,7 +142,6 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self.log_name)
         try:
             await self._system.ventilation_on()
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_on [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -154,17 +153,12 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         """Turn ventilation off."""
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self.log_name)
         try:
-            called = False
             if self._system.ventilationMode == "on":
                 _LOGGER.debug("ventilation:async_turn_off calling ventilation_off")
                 await self._system.ventilation_off()
-                called = True
             if self._system.ventilationRemainingTime > 0:
                 await self._system.ventilation_timed(0)
                 _LOGGER.debug("ventilation:async_turn_off calling ventilation_timed(0)")
-                called = True
-            if called:
-                self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_off [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -225,7 +219,6 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self.log_name)
         try:
             await self._system.allergenDefender_on()
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_on [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -238,7 +231,6 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self.log_name)
         try:
             await self._system.allergenDefender_off()
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_off [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -294,7 +286,6 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self.log_name)
         try:
             await self._system.set_manual_away_mode(True)
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_on [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -307,7 +298,6 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self.log_name)
         try:
             await self._system.set_manual_away_mode(False)
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_off [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -372,7 +362,6 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self.log_name)
         try:
             await self._system.enable_smart_away(mode=True)
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_on [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -385,7 +374,6 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self.log_name)
         try:
             await self._system.enable_smart_away(mode=False)
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_off [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -450,7 +438,6 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_ON, self.__class__.__name__, self.log_name)
         try:
             await self._system.centralMode_off()
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_on [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex
@@ -463,7 +450,6 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
         _LOGGER.info(LOG_INFO_SWITCH_ASYNC_TURN_OFF, self.__class__.__name__, self.log_name)
         try:
             await self._system.centralMode_on()
-            self._manager.mp_wakeup_event.set()
         except S30Exception as ex:
             msg = f"async_turn_off [{self.log_name}] [{ex.as_string()}]"
             raise HomeAssistantError(msg) from ex

@@ -31,4 +31,4 @@ repos:
         additional_dependencies:
           - pylint==4.2.0
           - pytest-homeassistant==2026.12.0
-          - lennoxs30api==0.3.0
+          - lennoxs30api==0.3.1
