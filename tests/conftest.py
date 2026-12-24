@@ -21,6 +21,7 @@ from pytest_homeassistant.common import MockConfigEntry, assert_setup_component,
 from custom_components.lennoxs30 import DOMAIN, DS_CONNECTED, DS_RETRY_WAIT, Manager
 from custom_components.lennoxs30.const import (
     CONF_APP_ID,
+    CONF_CLOUD_API_VERSION,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
@@ -140,32 +141,29 @@ LOCAL_SYSTEM_MESSAGE_FILES = [
 
 def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
     """Create a config entry for a local connection with all optional entities enabled, overriding any data."""
-    return MockConfigEntry(
-        domain=DOMAIN,
-        version=6,
-        title="10.0.0.1",
-        unique_id="10.0.0.1",
-        data={
-            CONF_CLOUD_CONNECTION: False,
-            CONF_HOST: "10.0.0.1",
-            CONF_APP_ID: "ha_prod",
-            CONF_CREATE_INVERTER_POWER: True,
-            CONF_CREATE_DIAGNOSTICS_SENSORS: True,
-            CONF_CREATE_PARAMETERS: True,
-            CONF_PROTOCOL: "https",
-            # The mocked message pump long-polls, so no wait between polls is needed.
-            CONF_SCAN_INTERVAL: 0,
-            CONF_INIT_WAIT_TIME: 30,
-            CONF_FAST_POLL_INTERVAL: 1.0,
-            CONF_FAST_POLL_COUNT: 5,
-            CONF_TIMEOUT: 30,
-            CONF_PII_IN_MESSAGE_LOGS: False,
-            CONF_MESSAGE_DEBUG_LOGGING: False,
-            CONF_LOG_MESSAGES_TO_FILE: False,
-            CONF_MESSAGE_DEBUG_FILE: "",
-        }
-        | data_overrides,
-    )
+    data = {
+        CONF_CLOUD_CONNECTION: False,
+        CONF_HOST: "10.0.0.1",
+        CONF_APP_ID: "ha_prod",
+        CONF_CREATE_INVERTER_POWER: True,
+        CONF_CREATE_DIAGNOSTICS_SENSORS: True,
+        CONF_CREATE_PARAMETERS: True,
+        CONF_PROTOCOL: "https",
+        # The mocked message pump long-polls, so no wait between polls is needed.
+        CONF_SCAN_INTERVAL: 0,
+        CONF_INIT_WAIT_TIME: 30,
+        CONF_FAST_POLL_INTERVAL: 1.0,
+        CONF_FAST_POLL_COUNT: 5,
+        CONF_TIMEOUT: 30,
+        CONF_PII_IN_MESSAGE_LOGS: False,
+        CONF_MESSAGE_DEBUG_LOGGING: False,
+        CONF_LOG_MESSAGES_TO_FILE: False,
+        CONF_MESSAGE_DEBUG_FILE: "",
+    } | data_overrides
+    if data[CONF_CLOUD_CONNECTION]:
+        # Cloud entries always carry the API version, as set by the version 5 to 6 migration.
+        data.setdefault(CONF_CLOUD_API_VERSION, "v1")
+    return MockConfigEntry(domain=DOMAIN, version=6, title="10.0.0.1", unique_id="10.0.0.1", data=data)
 
 
 @pytest.fixture(name="lennox_config_entry")

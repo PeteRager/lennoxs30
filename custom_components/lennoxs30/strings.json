@@ -9,11 +9,12 @@
           "cloud_connection": "Lennox Cloud Connection:"
         }
       },
-      "cloud": {
+    "cloud": {
         "title": "Define your Lennox S30/E30 connection",
         "data": {
           "email": "Lennox account email",
           "password": "Lennox Account password",
+          "cloud_api_version": "Lennox cloud API version",
           "app_id": "Unique application id to use. See documentation."
         }
       },
@@ -59,6 +60,7 @@
       "init": {
         "data": {
           "password": "Your Lennox Account password",
+          "cloud_api_version": "Lennox cloud API version",
           "app_id": "Unique application id to use. See documentation.",
           "create_inverter_power": "Inverter power sensor",
           "create_diagnostic_sensors": "Diagnostic Sensors",

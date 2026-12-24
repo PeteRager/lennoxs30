@@ -7,6 +7,7 @@ import logging
 import re
 from typing import Any
 
+from lennoxs30api.s30api_async import LennoxCloudApiVersion
 from lennoxs30api.s30exception import EC_LOGIN, S30Exception
 import voluptuous as vol
 
@@ -14,11 +15,12 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, selector
 
 from . import Manager
 from .const import (
     CONF_APP_ID,
+    CONF_CLOUD_API_VERSION,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
@@ -54,10 +56,16 @@ STEP_ONE = vol.Schema(
     }
 )
 
+CLOUD_API_VERSION_OPTIONS = [version.value for version in LennoxCloudApiVersion]
+CLOUD_API_VERSION_SELECTOR = selector.SelectSelector(
+    selector.SelectSelectorConfig(options=CLOUD_API_VERSION_OPTIONS, mode=selector.SelectSelectorMode.DROPDOWN)
+)
+
 STEP_CLOUD = vol.Schema(
     {
         vol.Required(CONF_EMAIL): cv.string,
         vol.Required(CONF_PASSWORD): cv.string,
+        vol.Optional(CONF_CLOUD_API_VERSION, default=LennoxCloudApiVersion.V2.value): CLOUD_API_VERSION_SELECTOR,
         vol.Optional(CONF_APP_ID, default=LENNOX_DEFAULT_CLOUD_APP_ID): cv.string,
     }
 )
@@ -227,12 +235,15 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ip_address = None
             protocol = "https"
             timeout = DEFAULT_CLOUD_TIMEOUT
+            cloud_api_version = user_input[CONF_CLOUD_API_VERSION]
         else:
             email = None
             password = None
             ip_address = user_input[CONF_HOST]
             protocol = user_input[CONF_PROTOCOL]
             timeout = DEFAULT_LOCAL_TIMEOUT
+            # Ignored for local connections, which do not store the cloud API version.
+            cloud_api_version = LennoxCloudApiVersion.V1.value
 
         manager = Manager(
             hass=self.hass,
@@ -251,6 +262,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             message_logging_file=None,
             timeout=timeout,
             fast_poll_count=10,
+            cloud_api_version=cloud_api_version,
         )
         await manager.connect()
         await manager.async_shutdown(None)
@@ -352,6 +364,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                         CONF_PASSWORD,
                         default=self.config_entry.data[CONF_PASSWORD],
                     ): cv.string,
+                    vol.Optional(
+                        CONF_CLOUD_API_VERSION,
+                        default=self.config_entry.data[CONF_CLOUD_API_VERSION],
+                    ): CLOUD_API_VERSION_SELECTOR,
                     vol.Optional(CONF_APP_ID, default=self.config_entry.data[CONF_APP_ID]): cv.string,
                     vol.Optional(
                         CONF_SCAN_INTERVAL,

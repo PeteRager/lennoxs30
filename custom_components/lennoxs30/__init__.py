@@ -13,6 +13,7 @@ from typing import Any
 
 from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception, lennox_system, s30api_async
 from lennoxs30api.lennox_ble import LennoxBle
+from lennoxs30api.s30api_async import LennoxCloudApiVersion
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_CONFIG_TIMEOUT
 
 from homeassistant.config_entries import ConfigEntry
@@ -33,6 +34,7 @@ from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from .const import (
     CONF_APP_ID,
+    CONF_CLOUD_API_VERSION,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
@@ -140,9 +142,12 @@ def _upgrade_config(config: dict, current_version: int) -> int:
     if current_version == 4:
         current_version = 5
     # Version 5 to 6 removes the create_sensors and allergen_defender_switch options, which are now always enabled.
+    # Cloud connections gain the cloud_api_version option, defaulting to the existing v1 behavior.
     if current_version == 5:
         config.pop(CONF_CREATE_SENSORS_REMOVED, None)
         config.pop(CONF_ALLERGEN_DEFENDER_SWITCH_REMOVED, None)
+        if config[CONF_CLOUD_CONNECTION] is True:
+            config.setdefault(CONF_CLOUD_API_VERSION, LennoxCloudApiVersion.V1.value)
         current_version = 6
     return current_version
 
@@ -208,6 +213,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         conf_protocol: str = entry.data[CONF_PROTOCOL]
 
     app_id: str = entry.data.get(CONF_APP_ID)
+    # Local connections do not store a cloud API version, so pass v1 which is ignored.
+    cloud_api_version: str = entry.data[CONF_CLOUD_API_VERSION] if entry.data[CONF_CLOUD_CONNECTION] else LennoxCloudApiVersion.V1.value
 
     poll_interval = entry.data[CONF_SCAN_INTERVAL]
     fast_poll_interval = entry.data[CONF_FAST_POLL_INTERVAL]
@@ -257,6 +264,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             message_logging_file=conf_message_debug_file,
             create_diagnostic_sensors=create_diagnostic_sensors,
             create_equipment_parameters=create_parameters,
+            cloud_api_version=cloud_api_version,
         )
     )
     try:
@@ -327,6 +335,7 @@ class Manager:
         message_logging_file: str | None = None,
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
+        cloud_api_version: str = LennoxCloudApiVersion.V1.value,
     ) -> None:
         """Initialize the manager."""
         self.system_parameter_safety_on = {}
@@ -355,6 +364,7 @@ class Manager:
             message_debug_logging=self._message_debug_logging,
             message_logging_file=self._message_logging_file,
             timeout=timeout,
+            cloud_api_version=cloud_api_version,
         )
         self._shutdown = False
         self._retrieve_task = None

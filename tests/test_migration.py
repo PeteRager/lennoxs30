@@ -9,6 +9,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.lennoxs30 import DOMAIN, g_unique_id_update
 from custom_components.lennoxs30.const import (
     CONF_APP_ID,
+    CONF_CLOUD_API_VERSION,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
@@ -52,6 +53,7 @@ CLOUD_ENTRY_DATA: dict[str, Any] = {
     CONF_CLOUD_CONNECTION: True,
     CONF_EMAIL: TEST_EMAIL,
     CONF_PASSWORD: TEST_PASSWORD,
+    CONF_CLOUD_API_VERSION: "v1",
     CONF_APP_ID: "homeassistant",
     CONF_CREATE_INVERTER_POWER: False,
     CONF_CREATE_DIAGNOSTICS_SENSORS: False,
@@ -72,6 +74,7 @@ OPTIONS_ADDED_IN_VERSION: dict[int, set[str]] = {
     2: {CONF_FAST_POLL_COUNT, CONF_TIMEOUT},
     3: {CONF_CREATE_DIAGNOSTICS_SENSORS},
     4: {CONF_CREATE_PARAMETERS},
+    6: {CONF_CLOUD_API_VERSION},
 }
 
 
