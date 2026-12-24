@@ -2,6 +2,7 @@
 
 from unittest.mock import AsyncMock, MagicMock
 
+from lennoxs30api.s30api_async import APPLICATION_ID_V2
 from lennoxs30api.s30exception import EC_COMMS_ERROR, EC_LOGIN, S30Exception
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -10,6 +11,7 @@ from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.config_flow import host_valid, lennox30_entries
 from custom_components.lennoxs30.const import (
     CONF_APP_ID,
+    CONF_CLOUD_API_VERSION,
     CONF_CLOUD_CONNECTION,
     CONF_CREATE_DIAGNOSTICS_SENSORS,
     CONF_CREATE_INVERTER_POWER,
@@ -43,8 +45,11 @@ LOCAL_USER_INPUT = {CONF_HOST: TEST_HOST}
 CLOUD_USER_INPUT = {CONF_EMAIL: TEST_EMAIL, CONF_PASSWORD: TEST_PASSWORD}
 
 
-async def _start_flow(hass: HomeAssistant, *, cloud: bool) -> ConfigFlowResult:
-    """Start the user flow and select the connection type, returning the cloud or local form."""
+async def _start_flow(hass: HomeAssistant, *, cloud: bool, api_version: str | None = None) -> ConfigFlowResult:
+    """Start the user flow and select the connection type, returning the cloud or local form.
+
+    For cloud connections the API version step is submitted with api_version, or its default when None.
+    """
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
@@ -55,8 +60,14 @@ async def _start_flow(hass: HomeAssistant, *, cloud: bool) -> ConfigFlowResult:
         {CONF_CLOUD_CONNECTION: cloud, CONF_LOCAL_CONNECTION: not cloud},
     )
     assert result["type"] is FlowResultType.FORM
+    assert not result.get("errors")
+    if cloud:
+        assert result["step_id"] == "cloud_api"
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {} if api_version is None else {CONF_CLOUD_API_VERSION: api_version}
+        )
+        assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == ("cloud" if cloud else "local")
-    assert result["errors"] == {}
     return result
 
 
@@ -142,6 +153,7 @@ async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMoc
     assert mock_manager.call_args.kwargs["password"] == TEST_PASSWORD
     assert mock_manager.call_args.kwargs["ip_address"] is None
     assert mock_manager.call_args.kwargs["timeout"] == DEFAULT_CLOUD_TIMEOUT
+    assert mock_manager.call_args.kwargs["cloud_api_version"] == "v2"
     mock_manager.return_value.connect.assert_awaited_once()
     mock_manager.return_value.async_shutdown.assert_awaited_once()
 
@@ -153,8 +165,9 @@ async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMoc
         CONF_CLOUD_CONNECTION: True,
         CONF_EMAIL: TEST_EMAIL,
         CONF_PASSWORD: TEST_PASSWORD,
-        CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
-        CONF_SCAN_INTERVAL: 15,
+        CONF_CLOUD_API_VERSION: "v2",
+        CONF_APP_ID: APPLICATION_ID_V2,
+        CONF_SCAN_INTERVAL: 5,
         CONF_FAST_POLL_INTERVAL: 0.75,
         CONF_FAST_POLL_COUNT: 10,
         CONF_INIT_WAIT_TIME: 60,
@@ -258,6 +271,55 @@ async def test_advanced_step_rejects_out_of_range_values(hass: HomeAssistant, fi
 
     with pytest.raises(InvalidData):
         await hass.config_entries.flow.async_configure(result["flow_id"], {field: value})
+
+
+async def test_cloud_api_step_rejects_unknown_api_version(hass: HomeAssistant, mock_manager: MagicMock) -> None:
+    """Test the cloud API version must be one of the LennoxCloudApiVersion values."""
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_CLOUD_CONNECTION: True, CONF_LOCAL_CONNECTION: False})
+    assert result["step_id"] == "cloud_api"
+
+    with pytest.raises(InvalidData):
+        await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_CLOUD_API_VERSION: "v3"})
+    mock_manager.assert_not_called()
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_cloud_entry_with_v1_api(hass: HomeAssistant, mock_manager: MagicMock) -> None:
+    """Test a cloud connection can select the v1 API and the choice is passed to the connection and saved."""
+    result = await _start_flow(hass, cloud=True, api_version="v1")
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], CLOUD_USER_INPUT)
+    assert result["step_id"] == "advanced"
+    assert mock_manager.call_args.kwargs["cloud_api_version"] == "v1"
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_CLOUD_API_VERSION] == "v1"
+    assert result["data"][CONF_APP_ID] == LENNOX_DEFAULT_CLOUD_APP_ID
+
+
+@pytest.mark.parametrize(
+    ("api_version", "expected_app_id"),
+    [("v1", LENNOX_DEFAULT_CLOUD_APP_ID), ("v2", APPLICATION_ID_V2)],
+)
+async def test_cloud_app_id_default_follows_api_version(
+    hass: HomeAssistant, mock_manager: MagicMock, api_version: str, expected_app_id: str
+) -> None:
+    """Test the app_id used when none is entered depends on the selected API version."""
+    result = await _start_flow(hass, cloud=True, api_version=api_version)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], CLOUD_USER_INPUT)
+
+    assert result["step_id"] == "advanced"
+    assert mock_manager.call_args.kwargs["app_id"] == expected_app_id
+
+
+async def test_local_connection_passes_v1_api_version(hass: HomeAssistant, mock_manager: MagicMock, mock_setup_entry: AsyncMock) -> None:
+    """Test a local connection passes v1, which the local connection ignores and does not store."""
+    result = await _start_flow(hass, cloud=False)
+    await hass.config_entries.flow.async_configure(result["flow_id"], LOCAL_USER_INPUT)
+
+    assert mock_manager.call_args.kwargs["cloud_api_version"] == "v1"
 
 
 @pytest.mark.parametrize(
@@ -390,6 +452,7 @@ LOCAL_OPTION_KEYS = {
 }
 CLOUD_OPTION_KEYS = {
     CONF_PASSWORD,
+    CONF_CLOUD_API_VERSION,
     CONF_APP_ID,
     CONF_SCAN_INTERVAL,
     CONF_INIT_WAIT_TIME,
@@ -423,6 +486,7 @@ def cloud_entry_fixture(hass: HomeAssistant) -> MockConfigEntry:
             CONF_CLOUD_CONNECTION: True,
             CONF_EMAIL: TEST_EMAIL,
             CONF_PASSWORD: TEST_PASSWORD,
+            CONF_CLOUD_API_VERSION: "v1",
             CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
             CONF_SCAN_INTERVAL: 10,
             CONF_FAST_POLL_INTERVAL: 1.0,
@@ -486,6 +550,7 @@ async def test_options_flow_save_cloud(hass: HomeAssistant, cloud_entry: MockCon
     """Test saving cloud options updates the entry, keeps the account and clears an unused debug file."""
     user_input = {
         CONF_PASSWORD: "new_secret",
+        CONF_CLOUD_API_VERSION: "v2",
         CONF_APP_ID: "my_app",
         CONF_SCAN_INTERVAL: 20,
         CONF_INIT_WAIT_TIME: 90,
