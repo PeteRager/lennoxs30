@@ -268,8 +268,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ip_address = user_input[CONF_HOST]
             protocol = user_input[CONF_PROTOCOL]
             timeout = DEFAULT_LOCAL_TIMEOUT
-            # Ignored for local connections, which do not store the cloud API version.
-            cloud_api_version = LennoxCloudApiVersion.V1.value
+            cloud_api_version = None
 
         manager = Manager(
             hass=self.hass,

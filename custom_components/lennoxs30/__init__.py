@@ -213,8 +213,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         conf_protocol: str = entry.data[CONF_PROTOCOL]
 
     app_id: str = entry.data.get(CONF_APP_ID)
-    # Local connections do not store a cloud API version, so pass v1 which is ignored.
-    cloud_api_version: str = entry.data[CONF_CLOUD_API_VERSION] if entry.data[CONF_CLOUD_CONNECTION] else LennoxCloudApiVersion.V1.value
+    cloud_api_version: str | None = entry.data[CONF_CLOUD_API_VERSION] if is_cloud else None
 
     poll_interval = entry.data[CONF_SCAN_INTERVAL]
     fast_poll_interval = entry.data[CONF_FAST_POLL_INTERVAL]
@@ -335,7 +334,7 @@ class Manager:
         message_logging_file: str | None = None,
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
-        cloud_api_version: str = LennoxCloudApiVersion.V1.value,
+        cloud_api_version: str | None = None,
     ) -> None:
         """Initialize the manager."""
         self.system_parameter_safety_on = {}
