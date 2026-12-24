@@ -314,12 +314,12 @@ async def test_cloud_app_id_default_follows_api_version(
     assert mock_manager.call_args.kwargs["app_id"] == expected_app_id
 
 
-async def test_local_connection_passes_v1_api_version(hass: HomeAssistant, mock_manager: MagicMock, mock_setup_entry: AsyncMock) -> None:
-    """Test a local connection passes v1, which the local connection ignores and does not store."""
+async def test_local_connection_passes_no_api_version(hass: HomeAssistant, mock_manager: MagicMock, mock_setup_entry: AsyncMock) -> None:
+    """Test a local connection passes no cloud API version."""
     result = await _start_flow(hass, cloud=False)
     await hass.config_entries.flow.async_configure(result["flow_id"], LOCAL_USER_INPUT)
 
-    assert mock_manager.call_args.kwargs["cloud_api_version"] == "v1"
+    assert mock_manager.call_args.kwargs["cloud_api_version"] is None
 
 
 @pytest.mark.parametrize(
