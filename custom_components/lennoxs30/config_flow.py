@@ -7,7 +7,7 @@ import logging
 import re
 from typing import Any
 
-from lennoxs30api.s30api_async import LennoxCloudApiVersion
+from lennoxs30api.s30api_async import APPLICATION_ID_V2, LennoxCloudApiVersion
 from lennoxs30api.s30exception import EC_LOGIN, S30Exception
 import voluptuous as vol
 
@@ -61,14 +61,31 @@ CLOUD_API_VERSION_SELECTOR = selector.SelectSelector(
     selector.SelectSelectorConfig(options=CLOUD_API_VERSION_OPTIONS, mode=selector.SelectSelectorMode.DROPDOWN)
 )
 
-STEP_CLOUD = vol.Schema(
+STEP_CLOUD_API_VERSION = vol.Schema(
     {
-        vol.Required(CONF_EMAIL): cv.string,
-        vol.Required(CONF_PASSWORD): cv.string,
         vol.Optional(CONF_CLOUD_API_VERSION, default=LennoxCloudApiVersion.V2.value): CLOUD_API_VERSION_SELECTOR,
-        vol.Optional(CONF_APP_ID, default=LENNOX_DEFAULT_CLOUD_APP_ID): cv.string,
     }
 )
+
+
+def default_cloud_app_id(cloud_api_version: str) -> str:
+    """Return the default app_id for a cloud API version."""
+    if cloud_api_version == LennoxCloudApiVersion.V1.value:
+        return LENNOX_DEFAULT_CLOUD_APP_ID
+    # Stub: the V2 default is shared by all installs. Replace with a per-install generator when the API provides one.
+    return APPLICATION_ID_V2
+
+
+def cloud_schema(cloud_api_version: str) -> vol.Schema:
+    """Return the cloud connection schema with the app_id default for the selected API version."""
+    return vol.Schema(
+        {
+            vol.Required(CONF_EMAIL): cv.string,
+            vol.Required(CONF_PASSWORD): cv.string,
+            vol.Optional(CONF_APP_ID, default=default_cloud_app_id(cloud_api_version)): cv.string,
+        }
+    )
+
 
 STEP_LOCAL = vol.Schema(
     {
@@ -155,15 +172,24 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 update_dict = {CONF_CLOUD_CONNECTION: cloud_connection}
                 self.config_input.update(update_dict)
                 if cloud_connection:
-                    return await self.async_step_cloud()
+                    return await self.async_step_cloud_api()
                 return await self.async_step_local()
 
         return self.async_show_form(step_id="user", data_schema=STEP_ONE, errors=errors)
+
+    async def async_step_cloud_api(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Select the cloud API version, which determines the app_id default in the cloud step."""
+        _LOGGER.debug("async_step_cloud_api user_input [%s]", dict_redact_fields(user_input))
+        if user_input is not None:
+            self.config_input.update(user_input)
+            return await self.async_step_cloud()
+        return self.async_show_form(step_id="cloud_api", data_schema=STEP_CLOUD_API_VERSION)
 
     async def async_step_cloud(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
         errors = {}
         _LOGGER.debug("async_step_cloud user_input [%s]", dict_redact_fields(user_input))
+        cloud_api_version = self.config_input[CONF_CLOUD_API_VERSION]
         if user_input is not None:
             # Must match the unique id create_entry assigns, so duplicates are detected before connecting.
             await self.async_set_unique_id(DOMAIN + "_" + redact_email(user_input[CONF_EMAIL]))
@@ -178,7 +204,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors["base"] = "unable_to_connect_login"
                 else:
                     errors["base"] = "unable_to_connect_cloud"
-        return self.async_show_form(step_id="cloud", data_schema=STEP_CLOUD, errors=errors)
+        return self.async_show_form(step_id="cloud", data_schema=cloud_schema(cloud_api_version), errors=errors)
 
     async def async_step_local(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
@@ -235,7 +261,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ip_address = None
             protocol = "https"
             timeout = DEFAULT_CLOUD_TIMEOUT
-            cloud_api_version = user_input[CONF_CLOUD_API_VERSION]
+            cloud_api_version = self.config_input[CONF_CLOUD_API_VERSION]
         else:
             email = None
             password = None

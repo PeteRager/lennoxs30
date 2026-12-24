@@ -9,12 +9,17 @@
           "cloud_connection": "Lennox Cloud Connection:"
         }
       },
+      "cloud_api": {
+        "title": "Select the Lennox cloud API version",
+        "data": {
+          "cloud_api_version": "Lennox cloud API version"
+        }
+      },
     "cloud": {
         "title": "Define your Lennox S30/E30 connection",
         "data": {
           "email": "Lennox account email",
           "password": "Lennox Account password",
-          "cloud_api_version": "Lennox cloud API version",
           "app_id": "Unique application id to use. See documentation."
         }
       },
