@@ -167,7 +167,7 @@ async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMoc
         CONF_PASSWORD: TEST_PASSWORD,
         CONF_CLOUD_API_VERSION: "v2",
         CONF_APP_ID: APPLICATION_ID_V2,
-        CONF_SCAN_INTERVAL: 15,
+        CONF_SCAN_INTERVAL: 5,
         CONF_FAST_POLL_INTERVAL: 0.75,
         CONF_FAST_POLL_COUNT: 10,
         CONF_INIT_WAIT_TIME: 60,

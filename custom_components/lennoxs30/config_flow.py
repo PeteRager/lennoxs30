@@ -135,7 +135,7 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def get_advanced_schema(self, is_cloud: bool) -> vol.Schema:
         """Return the schema based on whether cloud or local."""
         if is_cloud:
-            scan_interval = 15
+            scan_interval = 5
             conf_wait_time = 60
             timeout = DEFAULT_CLOUD_TIMEOUT
         else:
