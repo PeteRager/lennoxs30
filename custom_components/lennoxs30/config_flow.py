@@ -7,7 +7,7 @@ import logging
 import re
 from typing import Any
 
-from lennoxs30api.s30api_async import APPLICATION_ID_V2, LennoxCloudApiVersion
+from lennoxs30api.s30api_async import LennoxCloudApiVersion, s30api_async
 from lennoxs30api.s30exception import EC_LOGIN, S30Exception
 import voluptuous as vol
 
@@ -72,8 +72,7 @@ def default_cloud_app_id(cloud_api_version: str) -> str:
     """Return the default app_id for a cloud API version."""
     if cloud_api_version == LennoxCloudApiVersion.V1.value:
         return LENNOX_DEFAULT_CLOUD_APP_ID
-    # Stub: the V2 default is shared by all installs. Replace with a per-install generator when the API provides one.
-    return APPLICATION_ID_V2
+    return s30api_async.generate_v2_app_id()
 
 
 def cloud_schema(cloud_api_version: str) -> vol.Schema:
