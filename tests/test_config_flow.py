@@ -44,6 +44,7 @@ TEST_PASSWORD = "secret"
 LOCAL_USER_INPUT = {CONF_HOST: TEST_HOST}
 CLOUD_USER_INPUT = {CONF_EMAIL: TEST_EMAIL, CONF_PASSWORD: TEST_PASSWORD}
 GENERATED_V2_APP_ID = "generated-v2-app-id"
+V2_APP_ID = "mapp0123456789012345678"
 
 
 async def _start_flow(hass: HomeAssistant, *, cloud: bool, api_version: str | None = None) -> ConfigFlowResult:
@@ -558,7 +559,7 @@ async def test_options_flow_save_cloud(hass: HomeAssistant, cloud_entry: MockCon
     user_input = {
         CONF_PASSWORD: "new_secret",
         CONF_CLOUD_API_VERSION: "v2",
-        CONF_APP_ID: "my_app",
+        CONF_APP_ID: V2_APP_ID,
         CONF_SCAN_INTERVAL: 20,
         CONF_INIT_WAIT_TIME: 90,
         CONF_FAST_POLL_INTERVAL: 0.5,
@@ -588,6 +589,57 @@ async def test_options_flow_save_local_clears_unused_debug_file(hass: HomeAssist
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert local_entry.data[CONF_MESSAGE_DEBUG_FILE] == ""
+
+
+@pytest.mark.parametrize(
+    ("old_version", "old_app_id", "new_version", "entered_app_id", "expected_default"),
+    [
+        ("v1", LENNOX_DEFAULT_CLOUD_APP_ID, "v2", LENNOX_DEFAULT_CLOUD_APP_ID, GENERATED_V2_APP_ID),
+        ("v2", V2_APP_ID, "v1", V2_APP_ID, LENNOX_DEFAULT_CLOUD_APP_ID),
+        ("v1", LENNOX_DEFAULT_CLOUD_APP_ID, "v2", "12345678901234567", GENERATED_V2_APP_ID),
+    ],
+)
+async def test_options_flow_cloud_api_switch_replaces_app_id_not_in_new_format(
+    hass: HomeAssistant,
+    cloud_entry: MockConfigEntry,
+    old_version: str,
+    old_app_id: str,
+    new_version: str,
+    entered_app_id: str,
+    expected_default: str,
+) -> None:
+    """Test switching API version with an app_id not in the new version's format shows an error and the new default, without saving."""
+    hass.config_entries.async_update_entry(
+        cloud_entry, data=cloud_entry.data | {CONF_CLOUD_API_VERSION: old_version, CONF_APP_ID: old_app_id}
+    )
+    original_data = dict(cloud_entry.data)
+    result = await hass.config_entries.options.async_init(cloud_entry.entry_id)
+
+    with patch.object(s30api_async, "generate_v2_app_id", return_value=GENERATED_V2_APP_ID):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {CONF_CLOUD_API_VERSION: new_version, CONF_APP_ID: entered_app_id, CONF_PASSWORD: TEST_PASSWORD},
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_APP_ID: "invalid_app_id"}
+    defaults = {str(key): key.default() for key in result["data_schema"].schema}
+    assert defaults[CONF_CLOUD_API_VERSION] == new_version
+    assert defaults[CONF_APP_ID] == expected_default
+    assert cloud_entry.data == original_data
+
+
+async def test_options_flow_cloud_v1_to_v2_keeps_v2_app_id(hass: HomeAssistant, cloud_entry: MockConfigEntry) -> None:
+    """Test switching to v2 saves an app_id already in the v2 format."""
+    result = await hass.config_entries.options.async_init(cloud_entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_CLOUD_API_VERSION: "v2", CONF_APP_ID: V2_APP_ID, CONF_PASSWORD: TEST_PASSWORD},
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert cloud_entry.data[CONF_APP_ID] == V2_APP_ID
 
 
 @pytest.mark.usefixtures("cloud_entry")

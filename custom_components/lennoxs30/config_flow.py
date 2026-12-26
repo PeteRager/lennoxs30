@@ -308,6 +308,19 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             dict_redact_fields(user_input),
             dict_redact_fields(self.config_entry.data),
         )
+        if user_input is not None and self.config_entry.data[CONF_CLOUD_CONNECTION]:
+            # An app_id not in the new API version's format will not work after switching; replace it with the default.
+            new_api_version = user_input[CONF_CLOUD_API_VERSION]
+            app_id_format = s30api_async.identify_app_id(user_input[CONF_APP_ID])
+            if new_api_version != self.config_entry.data[CONF_CLOUD_API_VERSION] and app_id_format != LennoxCloudApiVersion(
+                new_api_version
+            ):
+                return self._async_show_cloud_form(
+                    new_api_version,
+                    default_cloud_app_id(new_api_version),
+                    {CONF_APP_ID: "invalid_app_id"},
+                )
+
         if user_input is not None:
             if CONF_HOST in self.config_entry.data:
                 user_input[CONF_HOST] = self.config_entry.data[CONF_HOST]
@@ -380,6 +393,14 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 ),
             )
         # Cloud Connection
+        return self._async_show_cloud_form(
+            self.config_entry.data[CONF_CLOUD_API_VERSION],
+            self.config_entry.data[CONF_APP_ID],
+            {},
+        )
+
+    def _async_show_cloud_form(self, cloud_api_version: str, app_id: str, errors: dict[str, str]) -> ConfigFlowResult:
+        """Show the cloud connection options with the given API version and app_id as defaults."""
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -390,9 +411,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     ): cv.string,
                     vol.Optional(
                         CONF_CLOUD_API_VERSION,
-                        default=self.config_entry.data[CONF_CLOUD_API_VERSION],
+                        default=cloud_api_version,
                     ): CLOUD_API_VERSION_SELECTOR,
-                    vol.Optional(CONF_APP_ID, default=self.config_entry.data[CONF_APP_ID]): cv.string,
+                    vol.Optional(CONF_APP_ID, default=app_id): cv.string,
                     vol.Optional(
                         CONF_SCAN_INTERVAL,
                         default=self.config_entry.data[CONF_SCAN_INTERVAL],
@@ -430,4 +451,5 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     ): cv.string,
                 }
             ),
+            errors=errors,
         )
