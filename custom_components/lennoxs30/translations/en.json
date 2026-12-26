@@ -86,6 +86,9 @@
             "description": "Set the options for the connection",
             "title": "Options"
         }
+    },
+    "error": {
+      "invalid_app_id": "The app id is not valid for the selected cloud API version and will not work. The default app id for that version has been entered."
     }
   }
 }
