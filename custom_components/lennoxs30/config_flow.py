@@ -15,7 +15,6 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.core import HomeAssistant, callback
-<<<<<<< HEAD
 from homeassistant.helpers import config_validation as cv, selector
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 

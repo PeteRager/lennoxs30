@@ -648,11 +648,11 @@ async def test_options_flow_keeps_values_not_shown(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
 
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_CREATE_SENSORS: False})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_CREATE_PARAMETERS: False})
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.data["not_shown"] == "kept"
-    assert entry.data[CONF_CREATE_SENSORS] is False
+    assert entry.data[CONF_CREATE_PARAMETERS] is False
 
 
 @pytest.mark.usefixtures("cloud_entry")
