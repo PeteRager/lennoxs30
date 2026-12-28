@@ -1,4 +1,4 @@
-# Unreleased
+# 2026.12.3
 
 Requires lennoxs30api 0.3.2.
 
