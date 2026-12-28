@@ -10,12 +10,13 @@ from custom_components.lennoxs30 import DOMAIN
 from custom_components.lennoxs30.const import VENTILATION_EQUIPMENT_ID
 from custom_components.lennoxs30.switch import S30VentilationSwitch
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
-from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
+from homeassistant.const import STATE_OFF, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from tests.conftest import LOCAL_SYSTEM_ID, LennoxMessageSender, lennox_messages_with_files
+from tests.ha_compat import TargetKey
 
 VENTILATION_UNIQUE_ID = "HD21212121_VST"
 

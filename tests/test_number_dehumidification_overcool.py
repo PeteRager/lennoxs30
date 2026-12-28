@@ -8,13 +8,14 @@ import pytest
 
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
-from homeassistant.const import Platform, TargetKey, UnitOfTemperature
+from homeassistant.const import Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
 from tests.conftest import LennoxMessageSender
+from tests.ha_compat import TargetKey
 
 DEHUMIDIFICATION_OVERCOOL_UNIQUE_ID = "HD21212121_DOC"
 

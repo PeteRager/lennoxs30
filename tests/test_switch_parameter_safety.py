@@ -9,10 +9,12 @@ from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
-from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
+from homeassistant.const import STATE_OFF, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
+
+from tests.ha_compat import TargetKey
 
 PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
 

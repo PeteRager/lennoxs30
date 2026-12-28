@@ -9,8 +9,15 @@ permissions:
 
 jobs:
   tests:
-    name: Run pytest
+    name: Run pytest (pytest-homeassistant ${{ matrix.pytest-homeassistant }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Home Assistant versions from the hacs.json minimum through the current release.
+        # Only .0 releases are published for pytest-homeassistant; each pins the matching HA version.
+        pytest-homeassistant: ["2026.11.0", "2026.12.0"]
 
     steps:
       - name: Checkout
@@ -24,7 +31,9 @@ jobs:
           cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          grep -v '^pytest-homeassistant==' requirements.txt > requirements-matrix.txt
+          pip install -r requirements-matrix.txt "pytest-homeassistant==${{ matrix.pytest-homeassistant }}"
 
       - name: Run tests
         run: pytest

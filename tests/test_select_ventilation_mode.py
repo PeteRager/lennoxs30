@@ -13,12 +13,13 @@ import pytest
 
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.select import DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
-from homeassistant.const import Platform, TargetKey
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from tests.conftest import LennoxMessageSender
+from tests.ha_compat import TargetKey
 
 VENTILATION_MODE_SELECT = "HD21212121_VENT_SELECT"
 

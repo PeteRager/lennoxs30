@@ -13,6 +13,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
+from tests.ha_compat import HA_2026_12_OR_LATER
+
 ZONE_0_CLIMATE = "HD21212121_0_T"
 ZONE_2_CLIMATE = "HD21212121_2_T"
 INACTIVE_ZONE_3_CLIMATE = "HD21212121_3_T"
@@ -65,6 +67,7 @@ async def test_climate_setup_no_entities_logs_error(caplog: pytest.LogCaptureFix
 
 @pytest.mark.parametrize("unit_system", [METRIC_SYSTEM, US_CUSTOMARY_SYSTEM], ids=["metric", "imperial"])
 @pytest.mark.usefixtures("entity_registry_enabled_by_default", "load_lennox_config_entry")
+@pytest.mark.skipif(not HA_2026_12_OR_LATER, reason="Snapshot includes TEMPERATURE_UNIT capability, emitted from HA 2026.12")
 async def test_climate_snapshot(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,

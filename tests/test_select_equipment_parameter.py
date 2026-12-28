@@ -11,12 +11,13 @@ import pytest
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.select import DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform, TargetKey
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from tests.conftest import LennoxMessageSender, fire_parameter_safety_rearm
+from tests.ha_compat import TargetKey
 
 EQUIPMENT_PARAMETER_SELECT = "HD21212121_EPS_0_130"
 PARAMETER_SAFETY_UNIQUE_ID = "HD21212121_SW_PAR_SAFE"
