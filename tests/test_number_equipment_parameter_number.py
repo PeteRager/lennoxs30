@@ -10,13 +10,14 @@ import pytest
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
-from homeassistant.const import EntityCategory, Platform, TargetKey
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 
 from tests.conftest import LennoxMessageSender, fire_parameter_safety_rearm
+from tests.ha_compat import TargetKey
 
 # Equipment 0 is the zoning controller, pid 72 is the temperature reading calibration (degrees F).
 CALIBRATION_UNIQUE_ID = "HD21212121_EPN_0_72"

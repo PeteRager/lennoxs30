@@ -8,12 +8,13 @@ import pytest
 
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
-from homeassistant.const import STATE_OFF, STATE_ON, Platform, TargetKey
+from homeassistant.const import STATE_OFF, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from tests.conftest import LennoxMessageSender
+from tests.ha_compat import TargetKey
 
 MANUAL_AWAY_MODE_UNIQUE_ID = "HD21212121_SW_MA"
 SMART_AWAY_ENABLE_UNIQUE_ID = "HD21212121_SW_SAE"

@@ -17,12 +17,13 @@ import pytest
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.climate.const import HVACMode
 from homeassistant.components.select import ATTR_OPTION, DOMAIN as SELECT_DOMAIN, SERVICE_SELECT_OPTION
-from homeassistant.const import STATE_UNKNOWN, Platform, TargetKey
+from homeassistant.const import STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from tests.conftest import LOCAL_SYSTEM_ID, LOCAL_SYSTEM_MESSAGE_FILES, LennoxMessageSender, loadfile
+from tests.ha_compat import TargetKey
 
 ZONE_0_MODE_SELECT = "HD21212121_0_T_ZONE_MODE_SELECT"
 ZONE_1_MODE_SELECT = "HD21212121_1_T_ZONE_MODE_SELECT"

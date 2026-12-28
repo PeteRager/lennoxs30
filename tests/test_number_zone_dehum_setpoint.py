@@ -8,12 +8,13 @@ import pytest
 
 from custom_components.lennoxs30 import DOMAIN
 from homeassistant.components.number import ATTR_VALUE, DOMAIN as NUMBER_DOMAIN, SERVICE_SET_VALUE
-from homeassistant.const import Platform, TargetKey
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from tests.conftest import LennoxMessageSender
+from tests.ha_compat import TargetKey
 
 UPPER_FLOOR_ZONE_ID = 1
 UPPER_FLOOR_UNIQUE_ID = "HD21212121_1_T_DEHUM_SETPOINT"
