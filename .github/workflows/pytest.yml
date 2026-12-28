@@ -8,16 +8,35 @@ permissions:
   contents: read
 
 jobs:
+  matrix:
+    name: Resolve pytest-homeassistant versions
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+
+      - name: Compute versions from hacs.json
+        id: versions
+        run: echo "versions=$(python .github/scripts/ha_matrix.py)" >> "$GITHUB_OUTPUT"
+
   tests:
     name: Run pytest (pytest-homeassistant ${{ matrix.pytest-homeassistant }})
+    needs: matrix
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        # Home Assistant versions from the hacs.json minimum through the current release.
-        # Only .0 releases are published for pytest-homeassistant; each pins the matching HA version.
-        pytest-homeassistant: ["2026.11.0", "2026.12.0"]
+        # Floor from hacs.json through the latest .0 release of pytest-homeassistant.
+        pytest-homeassistant: ${{ fromJSON(needs.matrix.outputs.versions) }}
 
     steps:
       - name: Checkout
