@@ -67,6 +67,13 @@ def mock_zeroconf_setup() -> Generator[None]:
 
 
 @pytest.fixture(autouse=True)
+def reset_first_entry_id() -> Generator[None]:
+    """Isolate the primary connection marker for tests that call setup directly."""
+    with patch("custom_components.lennoxs30._FIRST_ENTRY_ID", None):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def disable_device_registry(hass, request):
     """Stub out device registry creation unless the test loads a config entry."""
     # Tests that load the integration through a config entry need the real device registry.
