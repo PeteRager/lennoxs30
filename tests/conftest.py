@@ -388,7 +388,7 @@ async def load_lennox_config_entry_fixture(
     """Set up the integration from the config entry, unloading it before the API mock is removed."""
     hass.config.units = unit_system
     lennox_config_entry.add_to_hass(hass)
-    with patch("custom_components.lennoxs30._FIRST_ENTRY_TITLE", None):
+    with patch("custom_components.lennoxs30._FIRST_ENTRY_ID", None):
         assert await hass.config_entries.async_setup(lennox_config_entry.entry_id)
         await hass.async_block_till_done()
     assert lennox_config_entry.state is config_entries.ConfigEntryState.LOADED

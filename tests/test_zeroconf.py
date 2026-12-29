@@ -13,6 +13,7 @@ from homeassistant.config_entries import SOURCE_ZEROCONF, ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.loader import async_get_zeroconf
 
@@ -129,6 +130,19 @@ async def test_discovery_ignores_known_serial_at_new_address(hass: HomeAssistant
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == HOSTNAME
+
+
+@pytest.mark.usefixtures("load_lennox_config_entry")
+async def test_discovery_ignores_known_controller_identifier_at_new_address(hass: HomeAssistant, lennox_config_entry) -> None:
+    """Test legacy IP entries match an already-registered controller identity."""
+    entry = lennox_config_entry
+    dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, SERIAL)})
+
+    result = await _discover(hass, replace(SERVICE_INFO, ip_address=ip_address("192.0.2.20")))
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.data[CONF_HOST] == "10.0.0.1"
 
 
 async def test_discovery_leaves_other_entries_unchanged(hass: HomeAssistant) -> None:

@@ -15,7 +15,7 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import config_validation as cv, selector
+from homeassistant.helpers import config_validation as cv, device_registry as dr, selector
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from . import Manager
@@ -126,7 +126,13 @@ def host_valid(hostport: str) -> bool:
     """Return True if hostname or IP address is valid."""
     # We allow an host:port syntax.
     splits = hostport.split(":")
+    if len(splits) > 2:
+        return False
     host = splits[0]
+    if len(splits) == 2 and (not splits[1].isdigit() or not 1 <= int(splits[1]) <= 65535):
+        return False
+    if not host:
+        return False
     try:
         if ipaddress.ip_address(host).version == 4:
             return True
@@ -156,6 +162,20 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def _host_in_configuration_exists(self, host: str) -> bool:
         """Return True if host exists in configuration."""
         return host in lennox30_entries(self.hass)
+
+    def _identity_in_configuration_exists(self, identity: str) -> bool:
+        """Return True if a local entry already owns the discovered thermostat identity."""
+        identity = identity.lower()
+        device_registry = dr.async_get(self.hass)
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if entry.data.get(CONF_CLOUD_CONNECTION, False):
+                continue
+            if entry.unique_id and entry.unique_id.lower() == f"{DOMAIN}_{identity}":
+                return True
+            for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+                if any(identifier[0] == DOMAIN and identifier[1].lower() == identity for identifier in device.identifiers):
+                    return True
+        return False
 
     def get_advanced_schema(self, is_cloud: bool) -> vol.Schema:
         """Return the schema based on whether cloud or local."""
@@ -303,6 +323,8 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="already_configured")
         identity = _discovered_identity(discovery_info)
         if identity:
+            if self._identity_in_configuration_exists(identity):
+                return self.async_abort(reason="already_configured")
             self._discovered_unique_id = f"{DOMAIN}_{identity}"
             await self.async_set_unique_id(self._discovered_unique_id)
             self._abort_if_unique_id_configured()

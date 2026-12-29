@@ -434,6 +434,11 @@ async def test_local_invalid_hostname(hass: HomeAssistant, mock_manager: MagicMo
         ("localhost", True),
         ("mydomain.google.com", True),
         ("mydomain.google.com:444", True),
+        ("mydomain.google.com:0", False),
+        ("mydomain.google.com:65536", False),
+        ("mydomain.google.com:notaport", False),
+        ("mydomain.google.com:443:443", False),
+        (":443", False),
         ("<>DDDD>", False),
     ],
 )

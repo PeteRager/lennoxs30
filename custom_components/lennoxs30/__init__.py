@@ -172,8 +172,9 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
     return True
 
 
-# Track the title of the first entry, it gets the S30.State object
-_FIRST_ENTRY_TITLE: str = None
+# Track the ID of the first entry, it gets the S30.State object. The ID is stable
+# when a local entry's title changes during reconfigure.
+_FIRST_ENTRY_ID: str | None = None
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -185,11 +186,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # Determine if this is the first entry that gets S30.State.
-    global _FIRST_ENTRY_TITLE  # noqa: PLW0603
+    global _FIRST_ENTRY_ID  # noqa: PLW0603
     index: int = 1
-    if _FIRST_ENTRY_TITLE is None:
-        _FIRST_ENTRY_TITLE = entry.title
-    if entry.title == _FIRST_ENTRY_TITLE:
+    if _FIRST_ENTRY_ID is None:
+        _FIRST_ENTRY_ID = entry.entry_id
+    if entry.entry_id == _FIRST_ENTRY_ID:
         index = 0
 
     is_cloud = entry.data[CONF_CLOUD_CONNECTION]
@@ -485,6 +486,10 @@ class Manager:
         # Since there is no change detection implemented to update device attributes like SW version - alwayas reinit
         await self.create_devices()
         # Only add entities the first time, on reconnect we do not need to add them again
+        if self._registered_serial is None:
+            # The first setup may have created the controller device after the initial
+            # registry lookup. Cache its identity for later reconnects in this session.
+            self._registered_serial = self._find_registered_serial()
         if self._climate_entities_initialized is False:
             await self._hass.config_entries.async_forward_entry_setups(self._config, PLATFORMS)
             self._climate_entities_initialized = True
