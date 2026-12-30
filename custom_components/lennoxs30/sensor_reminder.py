@@ -41,6 +41,8 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
     _unrecorded_attributes = frozenset(
         {"kind", "expiry_type", "reminder_time", "remaining_runtime", "set_time", "expiry_time", "expired_time", "viewed"}
     )
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, reminder: LennoxReminder) -> None:
         """Initialize the reminder sensor."""
@@ -51,8 +53,6 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         # Only reminders configured on the thermostat are enabled by default
         self._attr_entity_registry_enabled_default = reminder.enabled is True
         self._attr_unique_id = (system.unique_id + UNIQUE_ID_SUFFIX_REMINDER + str(reminder.reminder_id)).replace("-", "")
-        self._attr_native_unit_of_measurement = PERCENTAGE
-        self._attr_state_class = SensorStateClass.MEASUREMENT
         self._attr_device_info = {
             "identifiers": {(LENNOX_DOMAIN, system.unique_id)},
         }

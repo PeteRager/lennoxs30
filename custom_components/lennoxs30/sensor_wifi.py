@@ -8,7 +8,7 @@ from lennoxs30api import lennox_system
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity import EntityCategory
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -20,11 +20,20 @@ _LOGGER = logging.getLogger(__name__)
 class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
     """WiFi RSSI diagnostic sensor."""
 
+    _attr_name = "WiFi RSSI"
+    _attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT
+    _attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the WiFi RSSI sensor."""
         super().__init__(manager, system)
         self._hass = hass
-        self._attr_name = "WiFi RSSI"
+        self._attr_unique_id = (system.unique_id + UNIQUE_ID_SUFFIX_WIFI_RSSI).replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(LENNOX_DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -51,11 +60,6 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_WIFI_RSSI).replace("-", "")
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         attrs: dict[str, Any] = {}
@@ -73,30 +77,3 @@ class WifiRSSISensor(S30BaseEntityMixin, SensorEntity):
     def native_value(self) -> int | None:
         """Return the WiFi RSSI value."""
         return self._system.wifi_rssi
-
-    @property
-    def native_unit_of_measurement(self) -> str:
-        """Return the native unit of measurement."""
-        return SIGNAL_STRENGTH_DECIBELS_MILLIWATT
-
-    @property
-    def device_class(self) -> SensorDeviceClass:
-        """Return the device class."""
-        return SensorDeviceClass.SIGNAL_STRENGTH
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(LENNOX_DOMAIN, self._system.unique_id)},
-        }
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return the entity category."""
-        return EntityCategory.DIAGNOSTIC
