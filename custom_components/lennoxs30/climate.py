@@ -42,7 +42,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import Manager
@@ -95,6 +94,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     # The zone device supplies the name, so the entity takes the device name.
     _attr_name = None
+    _attr_fan_modes = FAN_MODES
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
         """Initialize the climate device."""
@@ -102,6 +102,16 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         self.hass: HomeAssistant = hass
         self._zone = zone
         self._enable_turn_on_off_backwards_compatibility = False
+        self._attr_unique_id = zone.unique_id
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, zone.unique_id)},
+        }
+        if self._manager.is_metric is False:
+            self._attr_native_temperature_unit = UnitOfTemperature.FAHRENHEIT
+            self._attr_target_temperature_step = 1.0
+        else:
+            self._attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+            self._attr_target_temperature_step = 0.5
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -121,11 +131,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
             ],
         )
         await super().async_added_to_hass()
-
-    @property
-    def unique_id(self) -> str:
-        """Returns unique identifier for this entity."""
-        return self._zone.unique_id
 
     def zone_update_callback(self) -> None:
         """Trigger Callbacks for zone changes that affect this entity."""
@@ -204,18 +209,11 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         _LOGGER.debug("climate:supported_features entity [%s] support_flags [%d]", self.log_name, SUPPORT_FLAGS)
         return mask
 
-    @property
-    def native_temperature_unit(self) -> UnitOfTemperature:
-        """Return the unit of measurement used by the device."""
-        if self._manager.is_metric is False:
-            return UnitOfTemperature.FAHRENHEIT
-        return UnitOfTemperature.CELSIUS
-
     # Compatibility for Home Assistant < 2026.11.0; remove in 2027.3.0.
     @property
     def temperature_unit(self) -> UnitOfTemperature:  # pragma: no cover
         """Return the unit of measurement."""
-        return self.native_temperature_unit
+        return self._attr_native_temperature_unit
 
     @property
     def _min_heat_cool_temp(self) -> float:
@@ -376,13 +374,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("climate:hvac_mode entity [%s] mode [%s]", self.log_name, r)
         return r
-
-    @property
-    def target_temperature_step(self) -> float:
-        """Return the step size for setting temperatures."""
-        if self._manager.is_metric is False:
-            return 1.0
-        return 0.5
 
     @property
     def max_humidity(self) -> float | None:
@@ -568,11 +559,6 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         """Return the current fan mode."""
         return self._zone.getFanMode()
 
-    @property
-    def fan_modes(self) -> list[str]:
-        """Return the list of available fan modes."""
-        return FAN_MODES
-
     async def async_set_temperature(self, **kwargs: dict[str, Any]) -> None:
         """Set new target temperature."""
         r_hvac_mode = None
@@ -672,10 +658,3 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
         except Exception as ex:
             err = f"set_fan_mode unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self.unique_id)},
-        }
