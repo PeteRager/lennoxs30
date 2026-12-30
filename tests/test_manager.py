@@ -99,15 +99,34 @@ async def test_manager_configuration_initialization(manager: Manager, caplog):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("blank_name", [None, "", "   "])
-async def test_manager_configuration_initialization_proceeds_without_zone_names_after_timeout(
-    manager: Manager, caplog, blank_name: str | None
-):
-    """Verify configuration initialization waits for zone names, then proceeds with active zones."""
+@pytest.mark.parametrize("blank_name", ["", "   "])
+async def test_manager_configuration_initialization_accepts_blank_zone_name(manager: Manager, caplog, blank_name: str):
+    """Verify a blank zone name, as sent by non-zoned systems, completes initialization without waiting."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
     active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
     active_zone.name = blank_name
+
+    with (
+        caplog.at_level(logging.WARNING),
+        patch.object(manager, "message_pump", return_value=True) as message_pump,
+        patch.object(system, "config_complete", return_value=True),
+    ):
+        caplog.clear()
+        await manager.configuration_initialization()
+        await manager.create_devices()
+
+    assert message_pump.call_count == 1
+    assert not any("name" in record.getMessage() for record in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_manager_configuration_initialization_proceeds_without_zone_names_after_timeout(manager: Manager, caplog):
+    """Verify configuration initialization waits for zone config, then proceeds with active zones."""
+    system: lennox_system = manager.api.system_list[0]
+    system.cloud_status = "online"
+    active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
+    active_zone.name = None
     manager._conf_init_wait_time = 2
 
     with (

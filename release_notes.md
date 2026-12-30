@@ -1,3 +1,14 @@
+# 2026.12.4
+
+Requires lennoxs30api 0.3.2.
+
+## #531 - Setup hangs on non-zoned systems
+
+A non-zoned system sends an empty zone name, and setup kept waiting for a name that never arrived. An empty name is now accepted and the zone is called `Zone 0`, after the system name. Thanks @bl00dyg33k for the report, logs and fix!
+
+- The **Configuration Wait time** option is now a limit on the total time (#532). Previously only polls that returned no messages were counted, so a busy thermostat could keep setup waiting indefinitely. If you now see initialization timeouts, increase this value.
+- If the zone configuration has not arrived when the time is up, but the rest of the system has, setup continues with `Zone <number>` names. Entity IDs created this way do not change when the real name arrives.
+
 # 2026.12.3
 
 Requires lennoxs30api 0.3.2.

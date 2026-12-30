@@ -605,7 +605,7 @@ class Manager:
 
             for zone in system.zone_list:
                 if zone.is_zone_active():
-                    if zone.name is None or str(zone.name).strip() == "":
+                    if zone.name is None:
                         fallback_name = helper_create_zone_entity_name(system, zone)
                         _LOGGER.warning(
                             "create_devices active zone missing name host [%s] sysId [%s] "
@@ -731,9 +731,8 @@ class Manager:
                     continue
                 num_zones = len(lsystem.zone_list)
                 num_active_zones = sum(1 for z in lsystem.zone_list if z.is_zone_active())
-                num_zone_names = sum(
-                    1 for z in lsystem.zone_list if z.is_zone_active() and z.name is not None and str(z.name).strip() != ""
-                )
+                # None means the zone config has not arrived. Non-zoned systems send an empty name, which is final.
+                num_zone_names = sum(1 for z in lsystem.zone_list if z.is_zone_active() and z.name is not None)
                 _LOGGER.debug(
                     "configuration_initialization host [%s] wait for zones system [%s] numZone [%d] activeZones [%d] namedZones [%d]",
                     self._ip_address,
