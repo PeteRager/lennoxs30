@@ -9,7 +9,7 @@ from lennoxs30api.lennox_ble import LennoxBleInput
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity import EntityCategory
 
 from . import Manager
 from .base_entity import S30BaseEntityMixin
@@ -26,6 +26,8 @@ class BleCommStatusBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     """Entity for S30 connected to internet."""
 
     _attr_name = "Comm status"
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(
         self,
@@ -38,6 +40,10 @@ class BleCommStatusBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._ble_device: LennoxBle = ble_device
+        self._attr_unique_id = helper_create_system_unique_id(system, f"{UNIQUE_ID_SUFFIX_BLE_COMMSTATUS}_{ble_device.ble_id}")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, helper_create_ble_device_id(system, ble_device))},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -57,11 +63,6 @@ class BleCommStatusBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Create unique id for entity."""
-        return helper_create_system_unique_id(self._system, f"{UNIQUE_ID_SUFFIX_BLE_COMMSTATUS}_{self._ble_device.ble_id}")
-
-    @property
     def extra_state_attributes(self) -> dict[str, str]:
         """Return attributes."""
         return {"commStatus": self._ble_device.commStatus}
@@ -70,23 +71,6 @@ class BleCommStatusBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     def is_on(self) -> bool:
         """Return state."""
         return self._ble_device.commStatus == LENNOX_BLE_COMMSTATUS_AVAILABLE
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, helper_create_ble_device_id(self._system, self._ble_device))},
-        }
-
-    @property
-    def device_class(self) -> BinarySensorDeviceClass:
-        """Return device_class."""
-        return BinarySensorDeviceClass.CONNECTIVITY
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity category."""
-        return EntityCategory.DIAGNOSTIC
 
 
 class BleBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
@@ -110,8 +94,15 @@ class BleBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         self._sensor_dict: dict = sensor_dict
         self._sensor_value: LennoxBleInput = sensor_value
         self._status_value: LennoxBleInput = status_value
-        self._device_class: str = sensor_dict.get("device_class")
-        self._entity_category: str = sensor_dict.get("entity_category")
+        self._attr_device_class = sensor_dict.get("device_class")
+        self._attr_entity_category = sensor_dict.get("entity_category")
+        self._attr_unique_id = helper_create_system_unique_id(
+            system,
+            f"{UNIQUE_ID_SUFFIX_BLE}_{ble_device.ble_id}_{sensor_value.input_id}",
+        )
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, helper_create_ble_device_id(system, ble_device))},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -142,29 +133,9 @@ class BleBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return unique id for entity."""
-        return helper_create_system_unique_id(
-            self._system,
-            f"{UNIQUE_ID_SUFFIX_BLE}_{self._ble_device.ble_id}_{self._sensor_value.input_id}",
-        )
-
-    @property
     def is_on(self) -> bool:
         """Return on state."""
         return self._sensor_value.value == "1"
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, helper_create_ble_device_id(self._system, self._ble_device))},
-        }
-
-    @property
-    def device_class(self) -> BinarySensorDeviceClass:
-        """Return device_class."""
-        return self._device_class
 
     @property
     def available(self) -> bool:
@@ -174,8 +145,3 @@ class BleBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         if self._status_value is not None and self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
             return False
         return super().available
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity category."""
-        return self._entity_category
