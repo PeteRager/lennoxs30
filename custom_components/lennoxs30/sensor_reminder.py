@@ -10,7 +10,6 @@ from lennoxs30api.lennox_reminder import LennoxReminder
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.util import dt as dt_util
 
 from . import Manager
@@ -51,6 +50,12 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         self._attr_name = REMINDER_NAMES.get(reminder.kind, reminder.kind)
         # Only reminders configured on the thermostat are enabled by default
         self._attr_entity_registry_enabled_default = reminder.enabled is True
+        self._attr_unique_id = (system.unique_id + UNIQUE_ID_SUFFIX_REMINDER + str(reminder.reminder_id)).replace("-", "")
+        self._attr_native_unit_of_measurement = PERCENTAGE
+        self._attr_state_class = SensorStateClass.MEASUREMENT
+        self._attr_device_info = {
+            "identifiers": {(LENNOX_DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -62,11 +67,6 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         """Call back to execute on data change."""
         _LOGGER.debug("update_callback S30ReminderSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_REMINDER + str(self._reminder.reminder_id)).replace("-", "")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -108,20 +108,3 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         if self._reminder.enabled is not True or self._reminder.is_valid is not True:
             return None
         return self._reminder.remaining_pct
-
-    @property
-    def native_unit_of_measurement(self) -> str:
-        """Return the native unit of measurement."""
-        return PERCENTAGE
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(LENNOX_DOMAIN, self._system.unique_id)},
-        }
