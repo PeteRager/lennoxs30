@@ -5,9 +5,8 @@ import logging
 from lennoxs30api import lennox_system
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfSpeed, UnitOfTemperature
+from homeassistant.const import PERCENTAGE, UnitOfSpeed, UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.typing import StateType
 
 from . import Manager
@@ -142,10 +141,17 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         self._unavailable_value: str | None = sensor_dict.get("unavailable_value")
         self._availability_attribute: str | None = sensor_dict.get("availability_attribute")
         self._precision: int | None = sensor_dict.get("precision")
-        self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
-        self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
-        self._uom = sensor_dict.get("uom")
-        self._entity_category = sensor_dict.get("entity_category")
+        self._attr_unique_id = helper_create_system_unique_id(
+            self._system,
+            self._system_attr,
+        )
+        self._attr_device_info = {
+            "identifiers": {(LENNOX_DOMAIN, self._system.unique_id)},
+        }
+        self._attr_state_class = sensor_dict.get("state_class")
+        self._attr_device_class = sensor_dict.get("device_class")
+        self._attr_native_unit_of_measurement = sensor_dict.get("uom")
+        self._attr_entity_category = sensor_dict.get("entity_category")
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -164,18 +170,10 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        return helper_create_system_unique_id(
-            self._system,
-            self._system_attr,
-        )
-
-    @property
     def native_value(self) -> StateType:
         """Return the sensor value, rounded to the configured precision."""
         value = getattr(self._system, self._system_attr)
-        if self._state_class is None or value is None:
+        if self._attr_state_class is None or value is None:
             return value
         try:
             return round(float(value), self._precision)
@@ -189,28 +187,6 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         return None
 
     @property
-    def state_class(self) -> SensorStateClass | None:
-        """Return the state class."""
-        return self._state_class
-
-    @property
-    def device_class(self) -> SensorDeviceClass | None:
-        """Return the device class."""
-        return self._device_class
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(LENNOX_DOMAIN, self._system.unique_id)},
-        }
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return the native unit of measurement."""
-        return self._uom
-
-    @property
     def available(self) -> bool:
         """Return entity availability."""
         attr_val = getattr(self._system, self._system_attr)
@@ -220,8 +196,3 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         if attr_avail is None or attr_avail is False:
             return False
         return super().available
-
-    @property
-    def entity_category(self) -> EntityCategory | None:
-        """Return the entity category."""
-        return self._entity_category
