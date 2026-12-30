@@ -13,7 +13,7 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass, Bina
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import Manager
@@ -150,11 +150,17 @@ class S30HomeStateBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     """Home State Binary Sensor."""
 
     _attr_name = "Home state"
+    _attr_device_class = BinarySensorDeviceClass.PRESENCE
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Create object."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + "_HS").replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, self._system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -178,12 +184,6 @@ class S30HomeStateBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_HS").replace("-", "")
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         attrs: dict[str, Any] = {}
@@ -201,18 +201,6 @@ class S30HomeStateBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         """Return entity state."""
         return self._system.get_away_mode() is False
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
-    @property
-    def device_class(self) -> BinarySensorDeviceClass:
-        """Return device_class."""
-        return BinarySensorDeviceClass.PRESENCE
-
 
 class S30ZoneRuntimeBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     """Base class for zone runtime binary sensors."""
@@ -226,6 +214,8 @@ class S30ZoneRuntimeBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
+        self._attr_unique_id = (zone.unique_id + self._unique_id_suffix).replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, zone.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -235,16 +225,6 @@ class S30ZoneRuntimeBinarySensor(S30BaseEntityMixin, BinarySensorEntity):
     def update_callback(self) -> None:
         """Process updates."""
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return entity unique_id."""
-        return (self._zone.unique_id + self._unique_id_suffix).replace("-", "")
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._zone.unique_id)}}
 
 
 class S30ZoneFanRunningBinarySensor(S30ZoneRuntimeBinarySensor):
@@ -304,11 +284,18 @@ class S30InternetStatus(S30BaseEntityMixin, BinarySensorEntity):
     """Entity for S30 connected to internet."""
 
     _attr_name = "Internet status"
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Create object."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + UNIQUE_ID_SUFFIX_INTENET_STATUS_SENSOR).replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, self._system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -328,17 +315,6 @@ class S30InternetStatus(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return entity unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_INTENET_STATUS_SENSOR).replace("-", "")
-
-    @property
-    def extra_state_attributes(self) -> dict:
-        """Return extra attributes."""
-        return {}
-
-    @property
     def available(self) -> bool:
         """Return entity availability."""
         if self._system.internetStatus is None:
@@ -350,33 +326,23 @@ class S30InternetStatus(S30BaseEntityMixin, BinarySensorEntity):
         """Return entity state."""
         return self._system.internetStatus
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
-    @property
-    def device_class(self) -> BinarySensorDeviceClass:
-        """Return device_class."""
-        return BinarySensorDeviceClass.CONNECTIVITY
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity category."""
-        return EntityCategory.DIAGNOSTIC
-
 
 class S30RelayServerStatus(S30BaseEntityMixin, BinarySensorEntity):
     """Relay Server Status."""
 
     _attr_name = "Relay server"
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Create object."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + UNIQUE_ID_SUFFIX_RELAY_STATUS_SENSOR).replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, self._system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -395,17 +361,6 @@ class S30RelayServerStatus(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_RELAY_STATUS_SENSOR).replace("-", "")
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return extra state attributes."""
-        return {}
-
-    @property
     def available(self) -> bool:
         """Return entity availability."""
         if self._system.relayServerConnected is None:
@@ -417,33 +372,24 @@ class S30RelayServerStatus(S30BaseEntityMixin, BinarySensorEntity):
         """Return entity state."""
         return self._system.relayServerConnected
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
-    @property
-    def device_class(self) -> BinarySensorDeviceClass:
-        """Return device_class."""
-        return BinarySensorDeviceClass.CONNECTIVITY
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity cateogory."""
-        return EntityCategory.DIAGNOSTIC
-
 
 class S30CloudConnectedStatus(S30BaseEntityMixin, BinarySensorEntity):
     """Cloud connection status."""
 
     _attr_name = "Cloud connected"
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    base_ignore_cloud_status = True
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Create object."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + UNIQUE_ID_SUFFIX_CLOUD_CONNECTED_SENSOR).replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, self._system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -456,27 +402,11 @@ class S30CloudConnectedStatus(S30BaseEntityMixin, BinarySensorEntity):
         )
         await super().async_added_to_hass()
 
-    @property
-    def base_ignore_cloud_status(self) -> bool:
-        """Return whether to ignore cloud status."""
-        return True
-
     def update_callback(self) -> None:
         """Process data change."""
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback S30CloudConnectedStatus entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return entity unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_CLOUD_CONNECTED_SENSOR).replace("-", "")
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return extra attributes."""
-        return {}
 
     @property
     def available(self) -> bool:
@@ -493,23 +423,6 @@ class S30CloudConnectedStatus(S30BaseEntityMixin, BinarySensorEntity):
         """Return entity state."""
         return self._system.cloud_status == "online"
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
-    @property
-    def device_class(self) -> BinarySensorDeviceClass:
-        """Return device_class."""
-        return BinarySensorDeviceClass.CONNECTIVITY
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity_category."""
-        return EntityCategory.DIAGNOSTIC
-
 
 class S30HeatpumpLowAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
     """Heatpump is locked out."""
@@ -520,6 +433,11 @@ class S30HeatpumpLowAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
         """Create object."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + UNIQUE_ID_SUFFIX_HP_LOW_AMBIENT_LOCKOUT).replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, self._system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -538,22 +456,9 @@ class S30HeatpumpLowAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_HP_LOW_AMBIENT_LOCKOUT).replace("-", "")
-
-    @property
     def is_on(self) -> bool:
         """Return entity state."""
         return self._system.heatpump_low_ambient_lockout
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
 
 
 class S30AuxheatHighAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
@@ -565,6 +470,11 @@ class S30AuxheatHighAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
         """Create object."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + UNIQUE_ID_SUFFIX_AUX_HI_AMBIENT_LOCKOUT).replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, self._system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -584,19 +494,6 @@ class S30AuxheatHighAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return entity unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_AUX_HI_AMBIENT_LOCKOUT).replace("-", "")
-
-    @property
     def is_on(self) -> bool:
-        """Return entitiy state."""
+        """Return entity state."""
         return self._system.aux_heat_high_ambient_lockout
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
