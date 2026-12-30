@@ -28,7 +28,7 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DOMAIN, Manager
@@ -103,6 +103,11 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
+        # HA fails with dashes in IDs
+        self._attr_unique_id = zone.unique_id + "_HMS"
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, zone.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -142,12 +147,6 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return self._zone.unique_id + "_HMS"
-
-    @property
     def current_option(self) -> str | None:
         """Return the current humidity mode."""
         if self._zone.is_zone_disabled:
@@ -184,13 +183,6 @@ class HumidityModeSelect(S30BaseEntityMixin, SelectEntity):
             msg = f"select_option unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._zone.unique_id)},
-        }
-
 
 class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the humidity mode."""
@@ -202,6 +194,7 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         "max": LENNOX_DEHUMIDIFICATION_MODE_HIGH,
         "climate IQ": LENNOX_DEHUMIDIFICATION_MODE_AUTO,
     }
+    _attr_options = list(OPTION_TO_MODE)
 
     def __init__(
         self,
@@ -212,6 +205,11 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = system.unique_id + "_DHMS"
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -235,23 +233,12 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return self._system.unique_id + "_DHMS"
-
-    @property
     def current_option(self) -> str | None:
         """Return the current dehumidification mode."""
         for option, mode in self.OPTION_TO_MODE.items():
             if self._system.dehumidificationMode == mode:
                 return option
         return None
-
-    @property
-    def options(self) -> list:
-        """Return the available dehumidification modes."""
-        return list(self.OPTION_TO_MODE)
 
     async def async_select_option(self, option: str) -> None:
         """Set the dehumidification mode."""
@@ -266,16 +253,11 @@ class DehumidificationModeSelect(S30BaseEntityMixin, SelectEntity):
             msg = f"select_option unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
 
 class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
     """Set the humidity mode."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self,
@@ -291,6 +273,11 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         self.equipment = equipment
         self.parameter = parameter
         self._attr_name = parameter.name
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (f"{system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT}_{equipment.equipment_id}_{parameter.pid}").replace(
+            "-", ""
+        )
+        self._attr_device_info = helper_get_equipment_device_info(manager, system, equipment.equipment_id)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -313,14 +300,6 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         if self.parameter.enabled is False:
             return False
         return super().available
-
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT}_{self.equipment.equipment_id}_{self.parameter.pid}").replace(
-            "-", ""
-        )
 
     @property
     def current_option(self) -> str | None:
@@ -359,16 +338,6 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
             raise HomeAssistantError(msg) from ex
 
     @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, self.equipment.equipment_id)
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return the entity category."""
-        return EntityCategory.CONFIG
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the extra state attributes."""
         return helper_get_parameter_extra_attributes(self.equipment, self.parameter)
@@ -378,6 +347,7 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
     """Set the ventilation mode."""
 
     _attr_name = "Ventilation mode"
+    _attr_options = LENNOX_VENTILATION_MODES
 
     OPTION_TO_METHOD = {
         LENNOX_VENTILATION_MODE_ON: "ventilation_on",
@@ -394,6 +364,11 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         """Initialize the select entity."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = system.unique_id + UNIQUE_ID_SUFFIX_VENTILATION_SELECT
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -418,20 +393,9 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return self._system.unique_id + UNIQUE_ID_SUFFIX_VENTILATION_SELECT
-
-    @property
     def current_option(self) -> str:
         """Return the current ventilation mode."""
         return self._system.ventilationMode
-
-    @property
-    def options(self) -> list:
-        """Return the available ventilation modes."""
-        return LENNOX_VENTILATION_MODES
 
     async def async_select_option(self, option: str) -> None:
         """Set the ventilation mode."""
@@ -442,13 +406,6 @@ class VentilationModeSelect(S30BaseEntityMixin, SelectEntity):
         except Exception as ex:
             msg = f"select_option unexpected exception, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -474,6 +431,11 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self._zone = zone
+        # HA fails with dashes in IDs
+        self._attr_unique_id = zone.unique_id + UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, zone.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -499,12 +461,6 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
                 self.log_name,
             )
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return self._zone.unique_id + UNIQUE_ID_SUFFIX_ZONEMODE_SELECT
 
     @property
     def current_option(self) -> str:
@@ -549,10 +505,3 @@ class ZoneModeSelect(S30BaseEntityMixin, SelectEntity):
         except Exception as ex:
             msg = f"async_select_option unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._zone.unique_id)},
-        }
