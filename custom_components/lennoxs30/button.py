@@ -9,7 +9,7 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DOMAIN, Manager
@@ -59,6 +59,7 @@ class EquipmentParameterUpdateButton(S30BaseEntityMixin, ButtonEntity):
     """Update equiment parameters."""
 
     _attr_name = "Parameter update"
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self,
@@ -69,17 +70,14 @@ class EquipmentParameterUpdateButton(S30BaseEntityMixin, ButtonEntity):
         """Create object."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (self._system.unique_id + UNIQUE_ID_SUFFIX_PARAMETER_UPDATE_BUTTON).replace("-", "")
+        self._attr_device_info = helper_get_equipment_device_info(self._manager, self._system, 0)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
         _LOGGER.debug("Create EquipmentParameterUpdateButton entity [%s]", self.log_name)
         await super().async_added_to_hass()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_PARAMETER_UPDATE_BUTTON).replace("-", "")
 
     async def async_press(self) -> None:
         """Update the current value."""
@@ -96,21 +94,12 @@ class EquipmentParameterUpdateButton(S30BaseEntityMixin, ButtonEntity):
             err = f"EquipmentParameterUpdateButton::async_press unexpected exception, please log issue, entity [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, 0)
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity_category."""
-        return EntityCategory.CONFIG
-
 
 class ResetSmartHubButton(S30BaseEntityMixin, ButtonEntity):
     """Reset the LCC."""
 
     _attr_name = "Reset smart hub"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(
         self,
@@ -121,16 +110,13 @@ class ResetSmartHubButton(S30BaseEntityMixin, ButtonEntity):
         """Create object."""
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
+        self._attr_unique_id = helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_RESET_SMART_HUB)
+        self._attr_device_info = helper_get_equipment_device_info(self._manager, self._system, 0)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
         _LOGGER.debug("Create ResetSmartHubButton entity [%s]", self.log_name)
         await super().async_added_to_hass()
-
-    @property
-    def unique_id(self) -> str:
-        """Return entity unique_id."""
-        return helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_RESET_SMART_HUB)
 
     async def async_press(self) -> None:
         """Update the current value."""
@@ -149,21 +135,12 @@ class ResetSmartHubButton(S30BaseEntityMixin, ButtonEntity):
             err = f"ResetSmartHubButton::async_press unexpected exception, please log issue, entity [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, 0)
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity category."""
-        return EntityCategory.DIAGNOSTIC
-
 
 class EquipmentParameterResetButton(S30BaseEntityMixin, ButtonEntity):
     """Reset the parameters of a piece of equipment to their defaults."""
 
     _attr_name = "Parameter reset"
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self,
@@ -176,6 +153,11 @@ class EquipmentParameterResetButton(S30BaseEntityMixin, ButtonEntity):
         super().__init__(manager, system)
         self.hass: HomeAssistant = hass
         self.equipment = equipment
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (f"{self._system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON}_{self.equipment.equipment_id}").replace(
+            "-", ""
+        )
+        self._attr_device_info = helper_get_equipment_device_info(self._manager, self._system, self.equipment.equipment_id)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -185,12 +167,6 @@ class EquipmentParameterResetButton(S30BaseEntityMixin, ButtonEntity):
             self.log_name,
         )
         await super().async_added_to_hass()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (f"{self._system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_RESET_BUTTON}_{self.equipment.equipment_id}").replace("-", "")
 
     async def async_press(self) -> None:
         """Reset the parameters of the equipment."""
@@ -208,13 +184,3 @@ class EquipmentParameterResetButton(S30BaseEntityMixin, ButtonEntity):
         except Exception as ex:
             err = f"EquipmentParameterResetButton::async_press unexpected exception, please log issue, entity [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(err) from ex
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, self.equipment.equipment_id)
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return entity category."""
-        return EntityCategory.CONFIG
