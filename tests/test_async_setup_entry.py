@@ -210,6 +210,49 @@ async def test_async_setup_entry_cloud(hass, caplog):
 
 
 @pytest.mark.asyncio
+async def test_async_setup_entry_cloud_create_parameters(hass):
+    """Verify a cloud entry honours the create_parameters option."""
+    data = {
+        "cloud_connection": True,
+        "email": "pete.rage@rage.com",
+        "password": "rage",
+        "cloud_api_version": "v1",
+        "app_id": "homeassistant",
+        "create_inverter_power": False,
+        "create_diagnostic_sensors": False,
+        "create_parameters": True,
+        "scan_interval": 1,
+        "fast_scan_interval": 0.75,
+        "init_wait_time": 30,
+        "pii_in_message_logs": False,
+        "message_debug_logging": False,
+        "log_messages_to_file": False,
+        "message_debug_file": "",
+        CONF_FAST_POLL_COUNT: 5,
+        CONF_TIMEOUT: 30,
+    }
+    hass.data[LENNOX_DOMAIN] = {}
+
+    config_entry = config_entries.ConfigEntry(
+        version=7,
+        minor_version=0,
+        domain=DOMAIN,
+        title="Test",
+        data=data,
+        source="my_source",
+        unique_id="12345",
+        discovery_keys={},
+        options=None,
+        subentries_data=[],
+    )
+
+    with patch("custom_components.lennoxs30.Manager.s30_initialize"):
+        assert await async_setup_entry(hass, config_entry) is True
+        manager: Manager = hass.data[LENNOX_DOMAIN][config_entry.unique_id][MANAGER]
+        assert manager.create_equipment_parameters is True
+
+
+@pytest.mark.asyncio
 async def test_async_setup_entry_multiple(hass, caplog):
     """Verify async_setup_entry creates a separate manager for each config entry."""
     data = {

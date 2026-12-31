@@ -170,6 +170,7 @@ async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMoc
         CONF_PASSWORD: TEST_PASSWORD,
         CONF_CLOUD_API_VERSION: "v2",
         CONF_APP_ID: GENERATED_V2_APP_ID,
+        CONF_CREATE_PARAMETERS: False,
         CONF_SCAN_INTERVAL: 5,
         CONF_FAST_POLL_INTERVAL: 0.75,
         CONF_FAST_POLL_COUNT: 10,
@@ -462,6 +463,7 @@ CLOUD_OPTION_KEYS = {
     CONF_PASSWORD,
     CONF_CLOUD_API_VERSION,
     CONF_APP_ID,
+    CONF_CREATE_PARAMETERS,
     CONF_SCAN_INTERVAL,
     CONF_INIT_WAIT_TIME,
     CONF_FAST_POLL_INTERVAL,
@@ -487,7 +489,7 @@ def cloud_entry_fixture(hass: HomeAssistant) -> MockConfigEntry:
     """Add a cloud config entry to hass."""
     entry = MockConfigEntry(
         domain=DOMAIN,
-        version=6,
+        version=7,
         title=redact_email(TEST_EMAIL),
         unique_id=f"{DOMAIN}_{redact_email(TEST_EMAIL)}",
         data={
@@ -496,6 +498,7 @@ def cloud_entry_fixture(hass: HomeAssistant) -> MockConfigEntry:
             CONF_PASSWORD: TEST_PASSWORD,
             CONF_CLOUD_API_VERSION: "v1",
             CONF_APP_ID: LENNOX_DEFAULT_CLOUD_APP_ID,
+            CONF_CREATE_PARAMETERS: False,
             CONF_SCAN_INTERVAL: 10,
             CONF_FAST_POLL_INTERVAL: 1.0,
             CONF_FAST_POLL_COUNT: 5,
@@ -560,6 +563,7 @@ async def test_options_flow_save_cloud(hass: HomeAssistant, cloud_entry: MockCon
         CONF_PASSWORD: "new_secret",
         CONF_CLOUD_API_VERSION: "v2",
         CONF_APP_ID: V2_APP_ID,
+        CONF_CREATE_PARAMETERS: True,
         CONF_SCAN_INTERVAL: 20,
         CONF_INIT_WAIT_TIME: 90,
         CONF_FAST_POLL_INTERVAL: 0.5,

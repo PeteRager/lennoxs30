@@ -24,7 +24,7 @@ Part of what we need to figure out is how the different parameters behave and wh
 
 ## How to Enable
 
-Go into the integration configuration and check the "BETA - Equipment Parameters" option and reload the integration
+Go into the integration configuration and check the "BETA - Equipment Parameters" option and reload the integration. This option is available for both local and cloud connections.
 
 You may want to enable message logging so that message are captured if problems are encountered.
 

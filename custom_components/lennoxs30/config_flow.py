@@ -82,6 +82,7 @@ def cloud_schema(cloud_api_version: str) -> vol.Schema:
             vol.Required(CONF_EMAIL): cv.string,
             vol.Required(CONF_PASSWORD): cv.string,
             vol.Optional(CONF_APP_ID, default=default_cloud_app_id(cloud_api_version)): cv.string,
+            vol.Optional(CONF_CREATE_PARAMETERS, default=False): cv.boolean,
         }
     )
 
@@ -120,7 +121,7 @@ def lennox30_entries(hass: HomeAssistant) -> set:
 class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Lennox S30 configflow."""
 
-    VERSION = 6
+    VERSION = 7
 
     def __init__(self) -> None:
         """Initialize the config flow."""
@@ -414,6 +415,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                         default=cloud_api_version,
                     ): CLOUD_API_VERSION_SELECTOR,
                     vol.Optional(CONF_APP_ID, default=app_id): cv.string,
+                    vol.Optional(
+                        CONF_CREATE_PARAMETERS,
+                        default=self.config_entry.data[CONF_CREATE_PARAMETERS],
+                    ): cv.boolean,
                     vol.Optional(
                         CONF_SCAN_INTERVAL,
                         default=self.config_entry.data[CONF_SCAN_INTERVAL],

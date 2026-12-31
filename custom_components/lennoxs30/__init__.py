@@ -149,6 +149,10 @@ def _upgrade_config(config: dict, current_version: int) -> int:
         if config[CONF_CLOUD_CONNECTION] is True:
             config.setdefault(CONF_CLOUD_API_VERSION, LennoxCloudApiVersion.V1.value)
         current_version = 6
+    # Version 6 to 7 adds the create_parameters option to cloud connections, defaulting to off.
+    if current_version == 6:
+        config.setdefault(CONF_CREATE_PARAMETERS, False)
+        current_version = 7
     return current_version
 
 
@@ -197,7 +201,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     create_inverter_power: bool = False
     conf_protocol: str = None
     create_diagnostic_sensors: bool = False
-    create_parameters: bool = False
 
     if is_cloud:
         host_name: str = None
@@ -209,8 +212,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         password: str = None
         create_inverter_power: bool = entry.data[CONF_CREATE_INVERTER_POWER]
         create_diagnostic_sensors = entry.data[CONF_CREATE_DIAGNOSTICS_SENSORS]
-        create_parameters = entry.data[CONF_CREATE_PARAMETERS]
         conf_protocol: str = entry.data[CONF_PROTOCOL]
+
+    create_parameters: bool = entry.data[CONF_CREATE_PARAMETERS]
 
     app_id: str = entry.data.get(CONF_APP_ID)
     cloud_api_version: str | None = entry.data[CONF_CLOUD_API_VERSION] if is_cloud else None

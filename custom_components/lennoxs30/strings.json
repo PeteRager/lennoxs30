@@ -15,12 +15,13 @@
           "cloud_api_version": "Lennox cloud API version"
         }
       },
-    "cloud": {
+      "cloud": {
         "title": "Define your Lennox S30/E30 connection",
         "data": {
           "email": "Lennox account email",
           "password": "Lennox Account password",
-          "app_id": "Unique application id to use. See documentation."
+          "app_id": "Unique application id to use. See documentation.",
+          "create_parameters": "Equipment Parameters"
         }
       },
       "local": {

@@ -57,6 +57,7 @@ CLOUD_ENTRY_DATA: dict[str, Any] = {
     CONF_APP_ID: "homeassistant",
     CONF_CREATE_INVERTER_POWER: False,
     CONF_CREATE_DIAGNOSTICS_SENSORS: False,
+    CONF_CREATE_PARAMETERS: False,
     CONF_PROTOCOL: "https",
     CONF_SCAN_INTERVAL: 1,
     CONF_FAST_POLL_INTERVAL: 0.75,
@@ -75,6 +76,7 @@ OPTIONS_ADDED_IN_VERSION: dict[int, set[str]] = {
     3: {CONF_CREATE_DIAGNOSTICS_SENSORS},
     4: {CONF_CREATE_PARAMETERS},
     6: {CONF_CLOUD_API_VERSION},
+    7: {CONF_CREATE_PARAMETERS},
 }
 
 
@@ -92,7 +94,7 @@ def _old_entry_data(current_data: dict[str, Any], version: int) -> dict[str, Any
 
 
 @pytest.mark.parametrize("current_data", [LOCAL_ENTRY_DATA, CLOUD_ENTRY_DATA], ids=["local", "cloud"])
-@pytest.mark.parametrize("version", [1, 2, 3, 4, 5])
+@pytest.mark.parametrize("version", [1, 2, 3, 4, 5, 6])
 async def test_entry_migrated_to_current_version(
     hass: HomeAssistant, mock_setup_entry: AsyncMock, current_data: dict[str, Any], version: int
 ) -> None:
@@ -103,7 +105,7 @@ async def test_entry_migrated_to_current_version(
     assert await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.version == 6
+    assert entry.version == 7
     assert entry.data == current_data
     mock_setup_entry.assert_called_once()
 
@@ -115,7 +117,7 @@ async def test_create_sensors_removed_from_version_5_entry(hass: HomeAssistant, 
 
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    assert entry.version == 6
+    assert entry.version == 7
     assert entry.data == LOCAL_ENTRY_DATA
 
 
@@ -128,7 +130,7 @@ async def test_allergen_defender_switch_removed_from_version_5_entry(hass: HomeA
 
     assert await hass.config_entries.async_setup(entry.entry_id)
 
-    assert entry.version == 6
+    assert entry.version == 7
     assert "allergen_defender_switch" not in entry.data
     assert entry.data == LOCAL_ENTRY_DATA
 
@@ -143,13 +145,13 @@ async def test_version_1_entry_without_cloud_connection_migrated_as_local(hass: 
     assert await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.version == 6
+    assert entry.version == 7
     assert entry.data == LOCAL_ENTRY_DATA
 
 
 async def test_entry_at_current_version_not_migrated(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> None:
     """Test an up to date entry is left untouched and no unique id update is requested."""
-    entry = MockConfigEntry(domain=DOMAIN, version=6, title="Test", unique_id="12345", data=LOCAL_ENTRY_DATA)
+    entry = MockConfigEntry(domain=DOMAIN, version=7, title="Test", unique_id="12345", data=LOCAL_ENTRY_DATA)
     entry.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(entry.entry_id)
