@@ -1,3 +1,9 @@
+# 2027.1.0
+
+## #544 - Equipment Parameters for cloud connections
+
+The **BETA - Equipment Parameters** option, which was only available for local connections, can now be enabled for cloud connections too. It is available on the cloud setup form and in the cloud **Configure** options. It is off by default for existing and new cloud connections. Reload the integration after enabling it.
+
 # 2026.12.4
 
 Requires lennoxs30api 0.3.2.
