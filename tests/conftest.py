@@ -163,7 +163,7 @@ def create_lennox_config_entry(**data_overrides) -> MockConfigEntry:
     if data[CONF_CLOUD_CONNECTION]:
         # Cloud entries always carry the API version, as set by the version 5 to 6 migration.
         data.setdefault(CONF_CLOUD_API_VERSION, "v1")
-    return MockConfigEntry(domain=DOMAIN, version=6, title="10.0.0.1", unique_id="10.0.0.1", data=data)
+    return MockConfigEntry(domain=DOMAIN, version=7, title="10.0.0.1", unique_id="10.0.0.1", data=data)
 
 
 @pytest.fixture(name="lennox_config_entry")

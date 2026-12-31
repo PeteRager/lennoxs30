@@ -2,8 +2,6 @@
 
 **WARNING** improperly setting equipment parameters could render your HVAC system inoperable - please use caution and write down old values before changing and review this document.
 
-This feature is in Beta, as we learn how to better use it, the methods and entities may change. If you use this beta, please provide feedback and your use cases.
-
 Please raise issues and post in this discussion topic:
 
 https://github.com/PeteRager/lennoxs30/discussions/197
@@ -24,7 +22,7 @@ Part of what we need to figure out is how the different parameters behave and wh
 
 ## How to Enable
 
-Go into the integration configuration and check the "BETA - Equipment Parameters" option and reload the integration
+Go into the integration configuration and check the "Equipment Parameters" option and reload the integration. This option is available for both local and cloud connections.
 
 You may want to enable message logging so that message are captured if problems are encountered.
 
