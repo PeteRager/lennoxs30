@@ -5,10 +5,8 @@ import logging
 from lennoxs30api import LENNOX_BLE_COMMSTATUS_AVAILABLE, LENNOX_BLE_STATUS_INPUT_AVAILABLE, LennoxBle, lennox_system
 from lennoxs30api.lennox_ble import LennoxBleInput
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity import EntityCategory
 
 from . import DOMAIN, Manager
 from .base_entity import S30BaseEntityMixin
@@ -40,10 +38,17 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         self._sensor_dict: dict = sensor_dict
         self._sensor_value: LennoxBleInput = sensor_value
         self._status_value: LennoxBleInput = status_value
-        self._uom: str = sensor_dict.get("uom", lennox_uom_to_ha_uom(sensor_value.unit))
-        self._state_class: SensorStateClass | None = sensor_dict.get("state_class")
-        self._device_class: SensorDeviceClass | None = sensor_dict.get("device_class")
-        self._entity_category: EntityCategory | None = sensor_dict.get("entity_category")
+        self._attr_native_unit_of_measurement = sensor_dict.get("uom", lennox_uom_to_ha_uom(sensor_value.unit))
+        self._attr_state_class = sensor_dict.get("state_class")
+        self._attr_device_class = sensor_dict.get("device_class")
+        self._attr_entity_category = sensor_dict.get("entity_category")
+        self._attr_unique_id = helper_create_system_unique_id(
+            system,
+            f"{UNIQUE_ID_SUFFIX_BLE}_{ble_device.ble_id}_{sensor_value.input_id}",
+        )
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, helper_create_ble_device_id(system, ble_device))},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -74,14 +79,6 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        return helper_create_system_unique_id(
-            self._system,
-            f"{UNIQUE_ID_SUFFIX_BLE}_{self._ble_device.ble_id}_{self._sensor_value.input_id}",
-        )
-
-    @property
     def native_value(self) -> float | None:
         """Return the sensor value as a rounded float."""
         try:
@@ -96,28 +93,6 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         return None
 
     @property
-    def state_class(self) -> SensorStateClass | None:
-        """Return the state class."""
-        return self._state_class
-
-    @property
-    def device_class(self) -> SensorDeviceClass | None:
-        """Return the device class."""
-        return self._device_class
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, helper_create_ble_device_id(self._system, self._ble_device))},
-        }
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return the native unit of measurement."""
-        return self._uom
-
-    @property
     def available(self) -> bool:
         """Return entity availability."""
         if self._ble_device.commStatus != LENNOX_BLE_COMMSTATUS_AVAILABLE:
@@ -125,8 +100,3 @@ class S40BleSensor(S30BaseEntityMixin, SensorEntity):
         if self._status_value is not None and self._status_value.value != LENNOX_BLE_STATUS_INPUT_AVAILABLE:
             return False
         return super().available
-
-    @property
-    def entity_category(self) -> EntityCategory | None:
-        """Return the entity category."""
-        return self._entity_category

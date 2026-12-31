@@ -267,6 +267,20 @@ def _create_ble_sensors(hass: HomeAssistant, manager: Manager, system: lennox_sy
     return sensor_list
 
 
+_HA_UOM_DEVICE_CLASS: dict[str, SensorDeviceClass] = {
+    UnitOfTemperature.FAHRENHEIT: SensorDeviceClass.TEMPERATURE,
+    UnitOfTemperature.CELSIUS: SensorDeviceClass.TEMPERATURE,
+    UnitOfElectricPotential.VOLT: SensorDeviceClass.VOLTAGE,
+    UnitOfElectricCurrent.AMPERE: SensorDeviceClass.CURRENT,
+    UnitOfFrequency.HERTZ: SensorDeviceClass.FREQUENCY,
+}
+
+
+def helper_device_class_from_ha_uom(ha_uom: str | None) -> SensorDeviceClass | None:
+    """Return the device class for a Home Assistant unit of measurement, if one applies."""
+    return _HA_UOM_DEVICE_CLASS.get(ha_uom)
+
+
 class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
     """Diagnostic Data Sensor."""
 
@@ -284,16 +298,19 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         self._equipment: lennox_equipment = equipment
         self._diagnostic: lennox_equipment_diagnostic = diagnostic
 
-        self.uom = diagnostic.unit.strip()
-        if self.uom == "" and self._diagnostic.name.endswith("RPM"):
-            self.uom = REVOLUTIONS_PER_MINUTE
+        uom = diagnostic.unit.strip() or (REVOLUTIONS_PER_MINUTE if diagnostic.name.endswith("RPM") else "")
 
-        if self.uom == "":
-            self._state_class = None
-        else:
-            self._state_class = SensorStateClass.MEASUREMENT
+        self._attr_native_unit_of_measurement = lennox_uom_to_ha_uom(uom)
+        self._attr_device_class = helper_device_class_from_ha_uom(self._attr_native_unit_of_measurement)
+
+        self._attr_state_class = None if uom == "" else SensorStateClass.MEASUREMENT
 
         self._attr_name = diagnostic.name
+        self._attr_entity_category = EntityCategory.DIAGNOSTIC
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (
+            f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_DIAG_SENSOR}_{self._equipment.equipment_id}_{self._diagnostic.name}"
+        ).replace("-", "")
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -329,44 +346,12 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return native value of the sensor."""
-        if self._state_class == SensorStateClass.MEASUREMENT:
+        if self._attr_state_class == SensorStateClass.MEASUREMENT:
             try:
                 _ = float(self._diagnostic.value)
             except ValueError:
                 return None
         return self._diagnostic.value
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_DIAG_SENSOR}_{self._equipment.equipment_id}_{self._diagnostic.name}").replace(
-            "-", ""
-        )
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return the native unit of measurement."""
-        return lennox_uom_to_ha_uom(self.uom)
-
-    @property
-    def device_class(self) -> SensorDeviceClass | None:
-        """Return the device class derived from the unit of measurement."""
-        uom = self.native_unit_of_measurement
-        if uom in (UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.CELSIUS):
-            return SensorDeviceClass.TEMPERATURE
-        if uom == UnitOfElectricPotential.VOLT:
-            return SensorDeviceClass.VOLTAGE
-        if uom == UnitOfElectricCurrent.AMPERE:
-            return SensorDeviceClass.CURRENT
-        if uom == UnitOfFrequency.HERTZ:
-            return SensorDeviceClass.FREQUENCY
-        return None
-
-    @property
-    def state_class(self) -> SensorStateClass | None:
-        """Return the state class."""
-        return self._state_class
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -398,21 +383,21 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
             "identifiers": {(DOMAIN, self._system.unique_id)},
         }
 
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return the entity category."""
-        return EntityCategory.DIAGNOSTIC
-
 
 class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat."""
 
     _attr_name = "Outdoor temperature"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the outdoor temperature sensor."""
         super().__init__(manager, system)
         self._hass = hass
+        self._attr_unique_id = helper_create_system_unique_id(system, "_OT")
+        self._attr_native_unit_of_measurement = UnitOfTemperature.FAHRENHEIT if manager.is_metric is False else UnitOfTemperature.CELSIUS
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id + "_ou")}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -427,12 +412,6 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
         """Call back to execute on data change."""
         _LOGGER.debug("update_callback S30OutdoorTempSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_OT").replace("-", "")
 
     @property
     def available(self) -> bool:
@@ -453,35 +432,13 @@ class S30OutdoorTempSensor(S30BaseEntityMixin, SensorEntity):
             return self._system.outdoorTemperature
         return self._system.outdoorTemperatureC
 
-    @property
-    def native_unit_of_measurement(self) -> str:
-        """Return the native unit of measurement."""
-        if self._manager.is_metric is False:
-            return UnitOfTemperature.FAHRENHEIT
-        return UnitOfTemperature.CELSIUS
-
-    @property
-    def device_class(self) -> SensorDeviceClass:
-        """Return the device class."""
-        return SensorDeviceClass.TEMPERATURE
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id + "_ou")},
-        }
-
 
 class S30TempSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
     _attr_name = "Temperature"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(
         self,
@@ -494,6 +451,10 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (zone.system.unique_id + "_" + str(zone.id)).replace("-", "") + "_T"
+        self._attr_native_unit_of_measurement = UnitOfTemperature.FAHRENHEIT if manager.is_metric is False else UnitOfTemperature.CELSIUS
+        self._attr_device_info = {"identifiers": {(DOMAIN, zone.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -505,12 +466,6 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
         """Call back to execute on data change."""
         _LOGGER.debug("update_callback S30TempSensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._zone.system.unique_id + "_" + str(self._zone.id)).replace("-", "") + "_T"
 
     @property
     def available(self) -> bool:
@@ -531,35 +486,14 @@ class S30TempSensor(S30BaseEntityMixin, SensorEntity):
             return self._zone.getTemperature()
         return self._zone.getTemperatureC()
 
-    @property
-    def native_unit_of_measurement(self) -> str:
-        """Return the native unit of measurement."""
-        if self._manager.is_metric is False:
-            return UnitOfTemperature.FAHRENHEIT
-        return UnitOfTemperature.CELSIUS
-
-    @property
-    def device_class(self) -> SensorDeviceClass:
-        """Return the device class."""
-        return SensorDeviceClass.TEMPERATURE
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._zone.unique_id)},
-        }
-
 
 class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
     _attr_name = "Humidity"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_device_class = SensorDeviceClass.HUMIDITY
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(
         self,
@@ -572,6 +506,9 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (zone.system.unique_id + "_" + str(zone.id)).replace("-", "") + "_H"
+        self._attr_device_info = {"identifiers": {(DOMAIN, zone.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -583,12 +520,6 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
         """Call back to execute on data change."""
         _LOGGER.debug("update_callback S30HumiditySensor entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._zone.system.unique_id + "_" + str(self._zone.id)).replace("-", "") + "_H"
 
     @property
     def available(self) -> bool:
@@ -607,28 +538,6 @@ class S30HumiditySensor(S30BaseEntityMixin, SensorEntity):
         """Return the humidity."""
         return self._zone.getHumidity()
 
-    @property
-    def native_unit_of_measurement(self) -> str:
-        """Return the native unit of measurement."""
-        return PERCENTAGE
-
-    @property
-    def device_class(self) -> SensorDeviceClass:
-        """Return the device class."""
-        return SensorDeviceClass.HUMIDITY
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._zone.unique_id)},
-        }
-
 
 class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
     """Base class for zone runtime sensors."""
@@ -642,6 +551,8 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
         super().__init__(manager, system)
         self._hass = hass
         self._zone = zone
+        self._attr_unique_id = (zone.unique_id + self._unique_id_suffix).replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, zone.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -651,16 +562,6 @@ class S30ZoneRuntimeSensor(S30BaseEntityMixin, SensorEntity):
     def update_callback(self) -> None:
         """Call back to execute on data change."""
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        return (self._zone.unique_id + self._unique_id_suffix).replace("-", "")
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._zone.unique_id)}}
 
 
 class S30ZoneHumidityOperationSensor(S30ZoneRuntimeSensor):
@@ -696,11 +597,17 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 inverter power."""
 
     _attr_name = "Inverter energy"
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the inverter power sensor."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_IE").replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id + "_ou")}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -738,12 +645,6 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
         return super().available
 
     @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_IE").replace("-", "")
-
-    @property
     def native_value(self) -> StateType:
         """Return the inverter power in watts."""
         try:
@@ -757,28 +658,6 @@ class S30InverterPowerSensor(S30BaseEntityMixin, SensorEntity):
                 e,
             )
         return None
-
-    @property
-    def native_unit_of_measurement(self) -> str:
-        """Return the native unit of measurement."""
-        return UnitOfPower.WATT
-
-    @property
-    def device_class(self) -> SensorDeviceClass:
-        """Return the device class."""
-        return SensorDeviceClass.POWER
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id + "_ou")},
-        }
 
 
 class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
@@ -795,6 +674,8 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
         """Initialize the alert sensor."""
         super().__init__(manager, system)
         self._hass = hass
+        self._attr_unique_id = helper_create_system_unique_id(system, UNIQUE_ID_SUFFIX_ALERT_SENSOR)
+        self._attr_device_info = helper_get_equipment_device_info(manager, system, 0)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -809,25 +690,16 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        return helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_ALERT_SENSOR)
-
-    @property
     def native_value(self) -> StateType:
         """Return the alert value."""
         return self._system.alert
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, 0)
 
 
 class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
     _attr_name = "Active alerts"
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(
         self,
@@ -838,6 +710,8 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
         """Initialize the active alerts sensor."""
         super().__init__(manager, system)
         self._hass = hass
+        self._attr_unique_id = helper_create_system_unique_id(system, UNIQUE_ID_SUFFIX_ACTIVE_ALERTS_SENSOR)
+        self._attr_device_info = helper_get_equipment_device_info(manager, system, 0)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -860,11 +734,6 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        return helper_create_system_unique_id(self._system, UNIQUE_ID_SUFFIX_ACTIVE_ALERTS_SENSOR)
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         attrs: dict[str, Any] = {}
@@ -883,13 +752,3 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
         if not self._system.active_alerts:
             return 0
         return len(self._system.active_alerts)
-
-    @property
-    def state_class(self) -> SensorStateClass:
-        """Return the state class."""
-        return SensorStateClass.MEASUREMENT
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, 0)

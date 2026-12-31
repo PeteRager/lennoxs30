@@ -657,7 +657,7 @@ class Manager:
 
             for zone in system.zone_list:
                 if zone.is_zone_active():
-                    if zone.name is None or str(zone.name).strip() == "":
+                    if zone.name is None:
                         fallback_name = helper_create_zone_entity_name(system, zone)
                         _LOGGER.warning(
                             "create_devices active zone missing name host [%s] sysId [%s] "
@@ -745,12 +745,18 @@ class Manager:
         """Wait for the configuration to arrive."""
         # Wait for zones to appear on each system
         systems_with_zones = 0
+        systems_with_active_zones = 0
         loops: int = 0
         num_systems = len(self.api.system_list)
         # To speed startup, we only want to sleep when a message was not received.
         got_message: bool = True
         offline_error_logged = {}
-        while systems_with_zones < num_systems and loops < self._conf_init_wait_time:
+        start_time = time.monotonic()
+        while (
+            systems_with_zones < num_systems
+            and loops < self._conf_init_wait_time
+            and time.monotonic() - start_time < self._conf_init_wait_time
+        ):
             _LOGGER.debug(
                 "configuration_initialization waiting for zone config to arrive host [%s]  numSystems [%d] systemsWithZones [%d]",
                 self._ip_address,
@@ -761,6 +767,7 @@ class Manager:
             if got_message is False:
                 await asyncio.sleep(1.0)
             systems_with_zones = 0
+            systems_with_active_zones = 0
             got_message = await self.message_pump()
             for lsystem in self.api.system_list:
                 if lsystem.cloud_status == "offline" and offline_error_logged.get(lsystem.sysId) is None:
@@ -779,9 +786,8 @@ class Manager:
                     continue
                 num_zones = len(lsystem.zone_list)
                 num_active_zones = sum(1 for z in lsystem.zone_list if z.is_zone_active())
-                num_zone_names = sum(
-                    1 for z in lsystem.zone_list if z.is_zone_active() and z.name is not None and str(z.name).strip() != ""
-                )
+                # None means the zone config has not arrived. Non-zoned systems send an empty name, which is final.
+                num_zone_names = sum(1 for z in lsystem.zone_list if z.is_zone_active() and z.name is not None)
                 _LOGGER.debug(
                     "configuration_initialization host [%s] wait for zones system [%s] numZone [%d] activeZones [%d] namedZones [%d]",
                     self._ip_address,
@@ -790,11 +796,23 @@ class Manager:
                     num_active_zones,
                     num_zone_names,
                 )
-                if 0 < num_active_zones == num_zone_names:
-                    systems_with_zones += 1
+                if num_active_zones > 0:
+                    systems_with_active_zones += 1
+                    if num_active_zones == num_zone_names:
+                        systems_with_zones += 1
             if got_message is False:
                 loops += 1
         if systems_with_zones < num_systems:
+            if systems_with_active_zones == num_systems:
+                _LOGGER.warning(
+                    "configuration_initialization host [%s] timed out waiting for zone names after [%d]s;"
+                    " proceeding with [%d/%d] systems having active zones (fallback names will be used)",
+                    self._ip_address,
+                    self._conf_init_wait_time,
+                    systems_with_active_zones,
+                    num_systems,
+                )
+                return
             msg = (
                 "Timeout waiting for configuration data from Lennox - this sometimes happens,"
                 " the connection will be automatically retried.  Consult the readme for more details"

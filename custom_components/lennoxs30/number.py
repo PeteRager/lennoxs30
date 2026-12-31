@@ -14,7 +14,7 @@ from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, entity_platform as ep
-from homeassistant.helpers.entity import DeviceInfo, EntityCategory
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DOMAIN, Manager
@@ -96,11 +96,19 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Diagnostic level"
+    _attr_native_max_value = 2
+    _attr_native_min_value = 0
+    _attr_native_step = 1
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_DL").replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -112,27 +120,6 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
         """Call when state has changed."""
         _LOGGER.debug("update_callback DiagnosticLevelNumber entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_DL").replace("-", "")
-
-    @property
-    def native_max_value(self) -> float:
-        """Return the maximum value."""
-        return 2
-
-    @property
-    def native_min_value(self) -> float:
-        """Return the minimum value."""
-        return 0
-
-    @property
-    def native_step(self) -> float:
-        """Return the step size."""
-        return 1
 
     @property
     def native_value(self) -> float:
@@ -162,13 +149,6 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
 
 class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
@@ -179,6 +159,12 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
         """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_DOC").replace("-", "")
+        self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS if manager.is_metric else UnitOfTemperature.FAHRENHEIT
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -204,19 +190,6 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
         """Call when state has changed."""
         _LOGGER.debug("update_callback DehumidificationOverCooling entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_DOC").replace("-", "")
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return the unit of measurement."""
-        if self._manager.is_metric is False:
-            return UnitOfTemperature.FAHRENHEIT
-        return UnitOfTemperature.CELSIUS
 
     @property
     def native_max_value(self) -> float:
@@ -261,23 +234,25 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
 
 class CirculateTime(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Circulate time"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_native_max_value = LENNOX_CIRCULATE_TIME_MAX
+    _attr_native_min_value = LENNOX_CIRCULATE_TIME_MIN
+    _attr_native_step = 1.0
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_CIRC_TIME").replace("-", "")
+        self._attr_device_info = {
+            "identifiers": {(DOMAIN, system.unique_id)},
+        }
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -294,32 +269,6 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
         """Call when state has changed."""
         _LOGGER.debug("update_callback CirculateTime entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_CIRC_TIME").replace("-", "")
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return the unit of measurement."""
-        return PERCENTAGE
-
-    @property
-    def native_max_value(self) -> float:
-        """Return the maximum value."""
-        return LENNOX_CIRCULATE_TIME_MAX
-
-    @property
-    def native_min_value(self) -> float:
-        """Return the minimum value."""
-        return LENNOX_CIRCULATE_TIME_MIN
-
-    @property
-    def native_step(self) -> float:
-        """Return the step size."""
-        return 1.0
 
     @property
     def native_value(self) -> float:
@@ -339,23 +288,23 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
             msg = f"set_native_value unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {
-            "identifiers": {(DOMAIN, self._system.unique_id)},
-        }
-
 
 class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
     """Set timed ventilation."""
 
     _attr_name = "Ventilate now"
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_native_max_value = 1440
+    _attr_native_min_value = 0
+    _attr_native_step = 1
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the entity."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + UNIQUE_ID_SUFFIX_TIMED_VENTILATION_NUMBER).replace("-", "")
+        self._attr_device_info = helper_get_equipment_device_info(manager, system, VENTILATION_EQUIPMENT_ID)
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -367,27 +316,6 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
         """Call when state has changed."""
         _LOGGER.debug("update_callback TimedVentilationNumber entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + UNIQUE_ID_SUFFIX_TIMED_VENTILATION_NUMBER).replace("-", "")
-
-    @property
-    def native_max_value(self) -> float:
-        """Return the maximum value."""
-        return 1440
-
-    @property
-    def native_min_value(self) -> float:
-        """Return the minimum value."""
-        return 0
-
-    @property
-    def native_step(self) -> float:
-        """Return the step size."""
-        return 1
 
     @property
     def native_value(self) -> float:
@@ -411,16 +339,6 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
         except Exception as ex:
             msg = f"set_native_value unexpected exception, please log issue, [{self.log_name}] exception [{ex}]"
             raise HomeAssistantError(msg) from ex
-
-    @property
-    def native_unit_of_measurement(self) -> str | None:
-        """Return the unit of measurement."""
-        return UnitOfTime.MINUTES
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, VENTILATION_EQUIPMENT_ID)
 
 
 class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
@@ -465,8 +383,15 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         self.parameter = parameter
 
         self._attr_name = parameter.name
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (f"{system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER}_{equipment.equipment_id}_{parameter.pid}").replace(
+            "-", ""
+        )
         self._attr_native_unit_of_measurement = lennox_uom_to_ha_uom(self.parameter.unit)
         self._attr_device_class = self._get_device_class()
+        self._attr_device_info = helper_get_equipment_device_info(manager, system, equipment.equipment_id)
+        self._attr_entity_category = EntityCategory.CONFIG
+        self._attr_mode = NumberMode.BOX
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -499,14 +424,6 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         if self.parameter.enabled is False:
             return False
         return super().available
-
-    @property
-    def unique_id(self) -> str:
-        """Return unique_id."""
-        # HA fails with dashes in IDs
-        return (f"{self._system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_NUMBER}_{self.equipment.equipment_id}_{self.parameter.pid}").replace(
-            "-", ""
-        )
 
     @property
     def native_max_value(self) -> float:
@@ -553,21 +470,6 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
             # then to be automatically translated to celsius
             return NumberDeviceClass.TEMPERATURE
         return None
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return helper_get_equipment_device_info(self._manager, self._system, self.equipment.equipment_id)
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return the entity category."""
-        return EntityCategory.CONFIG
-
-    @property
-    def mode(self) -> NumberMode:
-        """Return the input mode."""
-        return NumberMode.BOX
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

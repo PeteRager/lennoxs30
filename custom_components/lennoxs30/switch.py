@@ -75,6 +75,8 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         """Initialize the ventilation switch."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_VST").replace("-", "")
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -94,12 +96,6 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
         if _LOGGER.isEnabledFor(logging.DEBUG):
             _LOGGER.debug("update_callback entity [%s]", self.log_name)
         self.schedule_update_ha_state()
-
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_VST").replace("-", "")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -177,6 +173,9 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
         """Initialize the allergen defender switch."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_ADST").replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -189,30 +188,14 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
             _LOGGER.debug("update_callback entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_ADST").replace("-", "")
-
     def update(self) -> bool:
         """Update data from the thermostat API."""
         return True
 
     @property
-    def should_poll(self) -> bool:
-        """No polling needed."""
-        return False
-
-    @property
     def is_on(self) -> bool:
         """Return True if the allergen defender is on."""
         return self._system.allergenDefender
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the allergen defender on."""
@@ -248,6 +231,9 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         """Initialize the manual away mode switch."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_SW_MA").replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -266,20 +252,9 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
         self.schedule_update_ha_state()
 
     @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_SW_MA").replace("-", "")
-
-    @property
     def is_on(self) -> bool:
         """Return True if manual away mode is on."""
         return self._system.get_manual_away_mode()
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn manual away mode on."""
@@ -315,6 +290,9 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
         """Initialize the smart away enable switch."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_SW_SAE").replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -332,30 +310,14 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
             _LOGGER.debug("update_callback entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_SW_SAE").replace("-", "")
-
     def update(self) -> bool:
         """Return True; state is pushed via callbacks."""
         return True
 
     @property
-    def should_poll(self) -> bool:
-        """No polling needed."""
-        return False
-
-    @property
     def is_on(self) -> bool:
         """Return True if smart away is enabled."""
         return self._system.sa_enabled
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable smart away."""
@@ -391,6 +353,9 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
         """Initialize the zoning switch."""
         super().__init__(manager, system)
         self._hass = hass
+        # HA fails with dashes in IDs
+        self._attr_unique_id = (system.unique_id + "_SW_ZE").replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id)}}
 
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
@@ -408,30 +373,14 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
             _LOGGER.debug("update_callback entity [%s]", self.log_name)
         self.schedule_update_ha_state()
 
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
-        # HA fails with dashes in IDs
-        return (self._system.unique_id + "_SW_ZE").replace("-", "")
-
     def update(self) -> bool:
         """Return True; state is pushed via callbacks."""
         return True
 
     @property
-    def should_poll(self) -> bool:
-        """No polling needed."""
-        return False
-
-    @property
     def is_on(self) -> bool:
         """Return True if zoning is enabled."""
         return self._system.centralMode is False
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable zoning."""
@@ -462,6 +411,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
     """S30ParameterSafetySwitch."""
 
     _attr_name = "Parameter safety"
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self,
@@ -475,32 +425,19 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         self._hass = hass
         self._rearm_duration_sec = rearm_duration_sec
         self._rearm_cancel: CALLBACK_TYPE | None = None
-        manager.parameter_safety_turn_on(self._system.sysId)
-
-    @property
-    def unique_id(self) -> str:
-        """Return the unique ID."""
         # HA fails with dashes in IDs
-        return (f"{self._system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH}").replace("-", "")
+        self._attr_unique_id = (f"{system.unique_id}{UNIQUE_ID_SUFFIX_PARAMETER_SAFETY_SWITCH}").replace("-", "")
+        self._attr_device_info = {"identifiers": {(DOMAIN, system.unique_id)}}
+        manager.parameter_safety_turn_on(self._system.sysId)
 
     def update(self) -> bool:
         """Return True; state is pushed via callbacks."""
         return True
 
     @property
-    def should_poll(self) -> bool:
-        """No polling needed."""
-        return False
-
-    @property
     def is_on(self) -> bool:
         """Return True if parameter safety is on."""
         return self._manager.parameter_safety_on(self._system.sysId)
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return {"identifiers": {(DOMAIN, self._system.unique_id)}}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn parameter safety on and cancel any pending rearm."""
@@ -529,8 +466,3 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
         self._rearm_cancel = None
         self._manager.parameter_safety_turn_on(self._system.sysId)
         self.schedule_update_ha_state()
-
-    @property
-    def entity_category(self) -> EntityCategory:
-        """Return the entity category."""
-        return EntityCategory.CONFIG

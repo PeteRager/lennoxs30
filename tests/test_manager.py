@@ -99,21 +99,118 @@ async def test_manager_configuration_initialization(manager: Manager, caplog):
 
 
 @pytest.mark.asyncio
-async def test_manager_configuration_initialization_ignores_none_zone_names(manager: Manager):
-    """Verify configuration initialization ignores zones that have no name."""
+@pytest.mark.parametrize("blank_name", ["", "   "])
+async def test_manager_configuration_initialization_accepts_blank_zone_name(manager: Manager, caplog, blank_name: str):
+    """Verify a blank zone name, as sent by non-zoned systems, completes initialization without waiting."""
+    system: lennox_system = manager.api.system_list[0]
+    system.cloud_status = "online"
+    active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
+    active_zone.name = blank_name
+
+    with (
+        caplog.at_level(logging.WARNING),
+        patch.object(manager, "message_pump", return_value=True) as message_pump,
+        patch.object(system, "config_complete", return_value=True),
+    ):
+        caplog.clear()
+        await manager.configuration_initialization()
+        await manager.create_devices()
+
+    assert message_pump.call_count == 1
+    assert not any("name" in record.getMessage() for record in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_manager_configuration_initialization_proceeds_without_zone_names_after_timeout(manager: Manager, caplog):
+    """Verify configuration initialization waits for zone config, then proceeds with active zones."""
     system: lennox_system = manager.api.system_list[0]
     system.cloud_status = "online"
     active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
     active_zone.name = None
-    manager._conf_init_wait_time = 1
+    manager._conf_init_wait_time = 2
 
-    with patch.object(manager, "message_pump") as message_pump:
-        message_pump.return_value = False
-        with patch.object(system, "config_complete") as config_complete:
-            config_complete.return_value = True
-            with patch("asyncio.sleep"), pytest.raises(S30Exception) as exc_info:
-                await manager.configuration_initialization()
+    with (
+        caplog.at_level(logging.WARNING),
+        patch.object(manager, "message_pump", return_value=False) as message_pump,
+        patch.object(system, "config_complete", return_value=True),
+        patch("asyncio.sleep"),
+    ):
+        caplog.clear()
+        await manager.configuration_initialization()
 
+    assert message_pump.call_count == 2
+    assert any("timed out waiting for zone names" in record.getMessage() for record in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_manager_configuration_initialization_waits_for_zone_name_when_it_arrives(manager: Manager, caplog):
+    """Verify configuration initialization keeps waiting and completes cleanly once a zone name arrives."""
+    system: lennox_system = manager.api.system_list[0]
+    system.cloud_status = "online"
+    active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
+    active_zone.name = None
+    manager._conf_init_wait_time = 5
+
+    calls = 0
+
+    async def fake_message_pump() -> bool:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            active_zone.name = "Zone 1"
+        return True
+
+    with (
+        caplog.at_level(logging.WARNING),
+        patch.object(manager, "message_pump", side_effect=fake_message_pump),
+        patch.object(system, "config_complete", return_value=True),
+        patch("asyncio.sleep"),
+    ):
+        caplog.clear()
+        await manager.configuration_initialization()
+
+    assert calls == 2
+    assert len(caplog.records) == 0
+
+
+@pytest.mark.asyncio
+async def test_manager_configuration_initialization_wall_clock_timeout_proceeds_with_active_zones(manager: Manager, caplog):
+    """Verify continuous incoming messages still honor the wall-clock timeout and proceed with active zones."""
+    system: lennox_system = manager.api.system_list[0]
+    system.cloud_status = "online"
+    active_zone = next(zone for zone in system.zone_list if zone.is_zone_active())
+    active_zone.name = None
+    manager._conf_init_wait_time = 30
+
+    with (
+        caplog.at_level(logging.WARNING),
+        patch.object(manager, "message_pump", return_value=True) as message_pump,
+        patch.object(system, "config_complete", return_value=True),
+        patch("custom_components.lennoxs30.time.monotonic", side_effect=[0.0, 10.0, 20.0, 30.0]),
+    ):
+        caplog.clear()
+        await manager.configuration_initialization()
+
+    assert message_pump.call_count == 2
+    assert any("timed out waiting for zone names" in record.getMessage() for record in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_manager_configuration_initialization_wall_clock_timeout_raises_without_active_zones(manager: Manager):
+    """Verify continuous incoming messages still raise EC_CONFIG_TIMEOUT if config never completes."""
+    system: lennox_system = manager.api.system_list[0]
+    system.cloud_status = "online"
+    manager._conf_init_wait_time = 30
+
+    with (
+        patch.object(manager, "message_pump", return_value=True) as message_pump,
+        patch.object(system, "config_complete", return_value=False),
+        patch("custom_components.lennoxs30.time.monotonic", side_effect=[0.0, 15.0, 30.0]),
+        pytest.raises(S30Exception) as exc_info,
+    ):
+        await manager.configuration_initialization()
+
+    assert message_pump.call_count == 1
     assert exc_info.value.error_code == EC_CONFIG_TIMEOUT
 
 
