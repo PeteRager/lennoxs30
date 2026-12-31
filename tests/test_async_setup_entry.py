@@ -75,6 +75,7 @@ async def test_async_setup_entry_local(hass: HomeAssistant, caplog):
         assert manager._conf_init_wait_time == 30
         assert manager.is_metric is True
         assert manager.connection_state == DOMAIN_STATE
+        assert manager.api._external_session is not None
 
     with (
         patch("custom_components.lennoxs30.Manager.s30_initialize") as s30_initialize,
@@ -207,6 +208,7 @@ async def test_async_setup_entry_cloud(hass, caplog):
         assert manager._conf_init_wait_time == 30
         assert manager.is_metric is True
         assert manager.connection_state == DOMAIN_STATE
+        assert manager.api._external_session is None
 
 
 @pytest.mark.asyncio

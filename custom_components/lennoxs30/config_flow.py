@@ -16,6 +16,7 @@ from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_EMAIL, CONF_HOST, CONF_PASSWORD, CONF_PROTOCOL, CONF_SCAN_INTERVAL, CONF_TIMEOUT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr, selector
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from . import Manager
@@ -48,6 +49,7 @@ MAX_ERRORS = 5
 RETRY_INTERVAL_SECONDS = 60
 DOMAIN = "lennoxs30"
 ZEROCONF_TYPE = "_icomfort4._res._lii._http._tcp.local."
+ZEROCONF_SMARTHUB_TYPE = "_smarthub._res._lii._http._tcp.local."
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -114,9 +116,8 @@ def _discovered_identity(discovery_info: ZeroconfServiceInfo) -> str | None:
         if value:
             return str(value).strip()
 
-    # For example hostname Lennox-S40-<serial>.local. and name _<serial>_1._icomfort4...
     for name in (discovery_info.hostname, discovery_info.name):
-        match = re.search(r"(?:^|[^A-Z0-9])(BT[A-Z0-9]+)", name or "", re.IGNORECASE)
+        match = re.search(r"(?:^|[^A-Z0-9])((?:BT|KL)[A-Z0-9]+)", name or "", re.IGNORECASE)
         if match:
             return match.group(1)
     return None
@@ -308,8 +309,9 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
         """Handle a thermostat discovered by Home Assistant's Zeroconf flow."""
         _LOGGER.debug("async_step_zeroconf name [%s] hostname [%s]", discovery_info.name, discovery_info.hostname)
-        # An S40 announces itself as a generic http service, with the Lennox service type as part of its name.
-        if discovery_info.type != ZEROCONF_TYPE and f".{ZEROCONF_TYPE}" not in discovery_info.name.lower():
+        if discovery_info.type != ZEROCONF_TYPE and not any(
+            f".{service_type}" in discovery_info.name.lower() for service_type in (ZEROCONF_TYPE, ZEROCONF_SMARTHUB_TYPE)
+        ):
             return self.async_abort(reason="not_lennox")
         hostname = (discovery_info.hostname or discovery_info.name.split(".", 1)[0]).rstrip(".")
         port = discovery_info.port or 443
@@ -373,27 +375,34 @@ class Lennoxs30ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             timeout = DEFAULT_LOCAL_TIMEOUT
             cloud_api_version = None
 
-        manager = Manager(
-            hass=self.hass,
-            config=None,
-            email=email,
-            password=password,
-            poll_interval=1,
-            fast_poll_interval=1.0,
-            app_id=user_input[CONF_APP_ID],
-            conf_init_wait_time=30,
-            ip_address=ip_address,
-            create_inverter_power=False,
-            protocol=protocol,
-            pii_message_logs=False,
-            message_debug_logging=True,
-            message_logging_file=None,
-            timeout=timeout,
-            fast_poll_count=10,
-            cloud_api_version=cloud_api_version,
-        )
-        await manager.connect()
-        await manager.async_shutdown(None)
+        # No config entry owns this session, so it is detached here when the trial connection is over.
+        session = None if ip_address is None else async_create_clientsession(self.hass, verify_ssl=False, auto_cleanup=False)
+        try:
+            manager = Manager(
+                hass=self.hass,
+                config=None,
+                email=email,
+                password=password,
+                poll_interval=1,
+                fast_poll_interval=1.0,
+                app_id=user_input[CONF_APP_ID],
+                conf_init_wait_time=30,
+                ip_address=ip_address,
+                create_inverter_power=False,
+                protocol=protocol,
+                pii_message_logs=False,
+                message_debug_logging=True,
+                message_logging_file=None,
+                timeout=timeout,
+                fast_poll_count=10,
+                cloud_api_version=cloud_api_version,
+                session=session,
+            )
+            await manager.connect()
+            await manager.async_shutdown(None)
+        finally:
+            if session is not None:
+                session.detach()
 
     @staticmethod
     @callback

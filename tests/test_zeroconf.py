@@ -33,6 +33,8 @@ SERVICE_INFO = ZeroconfServiceInfo(
     name=f"_{SERIAL}_1.{LENNOX_TYPE}{HTTP_TYPE}",
     properties={"Upstairs": None},
 )
+S30_SERIAL = "KL00A00001"
+S30_NAME = f"_{S30_SERIAL}_1._smarthub._res._lii._http._tcp.local.{HTTP_TYPE}"
 
 
 async def _discover(hass: HomeAssistant, info: ZeroconfServiceInfo = SERVICE_INFO) -> ConfigFlowResult:
@@ -71,13 +73,27 @@ async def test_discovery_without_serial_uses_host(hass: HomeAssistant) -> None:
     assert result["result"].unique_id == f"{DOMAIN}_Lennox-S40-.local"
 
 
-async def test_discovery_matches_announcement(hass: HomeAssistant) -> None:
-    """Test the manifest selects the announcement of an S40, and not other http services."""
+@pytest.mark.parametrize(
+    ("name", "matches"),
+    [
+        pytest.param(SERVICE_INFO.name, True, id="s40"),
+        pytest.param(S30_NAME, True, id="s30"),
+        pytest.param(f"printer.{HTTP_TYPE}", False, id="other"),
+    ],
+)
+async def test_discovery_matches_announcement(hass: HomeAssistant, name: str, matches: bool) -> None:
+    """Test the manifest selects the announcements of an S30 and S40, and not other http services."""
     patterns = [matcher["name"] for matcher in (await async_get_zeroconf(hass))[HTTP_TYPE] if matcher["domain"] == DOMAIN]
 
-    assert len(patterns) == 1
-    assert fnmatch(SERVICE_INFO.name.lower(), patterns[0])
-    assert not fnmatch(f"printer.{HTTP_TYPE}", patterns[0])
+    assert any(fnmatch(name.lower(), pattern) for pattern in patterns) is matches
+
+
+async def test_discovery_identifies_s30(hass: HomeAssistant) -> None:
+    """Test an S30 announcement is accepted and identified by its serial number."""
+    result = await _discover(hass, replace(SERVICE_INFO, hostname=f"lcc-{S30_SERIAL}.local.", name=S30_NAME))
+
+    assert result["type"] is FlowResultType.FORM
+    assert hass.config_entries.flow.async_progress()[0]["context"]["unique_id"] == f"{DOMAIN}_{S30_SERIAL}"
 
 
 @pytest.mark.parametrize(

@@ -11,6 +11,7 @@ import re
 import time
 from typing import Any
 
+from aiohttp import ClientSession
 from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception, lennox_system, s30api_async
 from lennoxs30api.lennox_ble import LennoxBle
 from lennoxs30api.s30api_async import LennoxCloudApiVersion
@@ -29,6 +30,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
@@ -241,6 +243,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         timeout,
     )
 
+    # Home Assistant's session resolves .local (mDNS) names. Cloud connections use the API's own session.
+    session = None if is_cloud else async_create_clientsession(hass, verify_ssl=False)
+
     # Manager creates the API object, which may open the message log file, so construct it off the event loop.
     manager: Manager = await hass.async_add_executor_job(
         partial(
@@ -265,6 +270,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             create_diagnostic_sensors=create_diagnostic_sensors,
             create_equipment_parameters=create_parameters,
             cloud_api_version=cloud_api_version,
+            session=session,
         )
     )
     try:
@@ -341,6 +347,7 @@ class Manager:
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
         cloud_api_version: str | None = None,
+        session: ClientSession | None = None,
     ) -> None:
         """Initialize the manager."""
         self.system_parameter_safety_on = {}
@@ -370,6 +377,7 @@ class Manager:
             message_logging_file=self._message_logging_file,
             timeout=timeout,
             cloud_api_version=cloud_api_version,
+            session=session,
         )
         # Every command the API accepts (any set operation) starts a fast poll so the result shows sooner.
         self.api.register_publish_callback(self._on_publish)
