@@ -89,7 +89,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'alert',
     'unique_id': 'HD21212121_ALERT',
     'unit_of_measurement': None,
   })
@@ -7020,7 +7020,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'alert',
     'unique_id': 'KL20H56000_ALERT',
     'unit_of_measurement': None,
   })

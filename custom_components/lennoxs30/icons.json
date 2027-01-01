@@ -97,6 +97,15 @@
       }
     },
     "sensor": {
+      "alert": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline",
+          "info": "mdi:information-outline",
+          "moderate": "mdi:alert",
+          "critical": "mdi:alert-octagon"
+        }
+      },
       "active_alerts": {
         "default": "mdi:bell-alert",
         "range": {

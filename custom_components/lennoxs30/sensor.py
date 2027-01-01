@@ -666,6 +666,7 @@ class S30AlertSensor(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
     _attr_name = "Alert"
+    _attr_translation_key = "alert"
 
     def __init__(
         self,
