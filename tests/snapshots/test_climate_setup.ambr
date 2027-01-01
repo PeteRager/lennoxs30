@@ -56,7 +56,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 157>,
-    'translation_key': None,
+    'translation_key': 'thermostat',
     'unique_id': 'HD21212121_2_T',
     'unit_of_measurement': None,
   })
@@ -179,7 +179,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 158>,
-    'translation_key': None,
+    'translation_key': 'thermostat',
     'unique_id': 'HD21212121_0_T',
     'unit_of_measurement': None,
   })
@@ -303,7 +303,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 158>,
-    'translation_key': None,
+    'translation_key': 'thermostat',
     'unique_id': 'HD21212121_1_T',
     'unit_of_measurement': None,
   })
@@ -427,7 +427,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 157>,
-    'translation_key': None,
+    'translation_key': 'thermostat',
     'unique_id': 'HD21212121_2_T',
     'unit_of_measurement': None,
   })
@@ -550,7 +550,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 158>,
-    'translation_key': None,
+    'translation_key': 'thermostat',
     'unique_id': 'HD21212121_0_T',
     'unit_of_measurement': None,
   })
@@ -674,7 +674,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': <ClimateEntityFeature: 158>,
-    'translation_key': None,
+    'translation_key': 'thermostat',
     'unique_id': 'HD21212121_1_T',
     'unit_of_measurement': None,
   })

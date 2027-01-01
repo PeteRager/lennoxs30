@@ -94,6 +94,7 @@ class S30Climate(S30BaseEntityMixin, ClimateEntity):
 
     # The zone device supplies the name, so the entity takes the device name.
     _attr_name = None
+    _attr_translation_key = "thermostat"
     _attr_fan_modes = FAN_MODES
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system, zone: lennox_zone) -> None:
