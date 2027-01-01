@@ -51,6 +51,7 @@ PARAMETER_UNIT_KEYS: Final[dict[str, str]] = {
     UnitOfTemperature.CELSIUS: "param_temperature_offset",
     UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: "param_airflow",
     "Hour": "param_hour",
+    # No pressure device class: HA would convert PSI to kPa on metric installs.
     "PSI": "param_pressure",
     UnitOfElectricPotential.VOLT: "param_voltage",
     UnitOfFrequency.HERTZ: "param_frequency",
