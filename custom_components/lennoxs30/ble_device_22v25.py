@@ -71,7 +71,7 @@ lennox_22v25_sensors = [
 ]
 
 lennox_22v25_binary_sensors = [
-    {"input_id": 4001, "name": "Alarm status", "entity_category": EntityCategory.DIAGNOSTIC},
+    {"input_id": 4001, "name": "Alarm status", "entity_category": EntityCategory.DIAGNOSTIC, "translation_key": "alarm_status"},
     {"input_id": 4002, "name": "Device state", "entity_category": EntityCategory.DIAGNOSTIC},
     {"input_id": 4056, "status_id": 4057, "name": "Occupancy", "device_class": BinarySensorDeviceClass.OCCUPANCY},
 ]

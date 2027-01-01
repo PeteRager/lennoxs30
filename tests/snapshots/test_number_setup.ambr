@@ -36,7 +36,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_area',
     'unique_id': 'HD21212121_EPN_0_331',
     'unit_of_measurement': 'sqft',
   })
@@ -99,7 +99,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_330',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -162,7 +162,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_generic',
     'unique_id': 'HD21212121_EPN_0_332',
     'unit_of_measurement': None,
   })
@@ -224,7 +224,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_humidity',
     'unique_id': 'HD21212121_EPN_0_101',
     'unit_of_measurement': '%',
   })
@@ -287,7 +287,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_temperature_offset',
     'unique_id': 'HD21212121_EPN_0_104',
     'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
   })
@@ -350,7 +350,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_humidity',
     'unique_id': 'HD21212121_EPN_0_219',
     'unit_of_measurement': '%',
   })
@@ -413,7 +413,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'circulate_time',
     'unique_id': 'HD21212121_CIRC_TIME',
     'unit_of_measurement': '%',
   })
@@ -473,7 +473,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'dehumidification_overcooling',
     'unique_id': 'HD21212121_DOC',
     'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
   })
@@ -533,7 +533,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diagnostic_level',
     'unique_id': 'HD21212121_DL',
     'unit_of_measurement': None,
   })
@@ -656,7 +656,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_2_19',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -719,7 +719,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_2_3',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -782,7 +782,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_2_4',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -845,7 +845,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_2_1',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -908,7 +908,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_2_2',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -971,7 +971,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_2_9',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -1034,7 +1034,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_2_20',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -1097,7 +1097,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_2_8',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -1224,7 +1224,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_humidity',
     'unique_id': 'HD21212121_EPN_0_73',
     'unit_of_measurement': '%',
   })
@@ -1351,7 +1351,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_humidity',
     'unique_id': 'HD21212121_EPN_0_102',
     'unit_of_measurement': '%',
   })
@@ -1478,7 +1478,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_humidity',
     'unique_id': 'HD21212121_EPN_0_103',
     'unit_of_measurement': '%',
   })
@@ -1541,7 +1541,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_0_114',
     'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
   })
@@ -1604,7 +1604,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_generic',
     'unique_id': 'HD21212121_EPN_0_189',
     'unit_of_measurement': None,
   })
@@ -1666,7 +1666,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_generic',
     'unique_id': 'HD21212121_EPN_0_188',
     'unit_of_measurement': None,
   })
@@ -1728,7 +1728,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_temperature_offset',
     'unique_id': 'HD21212121_EPN_0_167',
     'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
   })
@@ -1791,7 +1791,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_temperature_offset',
     'unique_id': 'HD21212121_EPN_0_72',
     'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
   })
@@ -2046,7 +2046,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_324',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2109,7 +2109,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_323',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2172,7 +2172,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'ventilate_now',
     'unique_id': 'HD21212121_TIMED_VENT',
     'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
   })
@@ -2232,7 +2232,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_256',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2295,7 +2295,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_264',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2358,7 +2358,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_temperature_offset',
     'unique_id': 'HD21212121_EPN_0_288',
     'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
   })
@@ -2421,7 +2421,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_272',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2484,7 +2484,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_257',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2547,7 +2547,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_265',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2610,7 +2610,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_temperature_offset',
     'unique_id': 'HD21212121_EPN_0_289',
     'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
   })
@@ -2673,7 +2673,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_273',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2736,7 +2736,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_258',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2799,7 +2799,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_266',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2862,7 +2862,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_temperature_offset',
     'unique_id': 'HD21212121_EPN_0_290',
     'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
   })
@@ -2925,7 +2925,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_0_274',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -2988,7 +2988,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_0_305',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -3115,7 +3115,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_0_309',
     'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
   })
@@ -3178,7 +3178,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_0_308',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -3497,7 +3497,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_duration',
     'unique_id': 'HD21212121_EPN_1_40',
     'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
@@ -3560,7 +3560,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_humidity',
     'unique_id': 'HD21212121_EPN_1_24',
     'unit_of_measurement': '%',
   })
@@ -3623,7 +3623,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_1_44',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -3686,7 +3686,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'param_airflow',
     'unique_id': 'HD21212121_EPN_1_45',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })

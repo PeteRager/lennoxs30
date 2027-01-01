@@ -1,5 +1,42 @@
 {
   "entity": {
+    "binary_sensor": {
+      "alarm_status": {
+        "default": "mdi:bell-outline",
+        "state": {
+          "on": "mdi:bell-alert"
+        }
+      },
+      "auxiliary_heat_high_ambient_lockout": {
+        "default": "mdi:lock-open-outline",
+        "state": {
+          "on": "mdi:sun-thermometer"
+        }
+      },
+      "defrost": {
+        "default": "mdi:radiobox-blank",
+        "state": {
+          "on": "mdi:snowflake-melt"
+        }
+      },
+      "heat_pump_low_ambient_lockout": {
+        "default": "mdi:lock-open-outline",
+        "state": {
+          "on": "mdi:snowflake-alert"
+        }
+      }
+    },
+    "button": {
+      "parameter_reset": {
+        "default": "mdi:restore"
+      },
+      "parameter_update": {
+        "default": "mdi:upload"
+      },
+      "reset_smart_hub": {
+        "default": "mdi:restart"
+      }
+    },
     "climate": {
       "thermostat": {
         "state_attributes": {
@@ -8,6 +45,286 @@
               "circulate": "mdi:fan-clock"
             }
           }
+        }
+      }
+    },
+    "number": {
+      "circulate_time": {
+        "default": "mdi:fan-clock"
+      },
+      "dehumidification_overcooling": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "diagnostic_level": {
+        "default": "mdi:stethoscope"
+      },
+      "ventilate_now": {
+        "default": "mdi:timer-play-outline"
+      },
+      "param_airflow": {
+        "default": "mdi:fan"
+      },
+      "param_area": {
+        "default": "mdi:floor-plan"
+      },
+      "param_capacity": {
+        "default": "mdi:heat-pump-outline"
+      },
+      "param_duration": {
+        "default": "mdi:timer-outline"
+      },
+      "param_frequency": {
+        "default": "mdi:sine-wave"
+      },
+      "param_generic": {
+        "default": "mdi:tune"
+      },
+      "param_hour": {
+        "default": "mdi:clock-outline"
+      },
+      "param_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "param_percent": {
+        "default": "mdi:percent"
+      },
+      "param_pressure": {
+        "default": "mdi:gauge"
+      },
+      "param_temperature_offset": {
+        "default": "mdi:thermometer-lines"
+      },
+      "param_voltage": {
+        "default": "mdi:flash"
+      }
+    },
+    "select": {
+      "dehumidification_mode": {
+        "default": "mdi:water-percent",
+        "state": {
+          "normal": "mdi:water-minus",
+          "max": "mdi:water-minus-outline"
+        }
+      },
+      "humidity_mode": {
+        "default": "mdi:water-percent",
+        "state": {
+          "off": "mdi:water-off",
+          "humidify": "mdi:water-plus",
+          "dehumidify": "mdi:water-minus",
+          "both": "mdi:water-sync"
+        }
+      },
+      "hvac_mode": {
+        "default": "mdi:heating-coil",
+        "state": {
+          "off": "mdi:power",
+          "cool": "mdi:snowflake",
+          "heat": "mdi:fire",
+          "heat_cool": "mdi:sun-snowflake-variant"
+        }
+      },
+      "ventilation_mode": {
+        "default": "mdi:fan",
+        "state": {
+          "off": "mdi:fan-off",
+          "installer": "mdi:account-wrench"
+        }
+      },
+      "param_option": {
+        "default": "mdi:tune"
+      },
+      "param_toggle": {
+        "default": "mdi:toggle-switch-outline"
+      }
+    },
+    "sensor": {
+      "alert": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline",
+          "info": "mdi:information-outline",
+          "moderate": "mdi:alert",
+          "critical": "mdi:alert-octagon"
+        }
+      },
+      "active_alerts": {
+        "default": "mdi:bell-alert",
+        "range": {
+          "0": "mdi:bell-outline",
+          "1": "mdi:bell-alert"
+        }
+      },
+      "demand": {
+        "default": "mdi:gauge"
+      },
+      "humidity_operation": {
+        "default": "mdi:water-percent",
+        "state": {
+          "off": "mdi:water-off",
+          "humidifying": "mdi:water-plus",
+          "dehumidifying": "mdi:water-minus"
+        }
+      },
+      "filter1_reminder": {
+        "default": "mdi:air-filter"
+      },
+      "filter2_reminder": {
+        "default": "mdi:air-filter"
+      },
+      "uv_bulb_reminder": {
+        "default": "mdi:lightbulb-fluorescent-tube-outline"
+      },
+      "humidifier_pad_reminder": {
+        "default": "mdi:air-humidifier"
+      },
+      "pure_air_reminder": {
+        "default": "mdi:air-purifier"
+      },
+      "maintenance_reminder": {
+        "default": "mdi:wrench-clock"
+      },
+      "ventilation_maintenance_reminder": {
+        "default": "mdi:hvac"
+      },
+      "ventilation_filter_reminder": {
+        "default": "mdi:air-filter"
+      },
+      "reminder": {
+        "default": "mdi:calendar-clock"
+      },
+      "weather_air_quality": {
+        "default": "mdi:air-filter"
+      },
+      "weather_tree_pollen": {
+        "default": "mdi:tree"
+      },
+      "weather_weed_pollen": {
+        "default": "mdi:sprout"
+      },
+      "weather_grass_pollen": {
+        "default": "mdi:grass"
+      },
+      "weather_mold": {
+        "default": "mdi:mushroom"
+      },
+      "weather_uv_index": {
+        "default": "mdi:sun-wireless"
+      },
+      "weather_cloud_coverage": {
+        "default": "mdi:weather-cloudy"
+      },
+      "diag_blower": {
+        "default": "mdi:fan"
+      },
+      "diag_pressure": {
+        "default": "mdi:gauge"
+      },
+      "diag_switch": {
+        "default": "mdi:electric-switch"
+      },
+      "diag_relay": {
+        "default": "mdi:electric-switch"
+      },
+      "diag_input": {
+        "default": "mdi:import"
+      },
+      "diag_ignition": {
+        "default": "mdi:fire"
+      },
+      "diag_electric_heat": {
+        "default": "mdi:heating-coil"
+      },
+      "diag_timer": {
+        "default": "mdi:timer-outline"
+      },
+      "diag_heating_rate": {
+        "default": "mdi:fire"
+      },
+      "diag_cooling_rate": {
+        "default": "mdi:snowflake"
+      },
+      "diag_compressor_alarm": {
+        "default": "mdi:alert"
+      },
+      "diag_compressor_speed": {
+        "default": "mdi:speedometer-slow"
+      },
+      "diag_defrost": {
+        "default": "mdi:snowflake-melt"
+      },
+      "diag_valve": {
+        "default": "mdi:valve"
+      },
+      "diag_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "diag_counter": {
+        "default": "mdi:counter"
+      },
+      "diag_calibration": {
+        "default": "mdi:tune"
+      },
+      "diag_mode": {
+        "default": "mdi:home-group"
+      },
+      "diag_unknown": {
+        "default": "mdi:stethoscope"
+      },
+      "iaq_mitigation_action": {
+        "default": "mdi:air-filter"
+      },
+      "iaq_mitigation_state": {
+        "default": "mdi:state-machine"
+      },
+      "iaq_overall_index": {
+        "default": "mdi:gauge"
+      },
+      "iaq_pm25_component_score": {
+        "default": "mdi:blur"
+      },
+      "iaq_voc_component_score": {
+        "default": "mdi:molecule"
+      },
+      "iaq_co2_component_score": {
+        "default": "mdi:molecule-co2"
+      }
+    },
+    "switch": {
+      "allergen_defender": {
+        "default": "mdi:flower-pollen",
+        "state": {
+          "off": "mdi:flower-pollen-outline"
+        }
+      },
+      "manual_away_mode": {
+        "default": "mdi:home-export-outline",
+        "state": {
+          "off": "mdi:home"
+        }
+      },
+      "parameter_safety": {
+        "default": "mdi:shield-lock",
+        "state": {
+          "off": "mdi:shield-off-outline"
+        }
+      },
+      "smart_away_enable": {
+        "default": "mdi:home-clock",
+        "state": {
+          "off": "mdi:home-clock-outline"
+        }
+      },
+      "ventilation": {
+        "default": "mdi:fan",
+        "state": {
+          "off": "mdi:fan-off"
+        }
+      },
+      "zoning_enable": {
+        "default": "mdi:home-group",
+        "state": {
+          "off": "mdi:home-outline"
         }
       }
     }

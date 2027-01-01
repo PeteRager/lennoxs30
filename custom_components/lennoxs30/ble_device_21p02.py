@@ -59,7 +59,7 @@ lennox_21p02_sensors = [
 ]
 
 lennox_21p02_binary_sensors = [
-    {"input_id": 4001, "name": "Alarm status", "entity_category": EntityCategory.DIAGNOSTIC},
+    {"input_id": 4001, "name": "Alarm status", "entity_category": EntityCategory.DIAGNOSTIC, "translation_key": "alarm_status"},
     {"input_id": 4002, "name": "Device state", "entity_category": EntityCategory.DIAGNOSTIC},
     {"input_id": 4107, "name": "Idle switch", "entity_category": EntityCategory.DIAGNOSTIC},
 ]
@@ -68,14 +68,17 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_mitigation_action",
         "name": "Mitigation action",
+        "translation_key": "iaq_mitigation_action",
     },
     {
         "input": "iaq_mitigation_state",
         "name": "Mitigation state",
+        "translation_key": "iaq_mitigation_state",
     },
     {
         "input": "iaq_overall_index",
         "name": "Overall index",
+        "translation_key": "iaq_overall_index",
     },
     {
         "input": "iaq_pm25_sta",
@@ -98,6 +101,7 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_pm25_component_score",
         "name": "PM25 component score",
+        "translation_key": "iaq_pm25_component_score",
     },
     {
         "input": "iaq_voc_sta",
@@ -120,6 +124,7 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_voc_component_score",
         "name": "VOC component score",
+        "translation_key": "iaq_voc_component_score",
     },
     {
         "input": "iaq_co2_lta",
@@ -142,5 +147,6 @@ lennox_iaq_sensors = [
     {
         "input": "iaq_co2_component_score",
         "name": "CO2 component score",
+        "translation_key": "iaq_co2_component_score",
     },
 ]

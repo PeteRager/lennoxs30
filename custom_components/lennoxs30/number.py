@@ -29,6 +29,7 @@ from .const import (
     VENTILATION_EQUIPMENT_ID,
 )
 from .helpers import helper_get_equipment_device_info, helper_get_parameter_extra_attributes, lennox_uom_to_ha_uom
+from .icon_groups import number_parameter_translation_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -96,6 +97,7 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Diagnostic level"
+    _attr_translation_key = "diagnostic_level"
     _attr_native_max_value = 2
     _attr_native_min_value = 0
     _attr_native_step = 1
@@ -154,6 +156,7 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Dehumidification overcooling"
+    _attr_translation_key = "dehumidification_overcooling"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the entity."""
@@ -239,6 +242,7 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Circulate time"
+    _attr_translation_key = "circulate_time"
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_native_max_value = LENNOX_CIRCULATE_TIME_MAX
     _attr_native_min_value = LENNOX_CIRCULATE_TIME_MIN
@@ -293,6 +297,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
     """Set timed ventilation."""
 
     _attr_name = "Ventilate now"
+    _attr_translation_key = "ventilate_now"
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_native_max_value = 1440
     _attr_native_min_value = 0
@@ -389,6 +394,8 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         )
         self._attr_native_unit_of_measurement = lennox_uom_to_ha_uom(self.parameter.unit)
         self._attr_device_class = self._get_device_class()
+        if self._attr_device_class is None:
+            self._attr_translation_key = number_parameter_translation_key(parameter.name, self._attr_native_unit_of_measurement)
         self._attr_device_info = helper_get_equipment_device_info(manager, system, equipment.equipment_id)
         self._attr_entity_category = EntityCategory.CONFIG
         self._attr_mode = NumberMode.BOX
