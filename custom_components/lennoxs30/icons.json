@@ -172,6 +172,63 @@
       "weather_cloud_coverage": {
         "default": "mdi:weather-cloudy"
       },
+      "diag_blower": {
+        "default": "mdi:fan"
+      },
+      "diag_pressure": {
+        "default": "mdi:gauge"
+      },
+      "diag_switch": {
+        "default": "mdi:electric-switch"
+      },
+      "diag_relay": {
+        "default": "mdi:electric-switch"
+      },
+      "diag_input": {
+        "default": "mdi:import"
+      },
+      "diag_ignition": {
+        "default": "mdi:fire"
+      },
+      "diag_electric_heat": {
+        "default": "mdi:heating-coil"
+      },
+      "diag_timer": {
+        "default": "mdi:timer-outline"
+      },
+      "diag_heating_rate": {
+        "default": "mdi:fire"
+      },
+      "diag_cooling_rate": {
+        "default": "mdi:snowflake"
+      },
+      "diag_compressor_alarm": {
+        "default": "mdi:alert"
+      },
+      "diag_compressor_speed": {
+        "default": "mdi:speedometer-slow"
+      },
+      "diag_defrost": {
+        "default": "mdi:snowflake-melt"
+      },
+      "diag_valve": {
+        "default": "mdi:valve"
+      },
+      "diag_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "diag_counter": {
+        "default": "mdi:counter"
+      },
+      "diag_calibration": {
+        "default": "mdi:tune"
+      },
+      "diag_mode": {
+        "default": "mdi:home-group"
+      },
+      "diag_unknown": {
+        "default": "mdi:stethoscope"
+      },
       "iaq_mitigation_action": {
         "default": "mdi:air-filter"
       },

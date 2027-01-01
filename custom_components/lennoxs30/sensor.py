@@ -46,6 +46,7 @@ from .const import (
     UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION,
 )
 from .helpers import helper_ble_device_ready, helper_create_system_unique_id, helper_get_equipment_device_info, lennox_uom_to_ha_uom
+from .icon_groups import diagnostic_translation_key
 from .sensor_ble import S40BleSensor
 from .sensor_iaq import S40IAQSensor
 from .sensor_reminder import S30ReminderSensor
@@ -302,6 +303,8 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
 
         self._attr_native_unit_of_measurement = lennox_uom_to_ha_uom(uom)
         self._attr_device_class = helper_device_class_from_ha_uom(self._attr_native_unit_of_measurement)
+        if self._attr_device_class is None:
+            self._attr_translation_key = diagnostic_translation_key(diagnostic.name)
 
         self._attr_state_class = None if uom == "" else SensorStateClass.MEASUREMENT
 

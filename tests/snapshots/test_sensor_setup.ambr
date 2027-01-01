@@ -325,7 +325,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'HD21212121_DS_2_Autostart Delay',
     'unit_of_measurement': None,
   })
@@ -377,7 +377,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'HD21212121_DS_2_Blower CFM Demand',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -429,7 +429,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'HD21212121_DS_2_Blower Off Delay',
     'unit_of_measurement': None,
   })
@@ -479,7 +479,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'HD21212121_DS_2_Blower On Delay',
     'unit_of_measurement': None,
   })
@@ -529,7 +529,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_calibration',
     'unique_id': 'HD21212121_DS_2_Calibration Invalid',
     'unit_of_measurement': None,
   })
@@ -579,7 +579,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_calibration',
     'unique_id': 'HD21212121_DS_2_Calibration Status',
     'unit_of_measurement': None,
   })
@@ -629,7 +629,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'HD21212121_DS_2_Dehumidification Relay Status',
     'unit_of_measurement': None,
   })
@@ -679,7 +679,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'HD21212121_DS_2_Discharge Air Temperature',
     'unit_of_measurement': None,
   })
@@ -731,7 +731,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Flame Current',
     'unit_of_measurement': 'uA',
   })
@@ -783,7 +783,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Flame Sense',
     'unit_of_measurement': None,
   })
@@ -833,7 +833,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_input',
     'unique_id': 'HD21212121_DS_2_G  Input',
     'unit_of_measurement': None,
   })
@@ -883,7 +883,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Gas Valve',
     'unit_of_measurement': None,
   })
@@ -935,7 +935,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_heating_rate',
     'unique_id': 'HD21212121_DS_2_Heating Rate',
     'unit_of_measurement': '%',
   })
@@ -987,7 +987,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_2_High Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -1037,7 +1037,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_HSI Warmup',
     'unit_of_measurement': None,
   })
@@ -1087,7 +1087,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'HD21212121_DS_2_Humidification Relay Status',
     'unit_of_measurement': None,
   })
@@ -1195,7 +1195,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Ignition Stabilization',
     'unit_of_measurement': None,
   })
@@ -1245,7 +1245,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Ignition Status',
     'unit_of_measurement': None,
   })
@@ -1297,7 +1297,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'HD21212121_DS_2_Indoor Blower Power',
     'unit_of_measurement': '%',
   })
@@ -1351,7 +1351,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'HD21212121_DS_2_Indoor Blower RPM',
     'unit_of_measurement': 'rpm',
   })
@@ -1405,7 +1405,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'HD21212121_DS_2_Inducer Blower RPM',
     'unit_of_measurement': 'rpm',
   })
@@ -1457,7 +1457,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Interpurge',
     'unit_of_measurement': None,
   })
@@ -1565,7 +1565,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'HD21212121_DS_2_Link Relay Status',
     'unit_of_measurement': None,
   })
@@ -1615,7 +1615,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_2_Low Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -1665,7 +1665,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'HD21212121_DS_2_Outdoor Temperature',
     'unit_of_measurement': None,
   })
@@ -1715,7 +1715,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Postpurge',
     'unit_of_measurement': None,
   })
@@ -1765,7 +1765,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Prepurge',
     'unit_of_measurement': None,
   })
@@ -1815,7 +1815,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_2_Primary Limit Switch',
     'unit_of_measurement': None,
   })
@@ -1865,7 +1865,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_counter',
     'unique_id': 'HD21212121_DS_2_Recycle Counter',
     'unit_of_measurement': None,
   })
@@ -1915,7 +1915,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_counter',
     'unique_id': 'HD21212121_DS_2_Retry Counter',
     'unit_of_measurement': None,
   })
@@ -1965,7 +1965,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_2_Rollout Switch',
     'unit_of_measurement': None,
   })
@@ -2017,7 +2017,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'HD21212121_DS_2_Time Left  Auto Restart',
     'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
   })
@@ -2069,7 +2069,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'HD21212121_DS_2_Trial for Ignition',
     'unit_of_measurement': None,
   })
@@ -2119,7 +2119,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'HD21212121_DS_2_Y1 Relay Status',
     'unit_of_measurement': None,
   })
@@ -2169,7 +2169,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'HD21212121_DS_2_Y2 Relay Status',
     'unit_of_measurement': None,
   })
@@ -2538,7 +2538,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_mode',
     'unique_id': 'HD21212121_DS_3_Central Mode',
     'unit_of_measurement': None,
   })
@@ -2646,7 +2646,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_3_Freeze Sense',
     'unit_of_measurement': None,
   })
@@ -2696,7 +2696,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_input',
     'unique_id': 'HD21212121_DS_3_G Sense',
     'unit_of_measurement': None,
   })
@@ -2748,7 +2748,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'HD21212121_DS_3_Zone 1 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -2800,7 +2800,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'HD21212121_DS_3_Zone 1 Temp Sensor',
     'unit_of_measurement': None,
   })
@@ -2852,7 +2852,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'HD21212121_DS_3_Zone 2 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -2964,7 +2964,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'HD21212121_DS_3_Zone 3 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -3076,7 +3076,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'HD21212121_DS_3_Zone 4 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -3128,7 +3128,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'HD21212121_DS_3_Zone 4 Temp Sensor',
     'unit_of_measurement': None,
   })
@@ -3178,7 +3178,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_3_Zone Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -3286,7 +3286,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'HD21212121_DS_1_Comp. Short Cycle Delay Active',
     'unit_of_measurement': None,
   })
@@ -3336,7 +3336,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_compressor_alarm',
     'unique_id': 'HD21212121_DS_1_Compressor Active Alarm',
     'unit_of_measurement': None,
   })
@@ -3502,7 +3502,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_compressor_speed',
     'unique_id': 'HD21212121_DS_1_Compressor Speed Reduction',
     'unit_of_measurement': None,
   })
@@ -3554,7 +3554,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_cooling_rate',
     'unique_id': 'HD21212121_DS_1_Cooling Rate',
     'unit_of_measurement': '%',
   })
@@ -3722,7 +3722,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_1_High Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -3948,7 +3948,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_pressure',
     'unique_id': 'HD21212121_DS_1_Liquid Line Pressure',
     'unit_of_measurement': 'PSI',
   })
@@ -4058,7 +4058,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_1_Low Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -4226,7 +4226,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_pressure',
     'unique_id': 'HD21212121_DS_1_Suction Line Pressure',
     'unit_of_measurement': 'PSI',
   })
@@ -4394,7 +4394,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'HD21212121_DS_1_Top Cap Switch Status',
     'unit_of_measurement': None,
   })
@@ -7256,7 +7256,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'KL20H56000_DS_2_Autostart Delay',
     'unit_of_measurement': None,
   })
@@ -7308,7 +7308,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'KL20H56000_DS_2_Blower CFM Demand',
     'unit_of_measurement': <UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: 'ft³/min'>,
   })
@@ -7360,7 +7360,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'KL20H56000_DS_2_Blower Off Delay',
     'unit_of_measurement': None,
   })
@@ -7410,7 +7410,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'KL20H56000_DS_2_Blower On Delay',
     'unit_of_measurement': None,
   })
@@ -7460,7 +7460,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_calibration',
     'unique_id': 'KL20H56000_DS_2_Calibration Invalid',
     'unit_of_measurement': None,
   })
@@ -7510,7 +7510,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_calibration',
     'unique_id': 'KL20H56000_DS_2_Calibration Status',
     'unit_of_measurement': None,
   })
@@ -7560,7 +7560,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'KL20H56000_DS_2_Dehumidification Relay Status',
     'unit_of_measurement': None,
   })
@@ -7610,7 +7610,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'KL20H56000_DS_2_Discharge Air Temperature',
     'unit_of_measurement': None,
   })
@@ -7662,7 +7662,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Flame Current',
     'unit_of_measurement': 'uA',
   })
@@ -7714,7 +7714,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Flame Sense',
     'unit_of_measurement': None,
   })
@@ -7764,7 +7764,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_input',
     'unique_id': 'KL20H56000_DS_2_G  Input',
     'unit_of_measurement': None,
   })
@@ -7814,7 +7814,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Gas Valve',
     'unit_of_measurement': None,
   })
@@ -7866,7 +7866,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_heating_rate',
     'unique_id': 'KL20H56000_DS_2_Heating Rate',
     'unit_of_measurement': '%',
   })
@@ -7918,7 +7918,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_2_High Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -7968,7 +7968,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_HSI Warmup',
     'unit_of_measurement': None,
   })
@@ -8018,7 +8018,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'KL20H56000_DS_2_Humidification Relay Status',
     'unit_of_measurement': None,
   })
@@ -8126,7 +8126,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Ignition Stabilization',
     'unit_of_measurement': None,
   })
@@ -8176,7 +8176,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Ignition Status',
     'unit_of_measurement': None,
   })
@@ -8228,7 +8228,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'KL20H56000_DS_2_Indoor Blower Power',
     'unit_of_measurement': '%',
   })
@@ -8282,7 +8282,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'KL20H56000_DS_2_Indoor Blower RPM',
     'unit_of_measurement': 'rpm',
   })
@@ -8336,7 +8336,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_blower',
     'unique_id': 'KL20H56000_DS_2_Inducer Blower RPM',
     'unit_of_measurement': 'rpm',
   })
@@ -8388,7 +8388,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Interpurge',
     'unit_of_measurement': None,
   })
@@ -8496,7 +8496,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'KL20H56000_DS_2_Link Relay Status',
     'unit_of_measurement': None,
   })
@@ -8546,7 +8546,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_2_Low Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -8596,7 +8596,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'KL20H56000_DS_2_Outdoor Temperature',
     'unit_of_measurement': None,
   })
@@ -8646,7 +8646,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Postpurge',
     'unit_of_measurement': None,
   })
@@ -8696,7 +8696,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Prepurge',
     'unit_of_measurement': None,
   })
@@ -8746,7 +8746,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_2_Primary Limit Switch',
     'unit_of_measurement': None,
   })
@@ -8796,7 +8796,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_counter',
     'unique_id': 'KL20H56000_DS_2_Recycle Counter',
     'unit_of_measurement': None,
   })
@@ -8846,7 +8846,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_counter',
     'unique_id': 'KL20H56000_DS_2_Retry Counter',
     'unit_of_measurement': None,
   })
@@ -8896,7 +8896,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_2_Rollout Switch',
     'unit_of_measurement': None,
   })
@@ -8948,7 +8948,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'KL20H56000_DS_2_Time Left  Auto Restart',
     'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
   })
@@ -9000,7 +9000,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_ignition',
     'unique_id': 'KL20H56000_DS_2_Trial for Ignition',
     'unit_of_measurement': None,
   })
@@ -9050,7 +9050,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'KL20H56000_DS_2_Y1 Relay Status',
     'unit_of_measurement': None,
   })
@@ -9100,7 +9100,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_relay',
     'unique_id': 'KL20H56000_DS_2_Y2 Relay Status',
     'unit_of_measurement': None,
   })
@@ -9994,7 +9994,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_mode',
     'unique_id': 'KL20H56000_DS_3_Central Mode',
     'unit_of_measurement': None,
   })
@@ -10102,7 +10102,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_3_Freeze Sense',
     'unit_of_measurement': None,
   })
@@ -10152,7 +10152,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_input',
     'unique_id': 'KL20H56000_DS_3_G Sense',
     'unit_of_measurement': None,
   })
@@ -10204,7 +10204,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'KL20H56000_DS_3_Zone 1 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -10256,7 +10256,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'KL20H56000_DS_3_Zone 1 Temp Sensor',
     'unit_of_measurement': None,
   })
@@ -10308,7 +10308,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'KL20H56000_DS_3_Zone 2 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -10420,7 +10420,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'KL20H56000_DS_3_Zone 3 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -10532,7 +10532,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_valve',
     'unique_id': 'KL20H56000_DS_3_Zone 4 Damper % Open',
     'unit_of_measurement': '%',
   })
@@ -10584,7 +10584,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_temperature',
     'unique_id': 'KL20H56000_DS_3_Zone 4 Temp Sensor',
     'unit_of_measurement': None,
   })
@@ -10634,7 +10634,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_3_Zone Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -10742,7 +10742,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_timer',
     'unique_id': 'KL20H56000_DS_1_Comp. Short Cycle Delay Active',
     'unit_of_measurement': None,
   })
@@ -10792,7 +10792,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_compressor_alarm',
     'unique_id': 'KL20H56000_DS_1_Compressor Active Alarm',
     'unit_of_measurement': None,
   })
@@ -10958,7 +10958,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_compressor_speed',
     'unique_id': 'KL20H56000_DS_1_Compressor Speed Reduction',
     'unit_of_measurement': None,
   })
@@ -11010,7 +11010,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_cooling_rate',
     'unique_id': 'KL20H56000_DS_1_Cooling Rate',
     'unit_of_measurement': '%',
   })
@@ -11178,7 +11178,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_1_High Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -11404,7 +11404,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_pressure',
     'unique_id': 'KL20H56000_DS_1_Liquid Line Pressure',
     'unit_of_measurement': 'PSI',
   })
@@ -11514,7 +11514,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_1_Low Pressure Switch',
     'unit_of_measurement': None,
   })
@@ -11682,7 +11682,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_pressure',
     'unique_id': 'KL20H56000_DS_1_Suction Line Pressure',
     'unit_of_measurement': 'PSI',
   })
@@ -11850,7 +11850,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diag_switch',
     'unique_id': 'KL20H56000_DS_1_Top Cap Switch Status',
     'unit_of_measurement': None,
   })
