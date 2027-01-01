@@ -6,7 +6,7 @@ from collections.abc import Iterable
 import re
 from typing import Final
 
-from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfTemperature, UnitOfTime, UnitOfVolumeFlowRate
+from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfTemperature, UnitOfVolumeFlowRate
 
 DIAGNOSTIC_UNKNOWN_KEY: Final = "diag_unknown"
 
@@ -50,8 +50,6 @@ PARAMETER_UNIT_KEYS: Final[dict[str, str]] = {
     UnitOfTemperature.FAHRENHEIT: "param_temperature_offset",
     UnitOfTemperature.CELSIUS: "param_temperature_offset",
     UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: "param_airflow",
-    UnitOfTime.SECONDS: "param_duration",
-    UnitOfTime.MINUTES: "param_duration",
     "Hour": "param_hour",
     "PSI": "param_pressure",
     UnitOfElectricPotential.VOLT: "param_voltage",

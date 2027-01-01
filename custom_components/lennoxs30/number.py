@@ -298,6 +298,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
 
     _attr_name = "Ventilate now"
     _attr_translation_key = "ventilate_now"
+    _attr_device_class = NumberDeviceClass.DURATION
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_native_max_value = 1440
     _attr_native_min_value = 0
@@ -476,6 +477,8 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
             # report absolute temperatures as having the device_class which allows
             # then to be automatically translated to celsius
             return NumberDeviceClass.TEMPERATURE
+        if uom in (UnitOfTime.SECONDS, UnitOfTime.MINUTES):
+            return NumberDeviceClass.DURATION
         return None
 
     @property

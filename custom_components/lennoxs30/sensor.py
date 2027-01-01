@@ -23,6 +23,7 @@ from homeassistant.const import (
     UnitOfFrequency,
     UnitOfPower,
     UnitOfTemperature,
+    UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -274,6 +275,8 @@ _HA_UOM_DEVICE_CLASS: dict[str, SensorDeviceClass] = {
     UnitOfElectricPotential.VOLT: SensorDeviceClass.VOLTAGE,
     UnitOfElectricCurrent.AMPERE: SensorDeviceClass.CURRENT,
     UnitOfFrequency.HERTZ: SensorDeviceClass.FREQUENCY,
+    UnitOfTime.SECONDS: SensorDeviceClass.DURATION,
+    UnitOfTime.MINUTES: SensorDeviceClass.DURATION,
 }
 
 

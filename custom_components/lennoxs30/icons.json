@@ -67,9 +67,6 @@
       "param_capacity": {
         "default": "mdi:heat-pump-outline"
       },
-      "param_duration": {
-        "default": "mdi:timer-outline"
-      },
       "param_frequency": {
         "default": "mdi:sine-wave"
       },

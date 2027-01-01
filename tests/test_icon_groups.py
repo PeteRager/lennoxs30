@@ -12,7 +12,7 @@ from custom_components.lennoxs30.icon_groups import (
     number_parameter_translation_key,
     select_parameter_translation_key,
 )
-from homeassistant.const import UnitOfTemperature, UnitOfTime, UnitOfVolumeFlowRate
+from homeassistant.const import UnitOfTemperature, UnitOfVolumeFlowRate
 
 ICONS_JSON = Path(__file__).parent.parent / "custom_components" / "lennoxs30" / "icons.json"
 
@@ -44,7 +44,6 @@ def test_diagnostic_translation_key(name: str, expected: str) -> None:
         ("PI Gain", "Unknown", "param_generic"),
         ("Zone Airflow", UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE, "param_airflow"),
         ("Offset", UnitOfTemperature.FAHRENHEIT, "param_temperature_offset"),
-        ("Cycle Time", UnitOfTime.MINUTES, "param_duration"),
     ],
 )
 def test_number_parameter_translation_key(name: str, unit: str | None, expected: str) -> None:
@@ -69,7 +68,7 @@ def test_every_rule_key_has_an_icon() -> None:
     assert sorted(key for key in sensor_keys if key not in icons["sensor"]) == []
 
     number_keys = {
-        number_parameter_translation_key("x", unit) for unit in ["%", "F", "CFM", "min", "Hour", "PSI", "V", "Hz", "kBTU", "sqft", None]
+        number_parameter_translation_key("x", unit) for unit in ["%", "F", "CFM", "Hour", "PSI", "V", "Hz", "kBTU", "sqft", None]
     }
     number_keys |= {number_parameter_translation_key("hum", "%")}
     assert sorted(key for key in number_keys if key not in icons["number"]) == []
