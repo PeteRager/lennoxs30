@@ -32,9 +32,6 @@
       },
       "parameter_update": {
         "default": "mdi:upload"
-      },
-      "reset_smart_hub": {
-        "default": "mdi:restart"
       }
     },
     "climate": {

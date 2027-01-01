@@ -5,7 +5,7 @@ import logging
 from lennoxs30api.s30api_async import LENNOX_EQUIPMENT_TYPE_ZONING_CONTROLLER, lennox_equipment, lennox_system
 from lennoxs30api.s30exception import S30Exception
 
-from homeassistant.components.button import ButtonEntity
+from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -100,7 +100,7 @@ class ResetSmartHubButton(S30BaseEntityMixin, ButtonEntity):
     """Reset the LCC."""
 
     _attr_name = "Reset smart hub"
-    _attr_translation_key = "reset_smart_hub"
+    _attr_device_class = ButtonDeviceClass.RESTART
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(
