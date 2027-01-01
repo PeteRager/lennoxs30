@@ -569,6 +569,7 @@ class S30ZoneHumidityOperationSensor(S30ZoneRuntimeSensor):
 
     _zone_update_fields: ClassVar[list[str]] = ["humOperation"]
     _attr_name = "Humidity operation"
+    _attr_translation_key = "humidity_operation"
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_HUMIDITY_OPERATION
 
     @property
@@ -585,6 +586,7 @@ class S30ZoneDemandSensor(S30ZoneRuntimeSensor):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _zone_update_fields: ClassVar[list[str]] = ["demand"]
     _attr_name = "Demand"
+    _attr_translation_key = "demand"
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_DEMAND
 
     @property
@@ -699,6 +701,7 @@ class S30ActiveAlertsList(S30BaseEntityMixin, SensorEntity):
     """Class for Lennox S30 thermostat temperature."""
 
     _attr_name = "Active alerts"
+    _attr_translation_key = "active_alerts"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(

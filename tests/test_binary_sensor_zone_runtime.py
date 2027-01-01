@@ -59,17 +59,20 @@ async def test_zone_runtime_subscription(
 
 
 @pytest.mark.usefixtures("load_lennox_config_entry")
-async def test_zone_defrost_icon_follows_state(
+async def test_zone_defrost_uses_icons_json_translation_key(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
     send_lennox_message: LennoxMessageSender,
 ) -> None:
-    """The defrost sensor shows a snowflake icon while defrost is active and a radio button icon otherwise."""
+    """The defrost icon comes from icons.json via its translation key, so the state has no icon attribute set by Python."""
     entity_id = entity_registry.async_get_entity_id(Platform.BINARY_SENSOR, DOMAIN, f"{ZONE_UNIQUE_ID}_ZONE_DEFROST")
     assert entity_id is not None
+    registry_entry = entity_registry.async_get(entity_id)
+    assert registry_entry is not None
+    assert registry_entry.translation_key == "defrost"
 
-    for defrost, icon in [(True, "mdi:snowflake-melt"), (False, "mdi:radiobox-blank")]:
+    for defrost in (True, False):
         await send_lennox_message({"zones": [{"id": 0, "status": {"defrost": defrost}}]})
         state = hass.states.get(entity_id)
         assert state is not None
-        assert state.attributes.get("icon") == icon
+        assert "icon" not in state.attributes

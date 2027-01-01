@@ -33,6 +33,7 @@ class S40IAQSensor(S30BaseEntityMixin, SensorEntity):
         self._hass: HomeAssistant = hass
         self._ble_device = ble_device
         self._attr_name = sensor_dict["name"]
+        self._attr_translation_key = sensor_dict.get("translation_key")
         self._sensor_dict: dict = sensor_dict
         self._system_attr: str = sensor_dict["input"]
         self._status_attr: str | None = sensor_dict.get("status")

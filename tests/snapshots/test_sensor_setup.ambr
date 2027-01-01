@@ -33,7 +33,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'active_alerts',
     'unique_id': 'HD21212121_ACTIVE_ALERTS',
     'unit_of_measurement': None,
   })
@@ -141,7 +141,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'filter1_reminder',
     'unique_id': 'HD21212121_REMINDER_0',
     'unit_of_measurement': '%',
   })
@@ -205,7 +205,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'filter2_reminder',
     'unique_id': 'HD21212121_REMINDER_1',
     'unit_of_measurement': '%',
   })
@@ -2221,7 +2221,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidifier_pad_reminder',
     'unique_id': 'HD21212121_REMINDER_3',
     'unit_of_measurement': '%',
   })
@@ -2285,7 +2285,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'maintenance_reminder',
     'unique_id': 'HD21212121_REMINDER_5',
     'unit_of_measurement': '%',
   })
@@ -2349,7 +2349,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'pure_air_reminder',
     'unique_id': 'HD21212121_REMINDER_4',
     'unit_of_measurement': '%',
   })
@@ -2413,7 +2413,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'uv_bulb_reminder',
     'unique_id': 'HD21212121_REMINDER_2',
     'unit_of_measurement': '%',
   })
@@ -4554,7 +4554,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_co2_component_score',
     'unique_id': 'HD21212121_BLE_576_iaq_co2_component_score',
     'unit_of_measurement': None,
   })
@@ -4714,7 +4714,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_mitigation_action',
     'unique_id': 'HD21212121_BLE_576_iaq_mitigation_action',
     'unit_of_measurement': None,
   })
@@ -4764,7 +4764,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_mitigation_state',
     'unique_id': 'HD21212121_BLE_576_iaq_mitigation_state',
     'unit_of_measurement': None,
   })
@@ -4814,7 +4814,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_overall_index',
     'unique_id': 'HD21212121_BLE_576_iaq_overall_index',
     'unit_of_measurement': None,
   })
@@ -4919,7 +4919,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_pm25_component_score',
     'unique_id': 'HD21212121_BLE_576_iaq_pm25_component_score',
     'unit_of_measurement': None,
   })
@@ -5247,7 +5247,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_voc_component_score',
     'unique_id': 'HD21212121_BLE_576_iaq_voc_component_score',
     'unit_of_measurement': None,
   })
@@ -5409,7 +5409,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'demand',
     'unique_id': 'HD21212121_2_T_ZONE_DEMAND',
     'unit_of_measurement': '%',
   })
@@ -5516,7 +5516,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_operation',
     'unique_id': 'HD21212121_2_T_ZONE_HUM_OP',
     'unit_of_measurement': None,
   })
@@ -6078,7 +6078,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'demand',
     'unique_id': 'HD21212121_0_T_ZONE_DEMAND',
     'unit_of_measurement': '%',
   })
@@ -6185,7 +6185,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_operation',
     'unique_id': 'HD21212121_0_T_ZONE_HUM_OP',
     'unit_of_measurement': None,
   })
@@ -6747,7 +6747,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'demand',
     'unique_id': 'HD21212121_1_T_ZONE_DEMAND',
     'unit_of_measurement': '%',
   })
@@ -6854,7 +6854,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_operation',
     'unique_id': 'HD21212121_1_T_ZONE_HUM_OP',
     'unit_of_measurement': None,
   })
@@ -6964,7 +6964,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'active_alerts',
     'unique_id': 'KL20H56000_ACTIVE_ALERTS',
     'unit_of_measurement': None,
   })
@@ -7072,7 +7072,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'filter1_reminder',
     'unique_id': 'KL20H56000_REMINDER_0',
     'unit_of_measurement': '%',
   })
@@ -7136,7 +7136,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'filter2_reminder',
     'unique_id': 'KL20H56000_REMINDER_1',
     'unit_of_measurement': '%',
   })
@@ -9152,7 +9152,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidifier_pad_reminder',
     'unique_id': 'KL20H56000_REMINDER_3',
     'unit_of_measurement': '%',
   })
@@ -9216,7 +9216,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'maintenance_reminder',
     'unique_id': 'KL20H56000_REMINDER_5',
     'unit_of_measurement': '%',
   })
@@ -9280,7 +9280,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'pure_air_reminder',
     'unique_id': 'KL20H56000_REMINDER_4',
     'unit_of_measurement': '%',
   })
@@ -9344,7 +9344,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'uv_bulb_reminder',
     'unique_id': 'KL20H56000_REMINDER_2',
     'unit_of_measurement': '%',
   })
@@ -9406,7 +9406,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_air_quality',
     'unique_id': 'KL20H56000wt_env_airQuality',
     'unit_of_measurement': None,
   })
@@ -9458,7 +9458,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_cloud_coverage',
     'unique_id': 'KL20H56000wt_env_cloudCoverage',
     'unit_of_measurement': '%',
   })
@@ -9568,7 +9568,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_grass_pollen',
     'unique_id': 'KL20H56000wt_env_grass',
     'unit_of_measurement': None,
   })
@@ -9673,7 +9673,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_mold',
     'unique_id': 'KL20H56000wt_env_mold',
     'unit_of_measurement': None,
   })
@@ -9723,7 +9723,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_tree_pollen',
     'unique_id': 'KL20H56000wt_env_tree',
     'unit_of_measurement': None,
   })
@@ -9773,7 +9773,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_uv_index',
     'unique_id': 'KL20H56000wt_env_uvIndex',
     'unit_of_measurement': None,
   })
@@ -9823,7 +9823,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'weather_weed_pollen',
     'unique_id': 'KL20H56000wt_env_weed',
     'unit_of_measurement': None,
   })
@@ -12010,7 +12010,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_co2_component_score',
     'unique_id': 'KL20H56000_BLE_576_iaq_co2_component_score',
     'unit_of_measurement': None,
   })
@@ -12170,7 +12170,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_mitigation_action',
     'unique_id': 'KL20H56000_BLE_576_iaq_mitigation_action',
     'unit_of_measurement': None,
   })
@@ -12220,7 +12220,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_mitigation_state',
     'unique_id': 'KL20H56000_BLE_576_iaq_mitigation_state',
     'unit_of_measurement': None,
   })
@@ -12270,7 +12270,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_overall_index',
     'unique_id': 'KL20H56000_BLE_576_iaq_overall_index',
     'unit_of_measurement': None,
   })
@@ -12375,7 +12375,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_pm25_component_score',
     'unique_id': 'KL20H56000_BLE_576_iaq_pm25_component_score',
     'unit_of_measurement': None,
   })
@@ -12703,7 +12703,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'iaq_voc_component_score',
     'unique_id': 'KL20H56000_BLE_576_iaq_voc_component_score',
     'unit_of_measurement': None,
   })
@@ -12865,7 +12865,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'demand',
     'unique_id': 'KL20H56000_2_T_ZONE_DEMAND',
     'unit_of_measurement': '%',
   })
@@ -12972,7 +12972,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_operation',
     'unique_id': 'KL20H56000_2_T_ZONE_HUM_OP',
     'unit_of_measurement': None,
   })
@@ -13534,7 +13534,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'demand',
     'unique_id': 'KL20H56000_0_T_ZONE_DEMAND',
     'unit_of_measurement': '%',
   })
@@ -13641,7 +13641,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_operation',
     'unique_id': 'KL20H56000_0_T_ZONE_HUM_OP',
     'unit_of_measurement': None,
   })
@@ -14203,7 +14203,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'demand',
     'unique_id': 'KL20H56000_1_T_ZONE_DEMAND',
     'unit_of_measurement': '%',
   })
@@ -14310,7 +14310,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_operation',
     'unique_id': 'KL20H56000_1_T_ZONE_HUM_OP',
     'unit_of_measurement': None,
   })

@@ -265,13 +265,9 @@ class S30ZoneDefrostBinarySensor(S30ZoneRuntimeBinarySensor):
     """Zone defrost runtime sensor."""
 
     _attr_name = "Defrost"
+    _attr_translation_key = "defrost"
     _zone_update_fields = ("defrost",)
     _unique_id_suffix = UNIQUE_ID_SUFFIX_ZONE_DEFROST
-
-    @property
-    def icon(self) -> str:
-        """Return the state-specific icon."""
-        return "mdi:snowflake-melt" if self.is_on else "mdi:radiobox-blank"
 
     @property
     def is_on(self) -> bool | None:
@@ -428,6 +424,7 @@ class S30HeatpumpLowAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
     """Heatpump is locked out."""
 
     _attr_name = "Heat pump low ambient lockout"
+    _attr_translation_key = "heat_pump_low_ambient_lockout"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Create object."""
@@ -465,6 +462,7 @@ class S30AuxheatHighAmbientLockout(S30BaseEntityMixin, BinarySensorEntity):
     """Auxheat lockout."""
 
     _attr_name = "Auxiliary heat high ambient lockout"
+    _attr_translation_key = "auxiliary_heat_high_ambient_lockout"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Create object."""

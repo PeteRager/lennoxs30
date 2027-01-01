@@ -33,6 +33,18 @@ REMINDER_NAMES: dict[str, str] = {
     "ventilationFilter": "Ventilation filter reminder",
 }
 
+# Icons are keyed by translation key, so each known kind gets its own key. Unknown kinds share "reminder".
+REMINDER_TRANSLATION_KEYS: dict[str, str] = {
+    "filter1": "filter1_reminder",
+    "filter2": "filter2_reminder",
+    "uvBulb": "uv_bulb_reminder",
+    "humidifiedPad": "humidifier_pad_reminder",
+    "pureAir": "pure_air_reminder",
+    "maintenance": "maintenance_reminder",
+    "ventilationMaintenance": "ventilation_maintenance_reminder",
+    "ventilationFilter": "ventilation_filter_reminder",
+}
+
 
 class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
     """Maintenance reminder (filter, UV bulb, humidifier pad, etc.), state is the percent remaining."""
@@ -50,6 +62,7 @@ class S30ReminderSensor(S30BaseEntityMixin, SensorEntity):
         self._hass = hass
         self._reminder: LennoxReminder = reminder
         self._attr_name = REMINDER_NAMES.get(reminder.kind, reminder.kind)
+        self._attr_translation_key = REMINDER_TRANSLATION_KEYS.get(reminder.kind, "reminder")
         # Only reminders configured on the thermostat are enabled by default
         self._attr_entity_registry_enabled_default = reminder.enabled is True
         self._attr_unique_id = (system.unique_id + UNIQUE_ID_SUFFIX_REMINDER + str(reminder.reminder_id)).replace("-", "")

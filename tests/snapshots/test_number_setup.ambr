@@ -413,7 +413,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'circulate_time',
     'unique_id': 'HD21212121_CIRC_TIME',
     'unit_of_measurement': '%',
   })
@@ -473,7 +473,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'dehumidification_overcooling',
     'unique_id': 'HD21212121_DOC',
     'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
   })
@@ -533,7 +533,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'diagnostic_level',
     'unique_id': 'HD21212121_DL',
     'unit_of_measurement': None,
   })
@@ -2172,7 +2172,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'ventilate_now',
     'unique_id': 'HD21212121_TIMED_VENT',
     'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
   })

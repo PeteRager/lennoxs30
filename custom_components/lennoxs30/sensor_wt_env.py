@@ -20,36 +20,42 @@ _LOGGER = logging.getLogger(__name__)
 lennox_wt_env_sensors = [
     {
         "name": "Weather air quality",
+        "translation_key": "weather_air_quality",
         "input": "wt_env_airQuality",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
         "name": "Weather tree pollen",
+        "translation_key": "weather_tree_pollen",
         "input": "wt_env_tree",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
         "name": "Weather weed pollen",
+        "translation_key": "weather_weed_pollen",
         "input": "wt_env_weed",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
         "name": "Weather grass pollen",
+        "translation_key": "weather_grass_pollen",
         "input": "wt_env_grass",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
         "name": "Weather mold",
+        "translation_key": "weather_mold",
         "input": "wt_env_mold",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
     },
     {
         "name": "Weather UV index",
+        "translation_key": "weather_uv_index",
         "input": "wt_env_uvIndex",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -66,6 +72,7 @@ lennox_wt_env_sensors = [
     },
     {
         "name": "Weather cloud coverage",
+        "translation_key": "weather_cloud_coverage",
         "input": "wt_env_cloudCoverage",
         "availability_attribute": "wt_is_valid",
         "unavailable_value": "error",
@@ -137,6 +144,7 @@ class WTEnvSensor(S30BaseEntityMixin, SensorEntity):
         self._hass: HomeAssistant = hass
         self._sensor_dict: dict = sensor_dict
         self._attr_name = sensor_dict["name"]
+        self._attr_translation_key = sensor_dict.get("translation_key")
         self._system_attr: str = sensor_dict["input"]
         self._unavailable_value: str | None = sensor_dict.get("unavailable_value")
         self._availability_attribute: str | None = sensor_dict.get("availability_attribute")

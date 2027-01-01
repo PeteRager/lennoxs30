@@ -59,6 +59,7 @@ class EquipmentParameterUpdateButton(S30BaseEntityMixin, ButtonEntity):
     """Update equiment parameters."""
 
     _attr_name = "Parameter update"
+    _attr_translation_key = "parameter_update"
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
@@ -99,6 +100,7 @@ class ResetSmartHubButton(S30BaseEntityMixin, ButtonEntity):
     """Reset the LCC."""
 
     _attr_name = "Reset smart hub"
+    _attr_translation_key = "reset_smart_hub"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(
@@ -140,6 +142,7 @@ class EquipmentParameterResetButton(S30BaseEntityMixin, ButtonEntity):
     """Reset the parameters of a piece of equipment to their defaults."""
 
     _attr_name = "Parameter reset"
+    _attr_translation_key = "parameter_reset"
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(

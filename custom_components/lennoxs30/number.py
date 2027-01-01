@@ -96,6 +96,7 @@ class DiagnosticLevelNumber(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Diagnostic level"
+    _attr_translation_key = "diagnostic_level"
     _attr_native_max_value = 2
     _attr_native_min_value = 0
     _attr_native_step = 1
@@ -154,6 +155,7 @@ class DehumidificationOverCooling(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Dehumidification overcooling"
+    _attr_translation_key = "dehumidification_overcooling"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the entity."""
@@ -239,6 +241,7 @@ class CirculateTime(S30BaseEntityMixin, NumberEntity):
     """Set the diagnostic level in the S30."""
 
     _attr_name = "Circulate time"
+    _attr_translation_key = "circulate_time"
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_native_max_value = LENNOX_CIRCULATE_TIME_MAX
     _attr_native_min_value = LENNOX_CIRCULATE_TIME_MIN
@@ -293,6 +296,7 @@ class TimedVentilationNumber(S30BaseEntityMixin, NumberEntity):
     """Set timed ventilation."""
 
     _attr_name = "Ventilate now"
+    _attr_translation_key = "ventilate_now"
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_native_max_value = 1440
     _attr_native_min_value = 0

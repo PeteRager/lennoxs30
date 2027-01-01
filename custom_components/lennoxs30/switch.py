@@ -70,6 +70,7 @@ class S30VentilationSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
     _attr_name = "Ventilation"
+    _attr_translation_key = "ventilation"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the ventilation switch."""
@@ -167,6 +168,7 @@ class S30AllergenDefenderSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
     _attr_name = "Allergen defender"
+    _attr_translation_key = "allergen_defender"
     _attr_entity_registry_enabled_default = False
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
@@ -226,6 +228,7 @@ class S30ManualAwayModeSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
     _attr_name = "Manual away mode"
+    _attr_translation_key = "manual_away_mode"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the manual away mode switch."""
@@ -285,6 +288,7 @@ class S30SmartAwayEnableSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for Lennox S30 thermostat."""
 
     _attr_name = "Smart away enable"
+    _attr_translation_key = "smart_away_enable"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the smart away enable switch."""
@@ -348,6 +352,7 @@ class S30ZoningSwitch(S30BaseEntityMixin, SwitchEntity):
     """Class for iHarmony Zoning."""
 
     _attr_name = "Zoning enable"
+    _attr_translation_key = "zoning_enable"
 
     def __init__(self, hass: HomeAssistant, manager: Manager, system: lennox_system) -> None:
         """Initialize the zoning switch."""
@@ -411,6 +416,7 @@ class S30ParameterSafetySwitch(S30BaseEntityMixin, SwitchEntity):
     """S30ParameterSafetySwitch."""
 
     _attr_name = "Parameter safety"
+    _attr_translation_key = "parameter_safety"
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(

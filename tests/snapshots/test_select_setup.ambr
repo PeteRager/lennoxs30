@@ -37,7 +37,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'dehumidification_mode',
     'unique_id': 'HD21212121_DHMS',
     'unit_of_measurement': None,
   })
@@ -858,7 +858,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'ventilation_mode',
     'unique_id': 'HD21212121_VENT_SELECT',
     'unit_of_measurement': None,
   })
@@ -1053,7 +1053,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_mode',
     'unique_id': 'HD21212121_2_T_HMS',
     'unit_of_measurement': None,
   })
@@ -1116,7 +1116,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_mode',
     'unique_id': 'HD21212121_0_T_HMS',
     'unit_of_measurement': None,
   })
@@ -1179,7 +1179,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'humidity_mode',
     'unique_id': 'HD21212121_1_T_HMS',
     'unit_of_measurement': None,
   })
