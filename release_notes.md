@@ -4,7 +4,7 @@
 
 The **Equipment Parameters** option, which was only available for local connections, can now be enabled for cloud connections too. It is available on the cloud setup form and in the cloud **Configure** options. It is off by default for existing and new cloud connections. Reload the integration after enabling it.
 
-## #543 - Icon for the circulate fan mode
+## #545 - Icon for the circulate fan mode
 
 The thermostat's **circulate** fan mode showed a generic dot instead of an icon. It now shows `mdi:fan-clock`. Thanks @KevinOlive for the report and the fix!
 
