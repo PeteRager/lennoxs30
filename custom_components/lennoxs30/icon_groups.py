@@ -28,6 +28,7 @@ DIAGNOSTIC_RULES: Final[tuple[tuple[str, str], ...]] = (
     (r"Speed Reduction$", "diag_compressor_speed"),
     (r"^Defrost Status$", "diag_defrost"),
     (r"Reversing Valve|Damper", "diag_valve"),
+    (r"^(Superheat|Subcooling)$|Delta$", "diag_temperature"),
     (r"Temp(erature)?\b", "diag_temperature"),
     (r"Counter$", "diag_counter"),
     (r"^Calibration", "diag_calibration"),

@@ -1,7 +1,7 @@
 """Support for Lennoxs30 outdoor temperature sensor."""
 
 import logging
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Final
 
 from lennoxs30api import (
     LENNOX_BAD_STATUS,
@@ -285,6 +285,9 @@ def helper_device_class_from_ha_uom(ha_uom: str | None) -> SensorDeviceClass | N
     return _HA_UOM_DEVICE_CLASS.get(ha_uom)
 
 
+TEMPERATURE_DELTA_DIAGNOSTICS: Final = frozenset({"Superheat", "Subcooling", "Current Delta", "Control Will Defrost at Delta"})
+
+
 class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
     """Diagnostic Data Sensor."""
 
@@ -305,7 +308,12 @@ class S30DiagSensor(S30BaseEntityMixin, SensorEntity):
         uom = diagnostic.unit.strip() or (REVOLUTIONS_PER_MINUTE if diagnostic.name.endswith("RPM") else "")
 
         self._attr_native_unit_of_measurement = lennox_uom_to_ha_uom(uom)
-        self._attr_device_class = helper_device_class_from_ha_uom(self._attr_native_unit_of_measurement)
+        # Temperature differences share the F unit with absolute temperatures. A temperature device class would have
+        # Home Assistant convert them as absolute temperatures, so they are left without one.
+        if diagnostic.name in TEMPERATURE_DELTA_DIAGNOSTICS:
+            self._attr_device_class = None
+        else:
+            self._attr_device_class = helper_device_class_from_ha_uom(self._attr_native_unit_of_measurement)
         if self._attr_device_class is None:
             self._attr_translation_key = diagnostic_translation_key(diagnostic.name)
 

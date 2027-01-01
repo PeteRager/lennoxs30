@@ -110,11 +110,12 @@ async def test_diag_sensor_follows_s30(
         (METRIC_SYSTEM, "HD21212121_DS_1_Compressor Current", UnitOfElectricCurrent.AMPERE, SensorDeviceClass.CURRENT),
         (METRIC_SYSTEM, "HD21212121_DS_1_Inverter Input Voltage", UnitOfElectricPotential.VOLT, SensorDeviceClass.VOLTAGE),
         (METRIC_SYSTEM, "HD21212121_DS_2_Blower CFM Demand", UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE, None),
+        (METRIC_SYSTEM, "HD21212121_DS_1_Superheat", UnitOfTemperature.FAHRENHEIT, None),
         (METRIC_SYSTEM, "HD21212121_DS_2_Indoor Blower RPM", REVOLUTIONS_PER_MINUTE, None),
         # The dash is stripped from the unique_id, leaving two spaces.
         (METRIC_SYSTEM, "HD21212121_DS_2_Time Left  Auto Restart", UnitOfTime.MINUTES, SensorDeviceClass.DURATION),
     ],
-    ids=["percentage", "temperature", "frequency", "current", "voltage", "cfm", "rpm_no_unit", "minutes"],
+    ids=["percentage", "temperature", "frequency", "current", "voltage", "cfm", "temperature_delta", "rpm_no_unit", "minutes"],
 )
 @pytest.mark.parametrize("lennox_messages", [_messages_with_diag_level(2)], ids=["diag_level_2"])
 @pytest.mark.usefixtures("load_lennox_config_entry")
