@@ -8,6 +8,17 @@ The **Equipment Parameters** option, which was only available for local connecti
 
 The thermostat's **circulate** fan mode showed a generic dot instead of an icon. It now shows `mdi:fan-clock`. Thanks @KevinOlive for the report and the fix!
 
+## #546 - Icons for entities
+
+Entities now have icons that match what they do, instead of the generic default. This covers buttons, numbers, selects, switches, binary sensors and sensors, including:
+
+- **Alert** sensor: an icon for each alert level. The `minor` level uses the default icon.
+- **Diagnostic** sensors: grouped by name, such as blower, pressure, timer, relay, ignition and temperature. Sensors with a device class keep the device class icon.
+- **Equipment parameters**: grouped by unit, such as airflow, duration, humidity, pressure and temperature offset. Absolute temperature parameters keep the temperature icon.
+- The zone **Defrost** binary sensor's icon is now set in the integration's icon file instead of in code.
+
+Entity names and entity IDs do not change.
+
 # 2026.12.4
 
 Requires lennoxs30api 0.3.2.
