@@ -49,6 +49,7 @@ PARAMETER_GENERIC_KEY: Final = "param_generic"
 PARAMETER_UNIT_KEYS: Final[dict[str, str]] = {
     UnitOfTemperature.FAHRENHEIT: "param_temperature_offset",
     UnitOfTemperature.CELSIUS: "param_temperature_offset",
+    # No volume flow rate device class: HA would convert CFM on some unit systems.
     UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: "param_airflow",
     "Hour": "param_hour",
     # No pressure device class: HA would convert PSI to kPa on metric installs.
