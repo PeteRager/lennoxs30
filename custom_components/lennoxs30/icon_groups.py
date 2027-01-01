@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import re
 from typing import Final
+
+from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfTemperature, UnitOfTime, UnitOfVolumeFlowRate
 
 DIAGNOSTIC_UNKNOWN_KEY: Final = "diag_unknown"
 
@@ -38,3 +41,33 @@ def diagnostic_translation_key(name: str) -> str:
         if re.search(pattern, name):
             return key
     return DIAGNOSTIC_UNKNOWN_KEY
+
+
+PARAMETER_GENERIC_KEY: Final = "param_generic"
+
+# Keyed on the Home Assistant unit (see lennox_uom_to_ha_uom).
+PARAMETER_UNIT_KEYS: Final[dict[str, str]] = {
+    UnitOfTemperature.FAHRENHEIT: "param_temperature_offset",
+    UnitOfTemperature.CELSIUS: "param_temperature_offset",
+    UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: "param_airflow",
+    UnitOfTime.SECONDS: "param_duration",
+    UnitOfTime.MINUTES: "param_duration",
+    "Hour": "param_hour",
+    "PSI": "param_pressure",
+    UnitOfElectricPotential.VOLT: "param_voltage",
+    UnitOfFrequency.HERTZ: "param_frequency",
+    "kBTU": "param_capacity",
+    "sqft": "param_area",
+}
+
+
+def number_parameter_translation_key(name: str | None, unit: str | None) -> str:
+    """Return the icon group key for a numeric equipment parameter."""
+    if unit == PERCENTAGE:
+        return "param_humidity" if "hum" in (name or "").lower() else "param_percent"
+    return PARAMETER_UNIT_KEYS.get(unit or "", PARAMETER_GENERIC_KEY)
+
+
+def select_parameter_translation_key(options: Iterable[str]) -> str:
+    """Return the icon group key for a radio equipment parameter."""
+    return "param_toggle" if set(options) == {"Disabled", "Enabled"} else "param_option"

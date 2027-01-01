@@ -41,6 +41,7 @@ from .const import (
     UNIQUE_ID_SUFFIX_ZONEMODE_SELECT,
 )
 from .helpers import helper_get_equipment_device_info, helper_get_parameter_extra_attributes
+from .icon_groups import select_parameter_translation_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -279,6 +280,7 @@ class EquipmentParameterSelect(S30BaseEntityMixin, SelectEntity):
         self._attr_unique_id = (f"{system.unique_id}_{UNIQUE_ID_SUFFIX_EQ_PARAM_SELECT}_{equipment.equipment_id}_{parameter.pid}").replace(
             "-", ""
         )
+        self._attr_translation_key = select_parameter_translation_key(parameter.radio.values())
         self._attr_device_info = helper_get_equipment_device_info(manager, system, equipment.equipment_id)
 
     async def async_added_to_hass(self) -> None:

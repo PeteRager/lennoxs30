@@ -29,6 +29,7 @@ from .const import (
     VENTILATION_EQUIPMENT_ID,
 )
 from .helpers import helper_get_equipment_device_info, helper_get_parameter_extra_attributes, lennox_uom_to_ha_uom
+from .icon_groups import number_parameter_translation_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -393,6 +394,8 @@ class EquipmentParameterNumber(S30BaseEntityMixin, NumberEntity):
         )
         self._attr_native_unit_of_measurement = lennox_uom_to_ha_uom(self.parameter.unit)
         self._attr_device_class = self._get_device_class()
+        if self._attr_device_class is None:
+            self._attr_translation_key = number_parameter_translation_key(parameter.name, self._attr_native_unit_of_measurement)
         self._attr_device_info = helper_get_equipment_device_info(manager, system, equipment.equipment_id)
         self._attr_entity_category = EntityCategory.CONFIG
         self._attr_mode = NumberMode.BOX

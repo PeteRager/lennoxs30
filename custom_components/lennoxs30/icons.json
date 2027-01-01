@@ -60,6 +60,42 @@
       },
       "ventilate_now": {
         "default": "mdi:timer-play-outline"
+      },
+      "param_airflow": {
+        "default": "mdi:fan"
+      },
+      "param_area": {
+        "default": "mdi:floor-plan"
+      },
+      "param_capacity": {
+        "default": "mdi:heat-pump-outline"
+      },
+      "param_duration": {
+        "default": "mdi:timer-outline"
+      },
+      "param_frequency": {
+        "default": "mdi:sine-wave"
+      },
+      "param_generic": {
+        "default": "mdi:tune"
+      },
+      "param_hour": {
+        "default": "mdi:clock-outline"
+      },
+      "param_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "param_percent": {
+        "default": "mdi:percent"
+      },
+      "param_pressure": {
+        "default": "mdi:gauge"
+      },
+      "param_temperature_offset": {
+        "default": "mdi:thermometer-lines"
+      },
+      "param_voltage": {
+        "default": "mdi:flash"
       }
     },
     "select": {
@@ -94,6 +130,12 @@
           "off": "mdi:fan-off",
           "installer": "mdi:account-wrench"
         }
+      },
+      "param_option": {
+        "default": "mdi:tune"
+      },
+      "param_toggle": {
+        "default": "mdi:toggle-switch-outline"
       }
     },
     "sensor": {
