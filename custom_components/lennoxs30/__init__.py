@@ -11,6 +11,7 @@ import re
 import time
 from typing import Any
 
+from aiohttp import ClientSession
 from lennoxs30api import EC_HTTP_ERR, EC_LOGIN, EC_UNAUTHORIZED, S30Exception, lennox_system, s30api_async
 from lennoxs30api.lennox_ble import LennoxBle
 from lennoxs30api.s30api_async import LennoxCloudApiVersion
@@ -29,6 +30,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
@@ -176,8 +178,9 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
     return True
 
 
-# Track the title of the first entry, it gets the S30.State object
-_FIRST_ENTRY_TITLE: str = None
+# Track the ID of the first entry, it gets the S30.State object. The ID is stable
+# when a local entry's title changes during reconfigure.
+_FIRST_ENTRY_ID: str | None = None
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -189,11 +192,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # Determine if this is the first entry that gets S30.State.
-    global _FIRST_ENTRY_TITLE  # noqa: PLW0603
+    global _FIRST_ENTRY_ID  # noqa: PLW0603
     index: int = 1
-    if _FIRST_ENTRY_TITLE is None:
-        _FIRST_ENTRY_TITLE = entry.title
-    if entry.title == _FIRST_ENTRY_TITLE:
+    if _FIRST_ENTRY_ID is None:
+        _FIRST_ENTRY_ID = entry.entry_id
+    if entry.entry_id == _FIRST_ENTRY_ID:
         index = 0
 
     is_cloud = entry.data[CONF_CLOUD_CONNECTION]
@@ -244,6 +247,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         timeout,
     )
 
+    # Home Assistant's session resolves .local (mDNS) names. Cloud connections use the API's own session.
+    session = None if is_cloud else async_create_clientsession(hass, verify_ssl=False)
+
     # Manager creates the API object, which may open the message log file, so construct it off the event loop.
     manager: Manager = await hass.async_add_executor_job(
         partial(
@@ -268,6 +274,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             create_diagnostic_sensors=create_diagnostic_sensors,
             create_equipment_parameters=create_parameters,
             cloud_api_version=cloud_api_version,
+            session=session,
         )
     )
     try:
@@ -313,6 +320,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return False
 
 
+def _uses_unit_serial(system: lennox_system) -> bool:
+    """Return True if the unique id is the serial number in equipment 0: an S40 on a local connection."""
+    return system.sysId == "LCC" and system.is_s40
+
+
 class Manager:
     """Manages the connection to cloud or local via API."""
 
@@ -339,6 +351,7 @@ class Manager:
         create_diagnostic_sensors: bool = False,
         create_equipment_parameters: bool = False,
         cloud_api_version: str | None = None,
+        session: ClientSession | None = None,
     ) -> None:
         """Initialize the manager."""
         self.system_parameter_safety_on = {}
@@ -368,6 +381,7 @@ class Manager:
             message_logging_file=self._message_logging_file,
             timeout=timeout,
             cloud_api_version=cloud_api_version,
+            session=session,
         )
         # Every command the API accepts (any set operation) starts a fast poll so the result shows sooner.
         self.api.register_publish_callback(self._on_publish)
@@ -375,6 +389,7 @@ class Manager:
         self._retrieve_task = None
         self._init_retry_task: asyncio.Task | None = None
         self._reinit_task: asyncio.Task | None = None
+        self._registered_serial: str | None = None
         self.create_inverter_power: bool = create_inverter_power
         self.create_diagnostic_sensors: bool = create_diagnostic_sensors
         self.create_equipment_parameters: bool = create_equipment_parameters
@@ -476,11 +491,17 @@ class Manager:
         # Legacy v4 -> v5 migration hook, remove along with the flag set in async_migrate_entry.
         if len(g_unique_id_update) != 0:  # pragma: no cover
             await self.unique_id_updates()
+        self._registered_serial = self._find_registered_serial()
+        self._restore_registered_serial()
         # Launch the message pump loop
         self._retrieve_task = asyncio.create_task(self.message_pump_task())
         # Since there is no change detection implemented to update device attributes like SW version - alwayas reinit
         await self.create_devices()
         # Only add entities the first time, on reconnect we do not need to add them again
+        if self._registered_serial is None:
+            # The first setup may have created the controller device after the initial
+            # registry lookup. Cache its identity for later reconnects in this session.
+            self._registered_serial = self._find_registered_serial()
         if self._climate_entities_initialized is False:
             await self._hass.config_entries.async_forward_entry_setups(self._config, PLATFORMS)
             self._climate_entities_initialized = True
@@ -492,6 +513,37 @@ class Manager:
                 system.registerOnUpdateCallback(partial(self._reminders_updated, system), ["reminders"])
                 self._reminders_updated(system)
         self.update_state(DS_CONNECTED)
+
+    def _find_registered_serial(self) -> str | None:
+        """Return the serial number this connection was first registered with, None if it is new."""
+        controllers = [
+            (device.created_at, identifier[1])
+            for device in dr.async_entries_for_config_entry(dr.async_get(self._hass), self.config_entry.entry_id)
+            for identifier in device.identifiers
+            # The controller is registered under the bare serial number, its other devices under <serial>_<suffix>
+            if identifier[0] == LENNOX_DOMAIN and "_" not in identifier[1] and identifier[1] != "123"
+        ]
+        return min(controllers)[1] if controllers else None
+
+    def _restore_registered_serial(self) -> None:
+        """Keep the registered serial number, as an S40 can lose its own and then report a placeholder.
+
+        All unique ids are built from the serial number, so a changed one would duplicate every entity.
+        """
+        if self._registered_serial is None:
+            return
+        for system in self.api.system_list:
+            if not _uses_unit_serial(system) or 0 not in system.equipment:
+                continue
+            reported = system.equipment[0].unit_serial_number
+            if reported != self._registered_serial:
+                _LOGGER.warning(
+                    "host [%s] reports serial number [%s], keeping the registered serial number [%s]",
+                    self._ip_address,
+                    reported,
+                    self._registered_serial,
+                )
+                system.equipment[0].unit_serial_number = self._registered_serial
 
     async def unique_id_updates(self) -> None:
         """Update Unique Ids for affected S40 systems, where the prefix of 123_ was being used."""
@@ -733,6 +785,9 @@ class Manager:
                 # Issue #33 - system configuration isn't complete until we've received the name from Lennox.
                 if lsystem.config_complete() is False:
                     continue
+                # The unique ids need the serial number, which arrives separately in the equipment message.
+                if _uses_unit_serial(lsystem) and (0 not in lsystem.equipment or lsystem.equipment[0].unit_serial_number is None):
+                    continue
                 num_zones = len(lsystem.zone_list)
                 num_active_zones = sum(1 for z in lsystem.zone_list if z.is_zone_active())
                 # None means the zone config has not arrived. Non-zoned systems send an empty name, which is final.
@@ -934,6 +989,7 @@ class Manager:
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("message_pump host [%s] running", self._ip_address)
             received = await self.api.messagePump()
+            self._restore_registered_serial()
             self.update_state(DS_CONNECTED)
         except S30Exception as e:
             self._err_cnt += 1

@@ -60,6 +60,20 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 
 @pytest.fixture(autouse=True)
+def mock_zeroconf_setup() -> Generator[None]:
+    """Prevent the zeroconf dependency from opening real sockets."""
+    with patch("homeassistant.components.zeroconf.async_setup", return_value=True):
+        yield
+
+
+@pytest.fixture(autouse=True)
+def reset_first_entry_id() -> Generator[None]:
+    """Isolate the primary connection marker for tests that call setup directly."""
+    with patch("custom_components.lennoxs30._FIRST_ENTRY_ID", None):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def disable_device_registry(hass, request):
     """Stub out device registry creation unless the test loads a config entry."""
     # Tests that load the integration through a config entry need the real device registry.
@@ -381,7 +395,7 @@ async def load_lennox_config_entry_fixture(
     """Set up the integration from the config entry, unloading it before the API mock is removed."""
     hass.config.units = unit_system
     lennox_config_entry.add_to_hass(hass)
-    with patch("custom_components.lennoxs30._FIRST_ENTRY_TITLE", None):
+    with patch("custom_components.lennoxs30._FIRST_ENTRY_ID", None):
         assert await hass.config_entries.async_setup(lennox_config_entry.entry_id)
         await hass.async_block_till_done()
     assert lennox_config_entry.state is config_entries.ConfigEntryState.LOADED

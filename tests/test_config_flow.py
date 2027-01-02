@@ -141,6 +141,26 @@ async def test_configure_local_entry(hass: HomeAssistant, mock_manager: MagicMoc
     mock_setup_entry.assert_called_once()
 
 
+@pytest.mark.parametrize("error", [None, S30Exception("Transport Error", EC_COMMS_ERROR, 0)])
+async def test_local_trial_connection_detaches_its_session(
+    hass: HomeAssistant, mock_manager: MagicMock, error: S30Exception | None
+) -> None:
+    """Test a local trial connection has a usable session, which is detached whether or not it connects."""
+
+    async def connect() -> None:
+        assert not mock_manager.call_args.kwargs["session"].closed
+        if error:
+            raise error
+
+    mock_manager.return_value.connect.side_effect = connect
+    result = await _start_flow(hass, cloud=False)
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], LOCAL_USER_INPUT)
+
+    assert result["step_id"] == ("local" if error else "advanced")
+    assert mock_manager.call_args.kwargs["session"].closed
+
+
 @patch.object(s30api_async, "generate_v2_app_id", new=MagicMock(return_value=GENERATED_V2_APP_ID))
 async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMock, mock_setup_entry: AsyncMock) -> None:
     """Test we can configure a cloud connection with all defaults."""
@@ -157,6 +177,7 @@ async def test_configure_cloud_entry(hass: HomeAssistant, mock_manager: MagicMoc
     assert mock_manager.call_args.kwargs["ip_address"] is None
     assert mock_manager.call_args.kwargs["timeout"] == DEFAULT_CLOUD_TIMEOUT
     assert mock_manager.call_args.kwargs["cloud_api_version"] == "v2"
+    assert mock_manager.call_args.kwargs["session"] is None
     mock_manager.return_value.connect.assert_awaited_once()
     mock_manager.return_value.async_shutdown.assert_awaited_once()
 
@@ -435,6 +456,11 @@ async def test_local_invalid_hostname(hass: HomeAssistant, mock_manager: MagicMo
         ("localhost", True),
         ("mydomain.google.com", True),
         ("mydomain.google.com:444", True),
+        ("mydomain.google.com:0", False),
+        ("mydomain.google.com:65536", False),
+        ("mydomain.google.com:notaport", False),
+        ("mydomain.google.com:443:443", False),
+        (":443", False),
         ("<>DDDD>", False),
     ],
 )
@@ -644,6 +670,19 @@ async def test_options_flow_cloud_v1_to_v2_keeps_v2_app_id(hass: HomeAssistant, 
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert cloud_entry.data[CONF_APP_ID] == V2_APP_ID
+
+
+async def test_options_flow_keeps_values_not_shown(hass: HomeAssistant) -> None:
+    """Test saving the options keeps stored values the form does not show."""
+    entry = create_lennox_config_entry(**{CONF_SCAN_INTERVAL: 10}, not_shown="kept")
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_CREATE_PARAMETERS: False})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data["not_shown"] == "kept"
+    assert entry.data[CONF_CREATE_PARAMETERS] is False
 
 
 @pytest.mark.usefixtures("cloud_entry")
