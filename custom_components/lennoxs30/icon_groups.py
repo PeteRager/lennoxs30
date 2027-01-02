@@ -6,7 +6,7 @@ from collections.abc import Iterable
 import re
 from typing import Final
 
-from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfTemperature, UnitOfTime, UnitOfVolumeFlowRate
+from homeassistant.const import PERCENTAGE, UnitOfElectricPotential, UnitOfFrequency, UnitOfTemperature, UnitOfVolumeFlowRate
 
 DIAGNOSTIC_UNKNOWN_KEY: Final = "diag_unknown"
 
@@ -28,6 +28,7 @@ DIAGNOSTIC_RULES: Final[tuple[tuple[str, str], ...]] = (
     (r"Speed Reduction$", "diag_compressor_speed"),
     (r"^Defrost Status$", "diag_defrost"),
     (r"Reversing Valve|Damper", "diag_valve"),
+    (r"^(Superheat|Subcooling)$|Delta$", "diag_temperature"),
     (r"Temp(erature)?\b", "diag_temperature"),
     (r"Counter$", "diag_counter"),
     (r"^Calibration", "diag_calibration"),
@@ -49,10 +50,10 @@ PARAMETER_GENERIC_KEY: Final = "param_generic"
 PARAMETER_UNIT_KEYS: Final[dict[str, str]] = {
     UnitOfTemperature.FAHRENHEIT: "param_temperature_offset",
     UnitOfTemperature.CELSIUS: "param_temperature_offset",
+    # No volume flow rate device class: HA would convert CFM on some unit systems.
     UnitOfVolumeFlowRate.CUBIC_FEET_PER_MINUTE: "param_airflow",
-    UnitOfTime.SECONDS: "param_duration",
-    UnitOfTime.MINUTES: "param_duration",
     "Hour": "param_hour",
+    # No pressure device class: HA would convert PSI to kPa on metric installs.
     "PSI": "param_pressure",
     UnitOfElectricPotential.VOLT: "param_voltage",
     UnitOfFrequency.HERTZ: "param_frequency",
